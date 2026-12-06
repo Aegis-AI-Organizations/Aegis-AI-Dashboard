@@ -1,66 +1,41 @@
-# 🎛️ Architecture du Dashboard : Interface Analyste Temps Réel
+# Architecture du Dashboard
 
-Le **Dashboard Aegis AI** est l'interface principale de commande et de contrôle pour les analystes de sécurité. Construit avec **React 18** et **Vite**, il fournit une visualisation haute densité et en temps réel de l'ensemble du pipeline d'orchestration offensive.
+Le **Dashboard Aegis AI** est la console web des analystes sécurité et des propriétaires d'organisation. C'est une application monopage construite avec **React 19** et **Vite 7**, qui ne parle à la plateforme que via les endpoints REST et SSE de la Gateway.
 
----
+## Stack technique
 
-## 🏗️ Principes de Conception de Base
+| Composant | Technologie |
+| --- | --- |
+| Bibliothèque UI | React 19, React Router 7 |
+| Outils de build | Vite 7, TypeScript, Panda CSS |
+| État | Zustand 5 pour l'authentification ; état local aux hooks ailleurs |
+| HTTP | Axios avec des hooks maison (pas de React Query) |
+| Temps réel | Server-Sent Events et polling |
+| Graphes et courbes | `@xyflow/react`, Recharts |
 
-Le Dashboard est conçu pour la **réactivité**, la **synchronisation d'état** et la **sécurité** :
+## Authentification et session
 
-1. **Cœur à la Pointe de la Technologie** : Exploitation de **Vite** pour un développement quasi instantané et des builds de production optimisés.
-2. **Synchronisation Temps Réel** : Utilise les **Server-Sent Events (SSE)** pour diffuser en direct la progression des scans et les logs des workers directement depuis l'API Gateway, sans polling côté client.
-3. **Architecture Découplée** : Le Dashboard est une pure Application à Page Unique (SPA) qui interagit avec l'écosystème Aegis uniquement via les points d'entrée REST/SSE standardisés de l' `Aegis-AI-Api-Gateway`.
+- La connexion se fait par **e-mail et mot de passe** via `POST /api/auth/login` ; il n'y a pas de flux OIDC ni PKCE.
+- Le JWT d'accès est conservé en mémoire uniquement, sans écriture dans localStorage ni sessionStorage. Le refresh token est un cookie HTTP-only.
+- Au rechargement, l'application restaure la session via `/auth/refresh`, puis `/auth/me`.
+- L'attribut `Secure` du cookie de refresh dépend du mode release de la Gateway. Voir [l'authentification API](../API/authentication.md).
 
----
+## Scans en temps réel
 
-## 🔐 Authentification et Renforcement des Sessions
+1. Un scan est créé avec `POST /api/scans`.
+2. Le Dashboard ouvre des flux `EventSource` (`/api/scans/stream`, flux par scan) et **interroge aussi toutes les 2,5 secondes** ; SSE et polling coexistent.
+3. Les événements SSE mettent à jour un état local aux hooks. Il n'existe pas de store Zustand global des scans, et le Dashboard ne diffuse pas de logs de workers arbitraires.
+4. Au rechargement, la liste des scans est rechargée ; ne supposez pas une récupération exacte de chaque scan actif.
 
-Aegis impose une posture Zero Trust pour toutes les interactions des analystes :
+Le JWT d'accès est ajouté à l'URL SSE, et cette URL est journalisée sans garde réservée au développement. Considérez les exports de console navigateur et les logs de proxy comme sensibles.
 
-- **OIDC avec PKCE** : L'authentification est gérée via **OpenID Connect (OIDC)** en utilisant le flux **Proof Key for Code Exchange (PKCE)** pour atténuer les attaques par injection de code d'autorisation.
-- **Silent Refresh** : Implémente un mécanisme sécurisé de rafraîchissement silencieux pour maintenir les sessions sans nécessiter de rechargements de page complets ni exposer les jetons à un stockage persistant.
-- **Atténuation CSRF et XSS** : Manipulation des données strictement typée et cookies sécurisés HTTP-only pour les jetons de rafraîchissement.
+## Routes restreintes par rôle
 
----
+Les routes sont restreintes par rôle : facturation pour owner, admin, superadmin et rôles de facturation ; audit pour superadmin et owner ; **Paramètres de l'entreprise pour le owner uniquement**.
 
-## 🛰️ Pile Technique
+## Paramètres de l'entreprise
 
-| Composant               | Technologie                    | Version |
-| ----------------------- | ------------------------------ | ------- |
-| Bibliothèque Frontend   | **React 18** (Concurrent Mode) | 18.2+   |
-| Outil de Build          | **Vite**                       | 5.x     |
-| Gestion d'État          | **Zustand**                    | 4.x     |
-| Récupération de Données | **React Query** (TanStack)     | 5.x     |
-| Temps Réel              | **SSE** (Server-Sent Events)   | —       |
+Le owner gère l'organisation depuis `src/pages/CompanySettings.tsx` :
 
----
-
-## 🌊 Flux Logique : Scans Temps Réel
-
-Lorsqu'un analyste lance un scan, le Dashboard entre dans un état de surveillance à haute intensité :
-
-1. **Initialisation** : Requête POST vers `/scans` via l'API Gateway.
-2. **Streaming** : Ouvre une connexion persistante `EventSource` vers `/scans/stream`.
-3. **Mises à Jour d'État** : En réaction aux événements SSE, le store **Zustand** est mis à jour en temps réel, déclenchant des changements d'interface réactifs sur la carte d'attaque et les tableaux de vulnérabilités.
-4. **Hydratation** : Lors du rechargement de la page, le Dashboard effectue une "Récupération de Session" pour s'assurer que l'analyste revient à l'état exact des scans actifs.
-
----
-
-## 🗂️ Paramètres de l'entreprise
-
-Les owners et admins gèrent le profil de leur organisation depuis un écran dédié
-**Paramètres de l'entreprise** (`src/pages/CompanySettings.tsx`, accessible
-depuis la Sidebar et la navigation mobile) :
-
-- Lit le profil du tenant via `GET /api/companies/me` (nom, avatar, taille et
-  type d'organisation, nombre de membres, email du owner, solde de tokens).
-- Enregistre les modifications via `PUT /api/companies/me` ; la taille et le
-  type d'organisation sont contraints aux valeurs d'énumération du backend pour
-  garder l'UI synchronisée avec le Brain.
-- Utilise les recipes Panda CSS partagées `card` / `pageTitle` / `button`,
-  cohérentes avec le reste de la console.
-
----
-
-_Expérience Utilisateur et Ingénierie Frontend Aegis AI — 2026_
+- lecture du profil via `GET /api/companies/me` ;
+- enregistrement du nom, de la taille et du type via `PUT /api/companies/me`. L'avatar ne peut pas y être modifié.
