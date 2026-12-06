@@ -1,65 +1,41 @@
-# 🎛️ Dashboard Architecture: Real-time Analyst Interface
+# Dashboard Architecture
 
-The **Aegis AI Dashboard** is the primary command and control interface for security analysts. Built with **React 18** and **Vite**, it provides a high-density, real-time visualization of the entire offensive orchestration pipeline.
+The **Aegis AI Dashboard** is the web console for security analysts and organization owners. It is a single-page application built with **React 19** and **Vite 7**, and it talks to the platform only through the REST and SSE endpoints of the Gateway.
 
----
+## Technical Stack
 
-## 🏗️ Core Design Principles
+| Component | Technology |
+| --- | --- |
+| UI library | React 19, React Router 7 |
+| Build tooling | Vite 7, TypeScript, Panda CSS |
+| State | Zustand 5 for authentication; hook-local state elsewhere |
+| HTTP | Axios with custom hooks (no React Query) |
+| Real-time | Server-Sent Events plus polling |
+| Graphs and charts | `@xyflow/react`, Recharts |
 
-The Dashboard is designed for **responsiveness**, **state-synchronization**, and **security**:
+## Authentication and session
 
-1. **State-of-the-Art Core**: Leveraging **Vite** for near-instant development and optimized production builds.
-2. **Real-time Synchronization**: Uses **Server-Sent Events (SSE)** to stream live scan progress and worker logs directly from the API Gateway without client-side polling.
-3. **Decoupled Architecture**: The Dashboard is a pure Single Page Application (SPA) that interacts with the Aegis ecosystem solely through the standardized REST/SSE endpoints of the `Aegis-AI-Api-Gateway`.
+- Login is **email and password** through `POST /api/auth/login`; there is no OIDC or PKCE flow.
+- The access JWT is kept in memory only and is not written to localStorage or sessionStorage. The refresh token is an HTTP-only cookie.
+- On reload, the app restores the session through `/auth/refresh`, then `/auth/me`.
+- The `Secure` attribute of the refresh cookie depends on the Gateway's release mode. See [API authentication](../API/authentication.md).
 
----
+## Real-time scans
 
-## 🔐 Authentication & Session Hardening
+1. A scan is created with `POST /api/scans`.
+2. The Dashboard opens `EventSource` streams (`/api/scans/stream`, per-scan streams) and **also polls every 2.5 seconds**; SSE and polling coexist.
+3. SSE events update hook-local state. There is no global Zustand scan store, and the Dashboard does not stream arbitrary worker logs.
+4. On reload the scan list is loaded again; do not assume exact recovery of every active scan.
 
-Aegis enforces a Zero Trust posture for all analyst interactions:
+The access JWT is appended to the SSE URL, and that URL is logged without a development-only guard. Treat browser console exports and proxy logs as sensitive.
 
-- **OIDC with PKCE**: Authentication is handled via **OpenID Connect (OIDC)** using the **Proof Key for Code Exchange (PKCE)** flow to mitigate authorization code injection attacks.
-- **Silent Refresh**: Implements a secure silent-refresh mechanism to maintain sessions without requiring hard page reloads or exposing tokens to persistent storage.
-- **CSRF & XSS Mitigation**: Strictly typed data handling and secure HTTP-only cookies for refresh tokens.
+## Role-restricted routes
 
----
+Routes are restricted by role: billing for owner, admin, superadmin and billing roles; audit for superadmin and owner; **Company Settings for the owner only**.
 
-## 🛰️ Technical Stack
+## Company Settings
 
-| Component        | Technology                     | Version |
-| ---------------- | ------------------------------ | ------- |
-| Frontend Library | **React 18** (Concurrent Mode) | 18.2+   |
-| Build Tooling    | **Vite**                       | 5.x     |
-| State Management | **Zustand**                    | 4.x     |
-| Data Fetching    | **React Query** (TanStack)     | 5.x     |
-| Real-time        | **SSE** (Server-Sent Events)   | —       |
+The owner manages the organization from `src/pages/CompanySettings.tsx`:
 
----
-
-## 🌊 Logic Flow: Real-time Scans
-
-When an analyst initiates a scan, the Dashboard enters a high-intensity monitoring state:
-
-1. **Initiation**: POST request to `/scans` via the API Gateway.
-2. **Streaming**: Opens a persistent `EventSource` connection to `/scans/stream`.
-3. **State Updates**: Reacting to SSE events, the **Zustand** store is updated in real-time, triggering reactive UI changes across the Attack Map and Vulnerability tables.
-4. **Hydration**: On page reload, the Dashboard performs a "Session Recovery" to ensure the analyst returns to the exact state of active scans.
-
----
-
-## 🗂️ Company Settings
-
-Owners and admins manage their organization profile from a dedicated
-**Company Settings** screen (`src/pages/CompanySettings.tsx`, reachable from the
-Sidebar and mobile nav):
-
-- Reads the tenant profile via `GET /api/companies/me` (name, avatar, org size,
-  org type, member count, owner email, token balance).
-- Saves edits via `PUT /api/companies/me`; org size and org type are
-  constrained to the backend enum values so the UI and the Brain stay in sync.
-- Uses the shared Panda CSS `card` / `pageTitle` / `button` recipes, consistent
-  with the rest of the console.
-
----
-
-_Aegis AI User Experience & Frontend Engineering — 2026_
+- reads the profile through `GET /api/companies/me`;
+- saves name, size and type through `PUT /api/companies/me`. The avatar cannot be changed there.
