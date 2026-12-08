@@ -73,14 +73,14 @@ describe("Billing Page", () => {
     );
 
     // Check for title
-    expect(screen.getByText("Facturation & Licences")).toBeInTheDocument();
+    expect(screen.getByText("Facturation")).toBeInTheDocument();
 
     // Check for token balance
     expect(screen.getByText("Jetons disponibles")).toBeInTheDocument();
-    expect(screen.getByText("1,500")).toBeInTheDocument(); // With comma formatting
+    expect(screen.getByText(/^1\s500$/)).toBeInTheDocument(); // With comma formatting
 
     // Check for chart section
-    expect(screen.getByText("Consommation de Tokens")).toBeInTheDocument();
+    expect(screen.getByText("Consommation de jetons")).toBeInTheDocument();
   });
 
   it("renders the company selection view for internal roles", () => {
@@ -113,8 +113,8 @@ describe("Billing Page", () => {
     fireEvent.click(companyCard);
 
     // After selection, it should show the billing info for that company
-    expect(screen.getByText("Billing: Client A")).toBeInTheDocument();
-    expect(screen.getByText("1,500")).toBeInTheDocument();
+    expect(screen.getByText("Facturation : Client A")).toBeInTheDocument();
+    expect(screen.getByText(/^1\s500$/)).toBeInTheDocument();
   });
 
   it("calls refresh when clicking the refresh button", () => {
@@ -157,9 +157,9 @@ describe("Billing Page", () => {
     // First select a company
     fireEvent.click(screen.getByText("Client A"));
 
-    const adjustButton = screen.getByText("Ajuster le Solde");
+    const adjustButton = screen.getByText("Ajuster le solde");
     fireEvent.click(adjustButton);
 
-    expect(screen.getByText("Ajustement de Tokens")).toBeInTheDocument();
+    expect(screen.getByText("Ajustement de jetons")).toBeInTheDocument();
   });
 });

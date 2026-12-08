@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Building2, Loader2, Save } from "lucide-react";
 import { api } from "../api/Axios";
-import { css, cx } from "styled-system/css";
-import { flex, grid } from "styled-system/patterns";
+import { css } from "styled-system/css";
 import {
-  button as buttonRecipe,
-  card,
-  pageSubtitle,
-  pageTitle,
-} from "styled-system/recipes";
+  Button,
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  Field,
+  Input,
+  Meta,
+  Page,
+  PageHeader,
+  Select,
+  SkeletonRows,
+} from "../components/ui/kit";
 
 interface CurrentCompany {
   id: string;
@@ -42,21 +48,6 @@ const orgTypeOptions = [
   ["ORGANIZATION_TYPE_MANUFACTURING", "Industrie"],
   ["ORGANIZATION_TYPE_OTHER", "Autre"],
 ];
-
-const fieldClass = css({
-  w: "full",
-  px: "4",
-  py: "3",
-  bg: "bg.main",
-  border: "1px solid",
-  borderColor: "border.subtle",
-  color: "white",
-  outline: "none",
-  _focus: {
-    borderColor: "brand.primary",
-    boxShadow: "0 0 0 1px token(colors.brand.primary)",
-  },
-});
 
 export const CompanySettings: React.FC = () => {
   const [company, setCompany] = useState<CurrentCompany | null>(null);
@@ -124,203 +115,117 @@ export const CompanySettings: React.FC = () => {
   };
 
   return (
-    <div className={css({ "& > * + *": { mt: "sectionGap" } })}>
+    <Page>
+      <PageHeader
+        title="Entreprise"
+        description="Gérez les informations de votre organisation."
+      />
       <div
-        className={flex({
-          justify: "space-between",
-          align: "flex-start",
-          gap: "6",
-          wrap: "wrap",
+        className={css({
+          display: "grid",
+          gap: "4",
+          alignItems: "start",
+          gridTemplateColumns: {
+            base: "minmax(0, 1fr)",
+            lg: "minmax(0, 1.65fr) minmax(0, 1fr)",
+          },
         })}
       >
-        <div className={css({ "& > * + *": { mt: "2" } })}>
-          <h1 className={pageTitle()}>Entreprise</h1>
-          <p className={pageSubtitle()}>
-            Gérez les informations de votre organisation.
-          </p>
-        </div>
-      </div>
-
-      <div className={grid({ columns: { base: 1, lg: 3 }, gap: "6" })}>
-        <section
-          className={cx(card(), css({ p: "6", lg: { gridColumn: "span 2" } }))}
-        >
+        <Card>
+          <CardHeader title="Informations" />
           {loading ? (
-            <div
-              className={flex({
-                align: "center",
-                gap: "3",
-                color: "text.muted",
-              })}
-            >
-              <Loader2 className={css({ w: "5", h: "5", animation: "spin" })} />
-              Chargement...
-            </div>
+            <SkeletonRows />
           ) : (
-            <form
-              onSubmit={handleSubmit}
-              className={css({ "& > * + *": { mt: "5" } })}
-            >
-              <div>
-                <label
-                  htmlFor="company-name"
-                  className={css({
-                    display: "block",
-                    mb: "2",
-                    fontSize: "xs",
-                    color: "text.muted",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                  })}
-                >
-                  Nom de l'entreprise
-                </label>
-                <input
-                  id="company-name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  className={fieldClass}
-                />
-              </div>
-
-              <div className={grid({ columns: { base: 1, md: 2 }, gap: "4" })}>
-                <div>
-                  <label
-                    htmlFor="company-org-size"
-                    className={css({
-                      display: "block",
-                      mb: "2",
-                      fontSize: "xs",
-                      color: "text.muted",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                    })}
-                  >
-                    Taille
-                  </label>
-                  <select
-                    id="company-org-size"
-                    value={orgSize}
-                    onChange={(event) => setOrgSize(event.target.value)}
-                    className={fieldClass}
-                  >
-                    <option value="">Non renseignée</option>
-                    {orgSizeOptions.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="company-org-type"
-                    className={css({
-                      display: "block",
-                      mb: "2",
-                      fontSize: "xs",
-                      color: "text.muted",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                    })}
-                  >
-                    Secteur
-                  </label>
-                  <select
-                    id="company-org-type"
-                    value={orgType}
-                    onChange={(event) => setOrgType(event.target.value)}
-                    className={fieldClass}
-                  >
-                    <option value="">Non renseigné</option>
-                    {orgTypeOptions.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {message && (
-                <p
-                  className={css({
-                    color:
-                      message.type === "success" ? "emerald.400" : "red.400",
-                    fontSize: "sm",
-                  })}
-                >
-                  {message.text}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={saving}
-                className={buttonRecipe({ variant: "primary" })}
-              >
-                {saving ? (
-                  <Loader2
-                    className={css({
-                      w: "4",
-                      h: "4",
-                      mr: "2",
-                      animation: "spin",
-                    })}
+            <form onSubmit={handleSubmit}>
+              <CardBody className={css({ display: "grid", gap: "4" })}>
+                <Field label="Nom de l'entreprise" htmlFor="company-name">
+                  <Input
+                    id="company-name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
                   />
-                ) : (
-                  <Save className={css({ w: "4", h: "4", mr: "2" })} />
+                </Field>
+                <div
+                  className={css({
+                    display: "grid",
+                    gap: "4",
+                    gridTemplateColumns: { base: "1fr", md: "1fr 1fr" },
+                  })}
+                >
+                  <Field label="Taille" htmlFor="company-org-size">
+                    <Select
+                      id="company-org-size"
+                      value={orgSize}
+                      onChange={(event) => setOrgSize(event.target.value)}
+                    >
+                      <option value="">Non renseignée</option>
+                      {orgSizeOptions.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Secteur" htmlFor="company-org-type">
+                    <Select
+                      id="company-org-type"
+                      value={orgType}
+                      onChange={(event) => setOrgType(event.target.value)}
+                    >
+                      <option value="">Non renseigné</option>
+                      {orgTypeOptions.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+              </CardBody>
+              <CardFooter>
+                {message && (
+                  <span
+                    role={message.type === "error" ? "alert" : "status"}
+                    className={css({
+                      color:
+                        message.type === "success" ? "successInk" : "dangerInk",
+                    })}
+                  >
+                    {message.text}
+                  </span>
                 )}
-                Sauvegarder
-              </button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={saving}
+                  className={css({ ml: "auto" })}
+                >
+                  Sauvegarder
+                </Button>
+              </CardFooter>
             </form>
           )}
-        </section>
-
-        <aside className={cx(card(), css({ p: "6" }))}>
-          <div className={flex({ align: "center", gap: "3", mb: "5" })}>
-            <Building2
-              className={css({ w: "5", h: "5", color: "brand.primary" })}
+        </Card>
+        <Card>
+          <CardHeader title="Synthèse" />
+          <CardBody>
+            <Meta
+              items={[
+                { label: "Identifiant", value: company?.id || "-" },
+                { label: "Propriétaire", value: company?.owner_email || "-" },
+                {
+                  label: "Collaborateurs",
+                  value: String(company?.member_count ?? "-"),
+                },
+                {
+                  label: "Jetons",
+                  value: String(company?.token_balance ?? "-"),
+                },
+              ]}
             />
-            <h2 className={css({ color: "white", fontWeight: "bold" })}>
-              Synthèse
-            </h2>
-          </div>
-          <dl className={css({ "& > * + *": { mt: "4" } })}>
-            <CompanyMetric label="ID" value={company?.id || "-"} />
-            <CompanyMetric label="Owner" value={company?.owner_email || "-"} />
-            <CompanyMetric
-              label="Collaborateurs"
-              value={String(company?.member_count ?? "-")}
-            />
-            <CompanyMetric
-              label="Tokens"
-              value={String(company?.token_balance ?? "-")}
-            />
-          </dl>
-        </aside>
+          </CardBody>
+        </Card>
       </div>
-    </div>
+    </Page>
   );
 };
-
-const CompanyMetric: React.FC<{ label: string; value: string }> = ({
-  label,
-  value,
-}) => (
-  <div>
-    <dt className={css({ color: "text.muted", fontSize: "xs", mb: "1" })}>
-      {label}
-    </dt>
-    <dd
-      className={css({
-        color: "white",
-        fontWeight: "medium",
-        wordBreak: "break-word",
-      })}
-    >
-      {value}
-    </dd>
-  </div>
-);

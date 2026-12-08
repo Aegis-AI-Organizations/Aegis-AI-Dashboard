@@ -1,10 +1,11 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import { mockApi } from "./dev/mock-api";
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), mode === "demo" && mockApi()],
   resolve: {
     alias: {
       "styled-system": path.resolve(__dirname, "src/styled-system"),
@@ -38,4 +39,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

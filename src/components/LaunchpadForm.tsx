@@ -1,19 +1,10 @@
 import React, { useState } from "react";
-import {
-  AlertCircle,
-  Box,
-  CheckSquare,
-  Loader2,
-  Play,
-  Server,
-  Square,
-} from "lucide-react";
+import { AlertCircle, Check, Play } from "lucide-react";
 import { useCreateScan } from "../hooks/useCreateScan";
 import { formatTopologyPort, useTopology } from "../hooks/useTopology";
 import { ScanProgressTracker } from "./ScanProgressTracker";
 import { css } from "styled-system/css";
-import { flex } from "styled-system/patterns";
-import { button as buttonRecipe } from "styled-system/recipes";
+import { Button, Note, SkeletonRows, text } from "./ui/kit";
 
 interface LaunchpadFormProps {
   onScanUpdate?: () => void;
@@ -106,288 +97,158 @@ export const LaunchpadForm: React.FC<LaunchpadFormProps> = ({
   }
 
   return (
-    <div
-      className={css({ width: "full", fontFamily: "sans", color: "text.main" })}
-    >
-      <form onSubmit={handleSubmit} className={css({ spaceY: "5" })}>
-        <div
-          className={css({
-            border: "1px solid",
-            borderColor: "whiteAlpha.100",
-            borderRadius: "lg",
-            overflow: "hidden",
-            bg: "whiteAlpha.50",
-          })}
+    <form onSubmit={handleSubmit}>
+      <div
+        className={css({
+          display: "flex",
+          alignItems: "center",
+          gap: "2",
+          pb: "3",
+          borderBottom: "1px solid {colors.line}",
+        })}
+      >
+        <div className={css({ mr: "auto" })}>
+          <p className={css({ fontWeight: "500", fontSize: "sm" })}>
+            Topologie détectée
+          </p>
+          <p className={text.help}>
+            {hosts.length} hôte{hosts.length > 1 ? "s" : ""},{" "}
+            {containers.length} conteneur{containers.length > 1 ? "s" : ""}
+          </p>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={selectAllTargets}
+          disabled={isLoading || containers.length === 0}
         >
-          <div
-            className={css({
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "3",
-              px: "4",
-              py: "3",
-              borderBottom: "1px solid",
-              borderColor: "whiteAlpha.100",
-            })}
-          >
-            <div>
-              <p
-                className={css({
-                  color: "text.bright",
-                  fontSize: "sm",
-                  fontWeight: "bold",
-                })}
-              >
-                Topologie détectée
-              </p>
-              <p
-                className={css({
-                  color: "text.muted",
-                  fontSize: "xs",
-                  mt: "0.5",
-                })}
-              >
-                {hosts.length} host(s), {containers.length} container(s)
-              </p>
-            </div>
-            <div className={flex({ align: "center", gap: "2" })}>
-              <button
-                type="button"
-                onClick={selectAllTargets}
-                disabled={isLoading || containers.length === 0}
-                className={css({
-                  color: "brand.primary",
-                  fontSize: "xs",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                  _disabled: { opacity: 0.5, cursor: "not-allowed" },
-                })}
-              >
-                Tout cibler
-              </button>
-              <button
-                type="button"
-                onClick={clearTargets}
-                disabled={isLoading || selectedCount === 0}
-                className={css({
-                  color: "text.muted",
-                  fontSize: "xs",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                  _disabled: { opacity: 0.5, cursor: "not-allowed" },
-                })}
-              >
-                Vider
-              </button>
-            </div>
+          Tout cibler
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={clearTargets}
+          disabled={isLoading || selectedCount === 0}
+        >
+          Vider
+        </Button>
+      </div>
+
+      <div className={css({ maxH: "80", overflowY: "auto", mx: "-4" })}>
+        {isTopologyLoading ? (
+          <SkeletonRows label="Chargement de la topologie..." />
+        ) : topologyError ? (
+          <div className={css({ p: "4" })}>
+            <Note tone="danger">{topologyError}</Note>
           </div>
+        ) : containers.length === 0 ? (
+          <p className={`${text.muted} ${css({ p: "4" })}`}>
+            Aucune cible exploitable n'a encore été remontée par les agents.
+          </p>
+        ) : (
+          containers.map((node) => {
+            const selected = selectedTargetIds.has(node.id);
+            const host = hosts.find((item) => item.id === node.hostId);
+            const ports = [...node.exposedPorts, ...node.ports]
+              .map(formatTopologyPort)
+              .filter(Boolean)
+              .slice(0, 3);
+            const details = [
+              node.image || node.subtitle || "Image inconnue",
+              host?.label,
+              ports.join(", "),
+            ].filter(Boolean);
 
-          <div className={css({ maxH: "80", overflowY: "auto" })}>
-            {isTopologyLoading ? (
-              <div
-                className={flex({
-                  align: "center",
-                  justify: "center",
-                  gap: "2",
-                  p: "5",
-                  color: "text.muted",
-                  fontSize: "sm",
-                })}
-              >
-                <Loader2
-                  className={css({ w: "4", h: "4", animation: "spin" })}
-                />
-                Chargement de la topologie...
-              </div>
-            ) : topologyError ? (
-              <div
+            return (
+              <button
+                type="button"
+                key={node.id}
+                aria-pressed={selected}
+                onClick={() => toggleTarget(node.id)}
+                disabled={isLoading}
                 className={css({
-                  p: "4",
-                  color: "red.300",
-                  fontSize: "sm",
+                  w: "full",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "3",
+                  px: "4",
+                  py: "2.5",
+                  textAlign: "left",
+                  borderBottom: "1px solid {colors.line}",
+                  bg: selected ? "tint" : "transparent",
+                  _hover: { bg: "tint" },
+                  _disabled: { opacity: 0.6 },
                 })}
               >
-                {topologyError}
-              </div>
-            ) : containers.length === 0 ? (
-              <div
-                className={css({
-                  p: "4",
-                  color: "text.muted",
-                  fontSize: "sm",
-                })}
-              >
-                Aucune cible exploitable n'a encore été remontée par les agents.
-              </div>
-            ) : (
-              containers.map((node) => {
-                const selected = selectedTargetIds.has(node.id);
-                const host = hosts.find((item) => item.id === node.hostId);
-                const ports = [...node.exposedPorts, ...node.ports]
-                  .map(formatTopologyPort)
-                  .filter(Boolean)
-                  .slice(0, 3);
-
-                return (
-                  <button
-                    type="button"
-                    key={node.id}
-                    onClick={() => toggleTarget(node.id)}
-                    disabled={isLoading}
+                <span
+                  aria-hidden="true"
+                  className={css({
+                    display: "grid",
+                    placeItems: "center",
+                    w: "16px",
+                    h: "16px",
+                    flexShrink: 0,
+                    borderRadius: "4px",
+                    border: "1px solid {colors.line3}",
+                    bg: selected ? "fg" : "transparent",
+                    color: "bg",
+                  })}
+                >
+                  {selected && <Check size={12} strokeWidth={3} />}
+                </span>
+                <span className={css({ minW: 0 })}>
+                  <span
                     className={css({
-                      width: "full",
-                      display: "flex",
-                      alignItems: "start",
-                      gap: "3",
-                      px: "4",
-                      py: "3",
-                      textAlign: "left",
-                      borderBottom: "1px solid",
-                      borderColor: "whiteAlpha.100",
-                      bg: selected ? "brand.primary/10" : "transparent",
-                      cursor: "pointer",
-                      transition: "background",
-                      _hover: { bg: "whiteAlpha.100" },
-                      _disabled: { opacity: 0.6, cursor: "not-allowed" },
+                      display: "block",
+                      fontSize: "13.5px",
+                      fontWeight: "500",
+                      truncate: true,
                     })}
                   >
-                    <span
-                      className={css({
-                        color: selected ? "brand.primary" : "text.muted",
-                        mt: "0.5",
-                        flexShrink: 0,
-                      })}
-                    >
-                      {selected ? (
-                        <CheckSquare size={18} />
-                      ) : (
-                        <Square size={18} />
-                      )}
-                    </span>
-                    <span
-                      className={flex({
-                        align: "center",
-                        justify: "center",
-                        w: "9",
-                        h: "9",
-                        borderRadius: "md",
-                        bg: "cyan.400/10",
-                        color: "cyan.300",
-                        flexShrink: 0,
-                      })}
-                    >
-                      <Box size={17} />
-                    </span>
-                    <span className={css({ flex: 1, minW: 0 })}>
-                      <span
-                        className={css({
-                          display: "block",
-                          color: "text.bright",
-                          fontSize: "sm",
-                          fontWeight: "bold",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        })}
-                      >
-                        {node.label}
-                      </span>
-                      <span
-                        className={css({
-                          display: "block",
-                          color: "text.muted",
-                          fontSize: "xs",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                          mt: "0.5",
-                        })}
-                      >
-                        {node.image || node.subtitle || "Image inconnue"}
-                      </span>
-                      <span
-                        className={flex({
-                          align: "center",
-                          gap: "2",
-                          color: "gray.500",
-                          fontSize: "[11px]",
-                          mt: "1.5",
-                        })}
-                      >
-                        {host && (
-                          <>
-                            <Server size={12} />
-                            <span>{host.label}</span>
-                          </>
-                        )}
-                        {ports.length > 0 && <span>{ports.join(", ")}</span>}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        <p
-          className={css({
-            fontSize: "sm",
-            color: "text.muted",
-            lineHeight: "relaxed",
-          })}
-        >
-          {selectedCount > 0
-            ? `${selectedCount} cible(s) seront clonées et testées.`
-            : "Aucune cible sélectionnée : le scan utilisera toute la topologie disponible."}
-        </p>
-
-        {error && (
-          <div
-            className={flex({
-              align: "start",
-              bg: "red.500/10",
-              border: "1px solid",
-              borderColor: "red.500/20",
-              borderRadius: "lg",
-              p: "3",
-              color: "red.500",
-              fontSize: "sm",
-            })}
-          >
-            <AlertCircle
-              className={css({
-                w: "5",
-                h: "5",
-                mr: "2",
-                flexShrink: 0,
-                mt: "0.5",
-              })}
-            />
-            <p className={css({ lineHeight: "tight" })}>{error}</p>
-          </div>
+                    {node.label}
+                  </span>
+                  <span
+                    className={css({
+                      display: "block",
+                      fontFamily: "mono",
+                      fontSize: "xs",
+                      color: "muted",
+                      truncate: true,
+                    })}
+                  >
+                    {details.join(" · ")}
+                  </span>
+                </span>
+              </button>
+            );
+          })
         )}
+      </div>
 
-        <button
+      <div className={css({ display: "grid", gap: "3", pt: "4" })}>
+        <p className={text.muted}>
+          {selectedCount > 1
+            ? `${selectedCount} cibles seront clonées et testées.`
+            : selectedCount === 1
+              ? "1 cible sera clonée et testée."
+              : "Aucune cible sélectionnée : le scan utilisera toute la topologie disponible."}
+        </p>
+        {error && (
+          <Note tone="danger" icon={AlertCircle}>
+            {error}
+          </Note>
+        )}
+        <Button
           type="submit"
+          variant="primary"
+          block
+          loading={isLoading}
           disabled={!canSubmit}
-          className={buttonRecipe({ variant: "primary", size: "lg" })}
-          style={{ width: "100%" }}
         >
-          {isLoading ? (
-            <Loader2
-              data-testid="loading-spinner"
-              className={css({ w: "5", h: "5", animation: "spin", mr: "2" })}
-            />
-          ) : (
-            <Play
-              className={css({ w: "5", h: "5", mr: "2", fill: "current" })}
-            />
-          )}
-          {isLoading ? "Lancement..." : "Lancer le Scan"}
-        </button>
-      </form>
-    </div>
+          {!isLoading && <Play />}
+          {isLoading ? "Lancement..." : "Lancer le scan"}
+        </Button>
+      </div>
+    </form>
   );
 };

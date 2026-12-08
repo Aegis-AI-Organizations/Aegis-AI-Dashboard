@@ -65,9 +65,9 @@ describe("Agents Page", () => {
     );
 
     expect(screen.getByText("Agents")).toBeInTheDocument();
-    expect(screen.getByText("Agents Déployés")).toBeInTheDocument();
+    expect(screen.getByText("Agents déployés")).toBeInTheDocument();
     expect(
-      screen.getByText("Rotation et révocation du Token"),
+      screen.getByText("Rotation et révocation du token"),
     ).toBeInTheDocument();
   });
 
@@ -137,6 +137,10 @@ describe("Agents Page", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Révoquer/i }));
+    expect(api.post).toHaveBeenCalledTimes(1);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Confirmer la révocation" }),
+    );
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith("/companies/me/agent-token/revoke");
       expect(screen.getByText("Token agent révoqué.")).toBeInTheDocument();
@@ -267,6 +271,10 @@ describe("Agents Page", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Révoquer client/i }));
+    expect(api.post).toHaveBeenCalledTimes(1);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Confirmer la révocation" }),
+    );
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith(
         "/admin/companies/company-2/agent-token/revoke",

@@ -4,6 +4,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 COPY panda.config.ts ./
+COPY theme ./theme
 RUN npm ci || npm install
 COPY . .
 

@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { SuccessModal, Users } from "../pages/Users";
+import { SuccessModal } from "../components/users/SuccessModal";
+import { Users } from "../pages/Users";
 import { api } from "../api/Axios";
 import { useAuthStore } from "../store/AuthStore";
 import { MemoryRouter } from "react-router-dom";
@@ -196,7 +197,7 @@ describe("Users Page", () => {
         <Users />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Créer un Utilisateur")).toBeInTheDocument();
+    expect(screen.getByText("Créer un utilisateur")).toBeInTheDocument();
     expect(screen.getByText("Nouvelle Entreprise")).toBeInTheDocument();
   });
 
@@ -236,7 +237,7 @@ describe("Users Page", () => {
         <Users />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Créer un Utilisateur")).toBeInTheDocument();
+    expect(screen.getByText("Créer un utilisateur")).toBeInTheDocument();
     expect(screen.queryByText("Nouvelle Entreprise")).toBeNull();
   });
 
@@ -277,8 +278,8 @@ describe("Users Page", () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => screen.getByText("Créer un Utilisateur"));
-    fireEvent.click(screen.getByText("Créer un Utilisateur"));
+    await waitFor(() => screen.getByText("Créer un utilisateur"));
+    fireEvent.click(screen.getByText("Créer un utilisateur"));
 
     fireEvent.change(screen.getByPlaceholderText("Prénom Nom"), {
       target: { value: "Jane Doe" },
@@ -316,8 +317,8 @@ describe("Users Page", () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => screen.getByText("Créer un Utilisateur"));
-    fireEvent.click(screen.getByText("Créer un Utilisateur"));
+    await waitFor(() => screen.getByText("Créer un utilisateur"));
+    fireEvent.click(screen.getByText("Créer un utilisateur"));
 
     fireEvent.change(screen.getByPlaceholderText("Prénom Nom"), {
       target: { value: "Fallback User" },
@@ -531,6 +532,6 @@ describe("Users Page", () => {
       screen.getByText("Invitation première connexion"),
     ).toBeInTheDocument();
     expect(screen.getByText(/owner@client.com/)).toBeInTheDocument();
-    expect(screen.queryByText("Token de Déploiement")).toBeNull();
+    expect(screen.queryByText("Token de déploiement")).toBeNull();
   });
 });
