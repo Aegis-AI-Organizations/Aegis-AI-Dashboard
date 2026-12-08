@@ -1,6 +1,7 @@
 import React from "react";
-import { getAvatarContent } from "../../utils/user";
+import { css, cx } from "styled-system/css";
 import { useAuthStore } from "../../store/AuthStore";
+import { getAvatarContent } from "../../utils/user";
 
 interface ProfileCircleProps {
   user?: { name: string; avatar_url?: string };
@@ -11,90 +12,71 @@ interface ProfileCircleProps {
   showStatus?: boolean;
 }
 
-/**
- * Premium reactive Profile Circle component.
- * Explicitly listens to useAuthStore to ensure initials and avatar update instantly.
- */
-import { css, cx } from "styled-system/css";
-import { flex } from "styled-system/patterns";
+const sizes = {
+  sm: css({ w: "8", h: "8", fontSize: "2xs" }),
+  md: css({ w: "9", h: "9", fontSize: "xs" }),
+  lg: css({ w: "14", h: "14", fontSize: "lg" }),
+  xl: css({ w: "20", h: "20", fontSize: "2xl" }),
+};
 
+/** Avatar. Falls back to the signed-in user, so it updates with the profile. */
 export const ProfileCircle: React.FC<ProfileCircleProps> = ({
   user: propUser,
   avatarUrl,
-  name: propName,
+  name,
   size = "md",
-  className = "",
+  className,
   showStatus = false,
 }) => {
   const authUser = useAuthStore((s) => s.user);
   const user =
     propUser ||
-    (avatarUrl || propName
-      ? { name: propName || "", avatar_url: avatarUrl }
+    (avatarUrl || name
+      ? { name: name || "", avatar_url: avatarUrl }
       : authUser);
-
-  const sizeStyles = {
-    sm: css({ w: "8", h: "8", fontSize: "xs" }),
-    md: css({ w: "10", h: "10", fontSize: "sm" }),
-    lg: css({ w: "16", h: "16", fontSize: "xl" }),
-    xl: css({ w: "28", h: "28", fontSize: "3xl" }),
-  };
-
   const { type, value } = getAvatarContent(user || undefined);
 
   return (
     <div
-      className={cx(css({ position: "relative", flexShrink: "0" }), className)}
+      className={cx(css({ position: "relative", flexShrink: 0 }), className)}
     >
       <div
         className={cx(
-          sizeStyles[size],
-          flex({
-            borderRadius: "2xl",
-            bgGradient: "to-br",
-            gradientFrom: "cyan.500",
-            gradientTo: "indigo.600",
-            boxShadow: "xl",
-            align: "center",
-            justify: "center",
-            color: "white",
-            fontWeight: "900",
+          sizes[size],
+          css({
+            display: "grid",
+            placeItems: "center",
+            borderRadius: "50%",
             overflow: "hidden",
-            border: "1px solid",
-            borderColor: "whiteAlpha.100",
+            bg: "surface2",
+            color: "fg2",
+            fontWeight: "600",
+            boxShadow: "inset 0 0 0 1px {colors.line2}",
           }),
         )}
       >
         {type === "image" ? (
           <img
             src={value}
-            alt={user?.name || "User"}
-            className={css({
-              w: "full",
-              h: "full",
-              objectFit: "cover",
-              animation: "fadeIn 0.5s ease-out",
-            })}
+            alt={user?.name || "Utilisateur"}
+            className={css({ w: "full", h: "full", objectFit: "cover" })}
           />
         ) : (
           <span>{value}</span>
         )}
       </div>
-
       {showStatus && (
         <div
           data-testid="profile-status-dot"
           className={css({
             position: "absolute",
-            bottom: "-1",
-            right: "-1",
-            w: "3",
-            h: "3",
-            bg: "emerald.500",
-            border: "2px solid",
-            borderColor: "bg.main",
-            borderRadius: "full",
-            boxShadow: "0 0 10px rgba(16, 185, 129, 0.5)",
+            bottom: "0",
+            right: "0",
+            w: "9px",
+            h: "9px",
+            bg: "success",
+            border: "2px solid {colors.bg}",
+            borderRadius: "50%",
           })}
         />
       )}

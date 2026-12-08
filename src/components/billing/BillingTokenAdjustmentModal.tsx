@@ -1,13 +1,6 @@
 import React, { useState } from "react";
 import { css } from "styled-system/css";
-import { flex } from "styled-system/patterns";
-import {
-  card,
-  button as buttonRecipe,
-  input as inputRecipe,
-  sectionTitle,
-} from "styled-system/recipes";
-import { X, AlertCircle } from "lucide-react";
+import { Button, Dialog, Field, Input, Note, Textarea, text } from "../ui/kit";
 
 interface Props {
   isOpen: boolean;
@@ -50,157 +43,51 @@ export const BillingTokenAdjustmentModal: React.FC<Props> = ({
   };
 
   return (
-    <div
-      className={css({
-        position: "fixed",
-        inset: 0,
-        zIndex: 50,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        p: "4",
-        bg: "black/60",
-        backdropFilter: "blur(4px)",
-      })}
-    >
-      <div
-        className={css({
-          w: "full",
-          maxW: "md",
-          animation: "fade-in 0.2s ease-out",
-        })}
+    <Dialog open onClose={onClose} title="Ajustement de jetons">
+      <form
+        onSubmit={handleFormSubmit}
+        className={css({ display: "grid", gap: "4" })}
       >
-        <div className={card({ p: "0", overflow: "hidden" })}>
-          <div
-            className={flex({
-              justify: "space-between",
-              align: "center",
-              p: "6",
-              borderBottom: "1px solid",
-              borderColor: "whiteAlpha.100",
-            })}
-          >
-            <h3 className={sectionTitle()}>Ajustement de Tokens</h3>
-            <button
-              type="button"
-              onClick={onClose}
-              className={css({
-                color: "text.muted",
-                _hover: { color: "white" },
-              })}
-            >
-              <X className={css({ w: "5", h: "5" })} />
-            </button>
-          </div>
-
-          <form
-            onSubmit={handleFormSubmit}
-            className={css({ p: "6", "& > * + *": { mt: "4" } })}
-          >
-            <p className={css({ fontSize: "sm", color: "text.muted" })}>
-              Vous allez modifier le solde de{" "}
-              <span className={css({ color: "white", fontWeight: "bold" })}>
-                {companyName}
-              </span>
-              .
-            </p>
-
-            <div>
-              <label
-                className={css({
-                  display: "block",
-                  fontSize: "xs",
-                  fontWeight: "bold",
-                  mb: "2",
-                  color: "text.muted",
-                  textTransform: "uppercase",
-                })}
-              >
-                Montant (positif ou négatif)
-              </label>
-              <input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className={inputRecipe()}
-                placeholder="Ex: 50 ou -20"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                className={css({
-                  display: "block",
-                  fontSize: "xs",
-                  fontWeight: "bold",
-                  mb: "2",
-                  color: "text.muted",
-                  textTransform: "uppercase",
-                })}
-              >
-                Motif Obligatoire
-              </label>
-              <textarea
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                className={css({
-                  w: "full",
-                  p: "3",
-                  bg: "whiteAlpha.50",
-                  border: "1px solid",
-                  borderColor: "whiteAlpha.100",
-                  borderRadius: "md",
-                  color: "white",
-                  fontSize: "sm",
-                  minH: "100px",
-                  _focus: { outline: "none", borderColor: "brand.primary" },
-                })}
-                placeholder="Ex: Ajustement manuel ou remboursement scan #123"
-                required
-              />
-            </div>
-
-            {error && (
-              <div
-                className={flex({
-                  align: "center",
-                  gap: "2",
-                  p: "3",
-                  bg: "rose.500/10",
-                  border: "1px solid",
-                  borderColor: "rose.500/20",
-                  borderRadius: "md",
-                  color: "rose.400",
-                  fontSize: "xs",
-                })}
-              >
-                <AlertCircle className={css({ w: "4", h: "4" })} />
-                {error}
-              </div>
-            )}
-
-            <div className={flex({ gap: "3", pt: "2" })}>
-              <button
-                type="button"
-                onClick={onClose}
-                className={buttonRecipe({ variant: "secondary" })}
-                style={{ flex: 1 }}
-              >
-                Annuler
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className={buttonRecipe({ variant: "primary" })}
-                style={{ flex: 1 }}
-              >
-                {isLoading ? "Application..." : "Confirmer"}
-              </button>
-            </div>
-          </form>
+        <p className={text.muted}>
+          Vous allez modifier le solde de{" "}
+          <span className={css({ color: "fg", fontWeight: "500" })}>
+            {companyName}
+          </span>
+          .
+        </p>
+        <Field label="Montant (positif ou négatif)" htmlFor="adjust-amount">
+          <Input
+            id="adjust-amount"
+            type="number"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="Ex: 50 ou -20"
+            required
+          />
+        </Field>
+        <Field label="Motif" htmlFor="adjust-reason">
+          <Textarea
+            id="adjust-reason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Ex: Ajustement manuel ou remboursement scan #123"
+            required
+          />
+        </Field>
+        {error && <Note tone="danger">{error}</Note>}
+        <div
+          className={css({
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: "2",
+          })}
+        >
+          <Button onClick={onClose}>Annuler</Button>
+          <Button type="submit" variant="primary" loading={isLoading}>
+            {isLoading ? "Application..." : "Confirmer"}
+          </Button>
         </div>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   );
 };

@@ -98,16 +98,13 @@ describe("Vulnerabilities Page", () => {
       </MemoryRouter>,
     );
 
-    const desktopSearch = screen.getAllByPlaceholderText(/Rechercher/i)[0];
-    fireEvent.change(desktopSearch, { target: { value: "nginx" } });
-
-    const mobileSearch = screen.getAllByPlaceholderText(/Rechercher/i)[1];
-    fireEvent.change(mobileSearch, { target: { value: "nginx" } });
+    const search = screen.getByPlaceholderText(/Rechercher/i);
+    fireEvent.change(search, { target: { value: "nginx" } });
 
     vi.advanceTimersByTime(500);
 
     // Test empty search
-    fireEvent.change(desktopSearch, { target: { value: "" } });
+    fireEvent.change(search, { target: { value: "" } });
     vi.advanceTimersByTime(500);
 
     expect(screen.getByText("nginx:latest")).toBeInTheDocument();

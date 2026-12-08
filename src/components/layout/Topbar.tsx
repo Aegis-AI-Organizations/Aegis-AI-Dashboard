@@ -1,197 +1,140 @@
-import { Search, Bell, LogOut } from "lucide-react";
-import { useAuthStore } from "../../store/AuthStore";
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { ConfirmationModal } from "../ui/ConfirmationModal";
-import { ProfileCircle } from "../ui/ProfileCircle";
-
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ChevronRight, LogOut, Menu, Search } from "lucide-react";
 import { css } from "styled-system/css";
-import { flex } from "styled-system/patterns";
+import { NAV_ITEMS } from "../../constants/navigation";
+import { useAuthStore } from "../../store/AuthStore";
+import { ConfirmationModal } from "../ui/ConfirmationModal";
+import { Button } from "../ui/kit";
+import { CommandPalette } from "./CommandPalette";
+import { MobileNav } from "./MobileNav";
 
 export const Topbar: React.FC = () => {
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const navigate = useNavigate();
-  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const page =
+    NAV_ITEMS.find((item) => item.path === pathname)?.label ??
+    "Tableau de bord";
 
-  const handleLogout = () => {
-    clearAuth();
-    navigate("/login");
-  };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <header
       className={css({
-        h: "16",
+        h: "52px",
+        flexShrink: 0,
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between",
-        px: "6",
-        bg: "bg.main/95",
-        backdropBlur: "md",
-        borderBottom: "1px solid",
-        borderColor: "whiteAlpha.100",
-        zIndex: "40",
+        gap: "3",
+        px: { base: "4", md: "6" },
+        borderBottom: "1px solid {colors.line}",
       })}
     >
-      <div className={flex({ align: "center" })}>
-        {/* Mobile Logo display when sidebar is hidden */}
-        <div
-          className={css({
-            display: { base: "flex", sm: "none" },
-            alignItems: "center",
-            gap: "2",
-          })}
+      <Button
+        variant="ghost"
+        icon
+        aria-label="Ouvrir le menu"
+        className={css({ md: { display: "none" } })}
+        onClick={() => setMenuOpen(true)}
+      >
+        <Menu />
+      </Button>
+      <div
+        className={css({
+          display: "flex",
+          alignItems: "center",
+          gap: "2",
+          fontSize: "sm",
+          color: "muted",
+          minW: 0,
+          mr: "auto",
+          whiteSpace: "nowrap",
+        })}
+      >
+        <span className={css({ hideBelow: "md" })}>Aegis AI</span>
+        <ChevronRight
+          size={14}
+          className={css({ hideBelow: "md", color: "faint" })}
+        />
+        <span
+          className={css({ color: "fg", fontWeight: "500", truncate: true })}
+          aria-hidden="true"
         >
-          <img
-            src="/logo.svg"
-            alt="Aegis AI Logo"
-            className={css({
-              w: "8",
-              h: "8",
-              objectFit: "contain",
-              filter: "drop-shadow(0 0 8px rgba(0, 242, 255, 0.3))",
-            })}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = "/logo.png";
-            }}
-          />
-          <span className={css({ color: "white", fontWeight: "semibold" })}>
-            Aegis AI
-          </span>
-        </div>
+          {page}
+        </span>
       </div>
 
-      <div className={flex({ align: "center", gap: { base: "4", sm: "6" } })}>
-        <div
+      <button
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        aria-label="Aller à une page"
+        className={css({
+          display: "flex",
+          alignItems: "center",
+          gap: "2",
+          h: "30px",
+          w: { base: "34px", md: "240px" },
+          justifyContent: { base: "center", md: "flex-start" },
+          px: { base: "0", md: "11px" },
+          borderRadius: "sm",
+          bg: "tint",
+          border: "1px solid {colors.line2}",
+          color: "muted",
+          fontSize: "12.5px",
+          _hover: { bg: "tint2" },
+        })}
+      >
+        <Search size={14} />
+        <span className={css({ hideBelow: "md" })}>Aller à une page…</span>
+        <kbd
           className={css({
-            position: "relative",
-            display: { base: "none", sm: "block" },
+            hideBelow: "md",
+            ml: "auto",
+            fontFamily: "mono",
+            fontSize: "10.5px",
+            border: "1px solid {colors.line2}",
+            borderRadius: "4px",
+            px: "5px",
           })}
         >
-          <div
-            className={css({
-              position: "absolute",
-              insetY: "0",
-              left: "0",
-              pl: "3",
-              display: "flex",
-              alignItems: "center",
-              pointerEvents: "none",
-            })}
-          >
-            <Search
-              className={css({
-                w: "4",
-                h: "4",
-                color: "gray.500",
-                _focusWithin: { color: "brand.primary" },
-                transition: "colors",
-              })}
-            />
-          </div>
-          <input
-            type="text"
-            placeholder="Rechercher..."
-            className={css({
-              w: { lg: "64", base: "48" },
-              bg: "whiteAlpha.50",
-              border: "1px solid",
-              borderColor: "whiteAlpha.100",
-              fontSize: "sm",
-              borderRadius: "lg",
-              pl: "10",
-              pr: "10",
-              py: "1.5",
-              color: "text.main",
-              _focus: {
-                outline: "none",
-                borderColor: "brand.primary",
-                boxShadow: "0 0 0 1px {colors.brand.primary}",
-              },
-              transition: "all",
-              _placeholder: { color: "gray.600" },
-            })}
-          />
-          <div
-            className={css({
-              position: "absolute",
-              insetY: "0",
-              right: "0",
-              pr: "2",
-              display: "flex",
-              alignItems: "center",
-              pointerEvents: "none",
-            })}
-          >
-            <span
-              className={css({
-                fontSize: "xs",
-                color: "gray.600",
-                fontWeight: "medium",
-                bg: "whiteAlpha.100",
-                px: "1.5",
-                py: "0.5",
-                borderRadius: "xs",
-                border: "1px solid",
-                borderColor: "whiteAlpha.100",
-              })}
-            >
-              K
-            </span>
-          </div>
-        </div>
+          ⌘K
+        </kbd>
+      </button>
+      <Button
+        variant="ghost"
+        size="sm"
+        icon
+        title="Déconnexion"
+        onClick={() => setLogoutOpen(true)}
+      >
+        <LogOut />
+      </Button>
 
-        <div className={flex({ align: "center", gap: "4" })}>
-          <button
-            className={css({
-              position: "relative",
-              p: "2",
-              color: "text.muted",
-              _hover: { color: "white" },
-              transition: "colors",
-            })}
-          >
-            <Bell className={css({ w: "5", h: "5" })} />
-            <span
-              className={css({
-                position: "absolute",
-                top: "1.5",
-                right: "1.5",
-                w: "2",
-                h: "2",
-                bg: "red.500",
-                border: "2px solid",
-                borderColor: "bg.card",
-                borderRadius: "full",
-              })}
-            ></span>
-          </button>
-
-          <div
-            className={flex({ align: "center", gap: "2", cursor: "pointer" })}
-          >
-            <ProfileCircle size="sm" showStatus />
-            <button
-              onClick={() => setIsLogoutModalOpen(true)}
-              className={css({
-                p: "2",
-                color: "text.muted",
-                _hover: { color: "red.400", bg: "red.500/10" },
-                borderRadius: "lg",
-                transition: "all",
-              })}
-              title="Déconnexion"
-            >
-              <LogOut className={css({ w: "4", h: "4" })} />
-            </button>
-          </div>
-        </div>
-      </div>
-
+      <MobileNav open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+      />
       <ConfirmationModal
-        isOpen={isLogoutModalOpen}
-        onClose={() => setIsLogoutModalOpen(false)}
-        onConfirm={handleLogout}
+        isOpen={logoutOpen}
+        onClose={() => setLogoutOpen(false)}
+        onConfirm={() => {
+          clearAuth();
+          navigate("/login");
+        }}
         title="Déconnexion"
         message="Êtes-vous sûr de vouloir vous déconnecter ? Votre session sera terminée."
         confirmText="Se déconnecter"

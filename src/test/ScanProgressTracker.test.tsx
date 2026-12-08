@@ -40,7 +40,7 @@ describe("ScanProgressTracker", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Nouveau Scan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Nouveau scan" }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 });
