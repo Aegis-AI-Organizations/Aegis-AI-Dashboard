@@ -1,0 +1,425 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Design system Dashboard Aegis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="aegis-ds.css">
+<style>
+/* Page de référence : sommaire collant à gauche, une section par famille ; chaque composant = aperçu vivant + règles + source 21st.dev + portage Panda. */
+html, body { background: var(--bg); }
+body { margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 96px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; display: grid; gap: 2px; }
+.toc a { font-size: 13px; color: var(--muted); text-decoration: none; padding: 5px 10px; border-radius: 7px; }
+.toc a:hover { color: var(--fg); background: var(--tint); }
+.toc .label { padding: 14px 10px 6px; font-size: 10.5px; color: var(--faint); }
+.doc { display: grid; gap: 72px; min-width: 0; }
+.hero { display: grid; gap: 14px; }
+.hero h1 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -.032em; }
+.hero p { color: var(--muted); max-width: 66ch; font-size: 15px; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.rules .card-b { display: grid; gap: 6px; }
+.rules b { font: 500 14px/1.3 var(--display); color: var(--fg); }
+.rules p { font-size: 13px; color: var(--muted); }
+section.sec { display: grid; gap: 22px; scroll-margin-top: 24px; }
+.sec-h { display: grid; gap: 8px; max-width: 72ch; }
+.sec-h h2 { font-size: 26px; letter-spacing: -.026em; }
+.sec-h p { color: var(--muted); }
+.comp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; }
+.comp .stage { padding: 28px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; align-content: center; min-height: 160px; border-right: 1px solid var(--line); background: radial-gradient(oklch(94% .008 250 / .05) 1px, transparent 1px) 0 0 / 16px 16px, var(--bg); min-width: 0; }
+.comp .stage.col { flex-direction: column; align-items: stretch; }
+.comp .spec { padding: 20px 22px; display: grid; gap: 14px; align-content: start; font-size: 13px; color: var(--fg-2); min-width: 0; }
+.comp .spec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.comp .spec h4 { font: 500 11px/1.4 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.src { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--tint); border: 1px solid var(--line); }
+.src a { color: var(--fg); font: 500 12.5px/1.4 var(--mono); text-decoration: none; overflow-wrap: anywhere; }
+.src a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.src span { font-size: 12px; color: var(--muted); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.sw { display: grid; grid-template-rows: 64px auto; }
+.sw .chip { border-bottom: 1px solid var(--line); }
+.sw .card-b { display: grid; gap: 3px; padding: 10px 12px; }
+.sw b { font: 500 12.5px/1.3 var(--mono); color: var(--fg); }
+.sw code { font: 400 11px/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.sw small { font-size: 12px; color: var(--muted); }
+.scale { display: grid; gap: 0; }
+.scale > div { display: grid; grid-template-columns: 150px minmax(0, 1fr) 190px; gap: 16px; align-items: baseline; padding: 14px 16px; border-bottom: 1px solid var(--line); min-width: 0; }
+.scale > div:last-child { border: 0; }
+.scale code { font: 400 11.5px/1.4 var(--mono); color: var(--muted); }
+.radii { display: flex; gap: 16px; flex-wrap: wrap; }
+.radii div { display: grid; gap: 8px; justify-items: center; font: 400 11.5px/1.3 var(--mono); color: var(--muted); text-align: center; }
+.radii i { width: 72px; height: 56px; background: var(--surface); border: 1px solid var(--line-2); display: block; }
+.dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.dont .card-b { display: flex; gap: 10px; font-size: 13px; color: var(--fg-2); }
+.dont .lucide { color: var(--danger-ink); margin-top: 2px; }
+.port { font-size: 13px; }
+.port td { white-space: normal; height: auto; padding-block: 12px; vertical-align: top; }
+.port td:first-child { color: var(--fg); font-weight: 500; white-space: nowrap; }
+.port code { font: 400 12px/1.5 var(--mono); color: var(--fg-2); }
+pre.snip { margin: 0; padding: 14px 16px; font: 400 12px/1.65 var(--mono); color: var(--fg-2); background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow-x: auto; }
+pre.snip .c { color: var(--faint); }
+.mini-shell { width: 100%; border-radius: var(--r-md); border: 1px solid var(--line-2); overflow: hidden; }
+.mini-shell .ds.app { min-height: 300px; grid-template-columns: 200px minmax(0, 1fr); }
+.mini-shell .page { padding: 18px; }
+.inline-layer { position: relative; width: 100%; min-height: 330px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.inline-layer .drawer { width: min(360px, calc(100% - 16px)); }
+@media (max-width: 960px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 28px 72px; }
+  .toc { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+  .toc .label { display: none; }
+  .comp { grid-template-columns: minmax(0, 1fr); }
+  .comp .stage { border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; }
+  .scale > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .mini-shell .ds.app { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="ds">
+<div class="wrap">
+  <nav class="toc" aria-label="Sommaire">
+    <span class="label">Fondations</span>
+    <a href="#principes">Principes</a><a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#formes">Rayons et espaces</a>
+    <span class="label">Composants</span>
+    <a href="#bouton">Bouton</a><a href="#badge">Badges</a><a href="#carte">Carte</a><a href="#tableau">Tableau</a><a href="#champ">Champ</a><a href="#onglets">Onglets et filtres</a><a href="#navigation">Navigation</a><a href="#vide">État vide</a><a href="#chargement">Chargement</a><a href="#panneau">Panneau et dialogue</a><a href="#etapes">Étapes</a><a href="#notification">Notification</a><a href="#palette">Palette ⌘K</a>
+    <span class="label">Mise en œuvre</span>
+    <a href="#interdits">À ne pas faire</a><a href="#portage">Portage Panda CSS</a><a href="#sources">Sources et coût</a>
+  </nav>
+
+  <main class="doc">
+    <header class="hero" id="principes">
+      <span class="label">Issue #85 · Design system v2 · figé le 02/12/2026</span>
+      <h1>Un composant par besoin, et on s’y tient</h1>
+      <p>Le jeu de composants unique du Dashboard Aegis. Il reprend tels quels les jetons de la Landing (charte v1.0) et s’appuie sur une seule famille de composants 21st.dev, coss.com (l’ancien Origin UI, construit sur Base UI), complétée par quelques blocs quand coss n’a rien. Toutes les maquettes chargent exactement cette feuille de style.</p>
+      <div class="rules">
+        <div class="card"><div class="card-b"><b>3 boutons, pas un de plus</b><p>Principal, secondaire, discret. Un seul principal par écran.</p></div></div>
+        <div class="card"><div class="card-b"><b>Une carte, un tableau, un champ</b><p>Même bordure, même rayon (12 px), même fond partout.</p></div></div>
+        <div class="card"><div class="card-b"><b>Violet deux fois maximum</b><p>Le bouton principal et, au besoin, une progression. Jamais pour un statut.</p></div></div>
+        <div class="card"><div class="card-b"><b>La couleur dit la gravité</b><p>Rouge, orange, jaune, bleu : réservés à la sévérité et aux états.</p></div></div>
+        <div class="card"><div class="card-b"><b>Raccord avec la Landing</b><p>Mêmes jetons, mêmes polices, même console que sur le site.</p></div></div>
+      </div>
+    </header>
+
+    <section class="sec" id="couleurs">
+      <div class="sec-h"><h2>Couleurs</h2><p>Copiées de <span class="mono">landing.css</span>. Deux ajouts seulement, pour les sévérités moyenne et faible que la Landing n’affiche pas. Le Dashboard est sombre ; le thème clair est une question ouverte.</p></div>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <section class="sec" id="typo">
+      <div class="sec-h"><h2>Typographie</h2><p>Space Grotesk pour les titres, Inter pour l’interface, JetBrains Mono pour tout ce qui se copie : identifiants, IP, CVE, commandes, chiffres de tableau.</p></div>
+      <div class="card scale">
+        <div><span class="label">Titre de page</span><span class="t-page">Vulnérabilités</span><code>Space Grotesk 500 · 22/26 · −0,022em</code></div>
+        <div><span class="label">Titre de carte</span><span class="t-card">Analyse en cours</span><code>Space Grotesk 500 · 15/20</code></div>
+        <div><span class="label">Indicateur</span><span class="t-kpi">12</span><code>Space Grotesk 500 · 30 · chiffres tabulaires</code></div>
+        <div><span class="label">Texte</span><span>Le paramètre id est inséré tel quel dans la requête SQL.</span><code>Inter 400 · 14/22</code></div>
+        <div><span class="label">Libellé</span><span class="label" style="color:var(--muted)">Vulnérabilités ouvertes</span><code>Inter 500 · 11 · capitales +0,08em</code></div>
+        <div><span class="label">Donnée</span><span class="mono" style="font-size:12.5px;color:var(--fg-2)">VULN-1842 · 10.42.3.17:5432</span><code>JetBrains Mono 400 · 12,5</code></div>
+      </div>
+    </section>
+
+    <section class="sec" id="formes">
+      <div class="sec-h"><h2>Rayons, espaces, mouvement</h2><p>Quatre rayons, une échelle de 4 px, les trois courbes d’animation de la Landing.</p></div>
+      <div class="card"><div class="card-b" style="display:grid;gap:24px">
+        <div class="radii"><div><i style="border-radius:6px"></i>6 px<br>badges</div><div><i style="border-radius:9px"></i>9 px<br>boutons, champs, nav</div><div><i style="border-radius:12px"></i>12 px<br>cartes</div><div><i style="border-radius:16px"></i>16 px<br>panneau, dialogue</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap" id="spaces"></div>
+        <dl class="meta"><dt class="mono">--out</dt><dd>cubic-bezier(.16, 1, .3, 1) · apparitions, panneaux</dd><dt class="mono">--snap</dt><dd>cubic-bezier(.2, 0, 0, 1) · survols, boutons</dd><dt class="mono">--spring</dt><dd>cubic-bezier(.34, 1.4, .64, 1) · surlignage de la navigation, interrupteurs</dd></dl>
+      </div></div>
+    </section>
+
+    <section class="sec" id="bouton">
+      <div class="sec-h"><h2>Bouton</h2><p>Les trois variantes sont celles de la Landing : <span class="mono">.btn.primary</span>, <span class="mono">.btn.ghost</span> et <span class="mono">.btn.plain</span>, à la taille <span class="mono">.btn.sm</span> du site (34 px).</p></div>
+      <div class="card comp">
+        <div class="stage col">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button"><i data-lucide="play"></i>Lancer une analyse</button><button class="btn secondary" type="button"><i data-lucide="download"></i>Exporter</button><button class="btn ghost" type="button">Annuler</button></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary sm" type="button">Publier</button><button class="btn secondary sm" type="button">Régénérer</button><button class="btn ghost sm" type="button">Tout voir<i data-lucide="arrow-right"></i></button><button class="btn secondary sm icon" type="button" aria-label="Copier"><i data-lucide="copy"></i></button><button class="btn ghost icon" type="button" aria-label="Actions"><i data-lucide="ellipsis"></i></button></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary is-loading" type="button"><span class="spin"></span>Génération…</button><button class="btn secondary" type="button" disabled>Désactivé</button></div>
+        </div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li><b>Principal</b> : l’action qui fait avancer l’écran. Un seul par écran (dialogue compris, deux au maximum).</li><li><b>Secondaire</b> : toutes les autres actions, y compris les actions répétées sur chaque ligne.</li><li><b>Discret</b> : annuler, « tout voir », menus d’une ligne, icônes seules.</li><li>Pas de bouton rouge. Une action destructive ouvre un dialogue qui nomme ce qui sera supprimé ; son bouton de confirmation est le principal.</li><li>Deux tailles : 34 px (défaut) et 28 px (dans un tableau, un pied de carte).</li></ul>
+          <div class="src"><a href="https://21st.dev/@coss.com/components/coss-button">coss.com/coss-button</a><span>Variantes default, outline, ghost retenues ; destructive, destructive-outline, secondary et link écartées. État de chargement repris.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="badge">
+      <div class="sec-h"><h2>Badges</h2><p>La forme <span class="mono">.sev</span> de la Landing : 22 px, rayon 6, fond teinté à 12–14 %. Un carré pour la sévérité, un rond pour un état.</p></div>
+      <div class="card comp">
+        <div class="stage col">
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge crit">Critique</span><span class="badge high">Haute</span><span class="badge med">Moyenne</span><span class="badge low">Faible</span><span class="badge info">Info</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge run">En cours</span><span class="badge ok">Terminée</span><span class="badge fail">Échouée</span><span class="badge info plain">Ingénieur sécurité</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge proof"><i data-lucide="crosshair"></i>Exploitée sur la copie</span><span class="badge info plain">Détectée</span><span class="badge info plain">Non vérifiée</span><span class="count">12</span><kbd>⌘K</kbd></div>
+        </div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Cinq sévérités, toujours dans cet ordre et ces couleurs, partout (tableaux, graphiques, topologie).</li><li>La preuve « Exploitée sur la copie » est le seul badge cerclé : c’est la promesse d’Aegis, elle doit se repérer sans couleur.</li><li>Rôles, offres et types sont des badges neutres sans pastille.</li></ul>
+          <div class="src"><a href="https://21st.dev/@coss.com/components/coss-badge">coss.com/coss-badge</a><span>Variantes error, warning, info, success et outline remappées sur les sévérités Aegis. Forme alignée sur la Landing.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="carte">
+      <div class="sec-h"><h2>Carte</h2><p>Un seul style. Fond <span class="mono">--bg-2</span>, bordure <span class="mono">--line</span>, rayon 12 px, reflet intérieur d’1 px comme <span class="mono">.surface</span> sur la Landing. Pas d’ombre portée.</p></div>
+      <div class="card comp">
+        <div class="stage col">
+          <div class="grid g2" style="width:100%">
+            <div class="card"><div class="kpi"><span class="label">Vulnérabilités ouvertes</span><div class="row"><span class="t-kpi">12</span><span class="delta up-bad">+3</span></div></div></div>
+            <div class="card"><div class="kpi"><span class="label">Délai de correction</span><div class="row"><span class="t-kpi">3,4 j</span><span class="delta down-good">−1,2 j</span></div></div></div>
+          </div>
+          <div class="card" style="width:100%"><div class="card-h"><span class="t-card">Agents</span><span class="sub">3 sur 3 en ligne</span></div><div class="list"><div><span class="dot live"></span><div class="grow"><b>agent-prod-eu1</b><small>k8s · 46 actifs</small></div></div><div><span class="dot live"></span><div class="grow"><b>agent-staging</b><small>k8s · 21 actifs</small></div></div></div><div class="card-f"><span>Dernier signal il y a 12 s</span><button class="btn ghost sm" type="button">Tout voir</button></div></div>
+        </div>
+        <div class="spec">
+          <h4>Anatomie</h4>
+          <ul><li>En-tête 52 px : titre de carte, sous-titre ou badge, une action discrète à droite.</li><li>Corps 16 px de marge, ou sans marge quand il contient une liste ou un tableau.</li><li>Pied facultatif : une phrase d’état et une action secondaire ou discrète.</li><li>Les indicateurs chiffrés sont des cartes sans en-tête.</li></ul>
+          <div class="src"><a href="https://21st.dev/@extend-hq/components/card">extend-hq/card</a><span>Découpage header, title, description, action, panel, footer (le même que coss). Rendu visuel repris de la Landing.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="tableau">
+      <div class="sec-h"><h2>Tableau</h2><p>Un seul tableau pour les vulnérabilités, analyses, agents, rapports, membres et clients. Toujours posé dans une carte.</p></div>
+      <div class="card flush">
+        <div class="table-wrap"><table class="tbl"><thead><tr><th style="width:44px"><span class="chk"></span></th><th>Vulnérabilité</th><th class="sort">Sévérité<i data-lucide="arrow-down"></i></th><th>Preuve</th><th>Actif</th><th class="r"></th></tr></thead><tbody>
+          <tr class="on"><td><span class="chk"></span></td><td class="primary">Injection SQL dans le paramètre id de /api/v1/invoices<span class="sub">VULN-1842 · CWE-89</span></td><td><span class="badge crit">Critique</span></td><td><span class="badge proof"><i data-lucide="crosshair"></i>Exploitée sur la copie</span></td><td class="mono" style="font-size:12.5px">api-gateway</td><td class="r"><button class="btn ghost sm icon" type="button" aria-label="Actions"><i data-lucide="ellipsis"></i></button></td></tr>
+          <tr><td><span class="chk"></span></td><td class="primary">Redis accessible sans mot de passe<span class="sub">VULN-1831 · CWE-306</span></td><td><span class="badge high">Haute</span></td><td><span class="badge info plain">Détectée</span></td><td class="mono" style="font-size:12.5px">redis-main</td><td class="r"><button class="btn ghost sm icon" type="button" aria-label="Actions"><i data-lucide="ellipsis"></i></button></td></tr>
+        </tbody></table></div>
+        <div class="pager"><span>2 sur 12</span><span class="sp"></span><button class="btn secondary sm" type="button">Plus de résultats</button></div>
+      </div>
+      <div class="card comp"><div class="spec" style="grid-column:1/-1">
+        <h4>Règles</h4>
+        <ul><li>En-têtes en libellé capitales, une seule colonne triable mise en avant.</li><li>Lignes de 48 px. La première colonne porte le titre et, dessous, l’identifiant en mono.</li><li>Ligne ouverte dans le panneau : fond teinté et filet gauche neutre (pas d’accent).</li><li>Le tableau défile horizontalement dans sa carte sur mobile ; la page, jamais.</li></ul>
+        <div class="src"><a href="https://21st.dev/@cnippet-dev/components/cnippet-table">cnippet-dev/cnippet-table</a><span>Variante « card » pour la structure. Tri, sélection et pagination : <a href="https://21st.dev/@coss.com/components/p-table-4" style="display:inline">coss.com/p-table-4</a> (TanStack Table).</span></div>
+      </div></div>
+    </section>
+
+    <section class="sec" id="champ">
+      <div class="sec-h"><h2>Champ</h2><p>Un seul champ, 34 px comme le bouton : saisie, recherche, liste déroulante et valeur à copier partagent la même boîte.</p></div>
+      <div class="card comp">
+        <div class="stage col" style="max-width:none">
+          <div class="field"><label for="f1">Adresse e-mail</label><div class="input focus"><i data-lucide="mail"></i><input id="f1" value="camille.l@novapay.fr"></div><span class="help">Nous envoyons l’invitation à cette adresse.</span></div>
+          <div class="field"><label for="f2">Mot de passe</label><div class="input invalid"><i data-lucide="lock"></i><input id="f2" type="password" value="secretsecret"></div><span class="err">Mot de passe incorrect. Il vous reste 4 essais.</span></div>
+          <div class="grid g2"><div class="field"><span class="lbl">Rôle</span><div class="input select"><span>Ingénieur sécurité</span><i data-lucide="chevron-down" class="chev"></i></div></div><div class="field"><span class="lbl">Recherche</span><div class="input"><i data-lucide="search"></i><span class="ph">Rechercher</span><span class="kbd">⌘K</span></div></div></div>
+          <div class="code"><span class="p">$</span><span class="t">helm install aegis-agent oci://registry.aegis.ai/agent</span><button class="btn ghost sm icon" type="button" aria-label="Copier"><i data-lucide="copy"></i></button></div>
+        </div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Le libellé est toujours au-dessus, jamais dans le champ.</li><li>L’aide et l’erreur sont sous le champ ; l’erreur dit quoi faire.</li><li>Focus : bordure et halo en violet clair (<span class="mono">--accent-ink</span>), ce n’est pas compté comme accent.</li><li>Commandes et jetons : bloc de code en lecture seule avec bouton copier.</li></ul>
+          <div class="src"><a href="https://21st.dev/@originui/components/input">originui/input</a><span>Boîte et icônes. Libellé et aide : <a href="https://21st.dev/@cnippet-dev/components/v-label-9" style="display:inline">cnippet-dev/v-label-9</a>. Liste : <a href="https://21st.dev/@cnippet-dev/components/v-select-2" style="display:inline">cnippet-dev/v-select-2</a> (Base UI).</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="onglets">
+      <div class="sec-h"><h2>Onglets et filtres</h2><p>Les onglets changent de vue, les segments filtrent la vue en cours, les filtres en pointillés en ajoutent.</p></div>
+      <div class="card comp">
+        <div class="stage col">
+          <div class="tabs"><button class="on" type="button">Ouvertes <span class="count">12</span></button><button type="button">Corrigées <span class="count">31</span></button><button type="button">Risque accepté <span class="count">4</span></button></div>
+          <div class="toolbar"><div class="seg" role="group" aria-label="Sévérité"><button class="on" type="button">Toutes</button><button type="button">Critiques 2</button><button type="button">Hautes 3</button></div><span class="filter-add"><i data-lucide="plus"></i>Actif</span><span style="display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--fg-2)"><span class="switch on"></span>Analyse hebdomadaire</span></div>
+        </div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Onglet actif : texte clair et trait blanc de 2 px, pas de violet.</li><li>Compteur en mono dans chaque onglet quand il aide à choisir.</li><li>Segments : 2 à 5 options, sinon un filtre.</li></ul>
+          <div class="src"><a href="https://21st.dev/@coss.com/components/tabs-count-badge">coss.com/tabs-count-badge</a><span>Onglets soulignés avec compteur. Segments : variante « pill » des mêmes onglets coss.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="navigation">
+      <div class="sec-h"><h2>Navigation et en-tête</h2><p>La coque reprend la console animée de la Landing : barre latérale de 236 px, élément actif sur <span class="mono">--surface-2</span> qui glisse avec la courbe <span class="mono">--spring</span>, en-tête de 52 px.</p></div>
+      <div class="card comp">
+        <div class="stage" style="padding:16px">
+          <div class="mini-shell"><div class="ds app"><aside class="side"><div class="org"><span class="mark" id="mk1"></span><div><b>NOVA PAY</b><small>Offre Pro</small></div><i data-lucide="chevrons-up-down" class="chev"></i></div><nav class="nav"><a class="on"><i data-lucide="layout-dashboard"></i>Vue d’ensemble</a><a><i data-lucide="radar"></i>Analyses<span class="count">24</span></a><a><i data-lucide="shield-alert"></i>Vulnérabilités<span class="count hot">12</span></a><a><i data-lucide="network"></i>Infrastructure</a></nav></aside><div class="main"><header class="top" style="position:static"><div class="crumb">Nova Pay<i data-lucide="chevron-right"></i><b>Vue d’ensemble</b></div></header><div class="page"><span class="sk" style="width:40%;height:14px"></span><span class="sk" style="width:70%"></span><span class="sk" style="width:55%"></span></div></div></div></div>
+        </div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Le sélecteur en haut change d’organisation et d’espace (client ou Opérations). L’espace Opérations garde la même coque : seuls les liens changent.</li><li>Compteur rouge uniquement pour des critiques non traitées.</li><li>Pied : état de l’agent avec pastille vivante, puis l’utilisateur.</li><li>Sous 900 px, la barre latérale devient une barre horizontale en haut.</li></ul>
+          <div class="src"><a href="https://21st.dev/@sarmaasis/components/animated-sidebar">sarmaasis/animated-sidebar</a><span>Surlignage qui glisse, réduction en rail d’icônes. Fil d’Ariane : <a href="https://21st.dev/@coss.com/components/p-breadcrumb-7" style="display:inline">coss.com/p-breadcrumb-7</a>.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="vide">
+      <div class="sec-h"><h2>État vide</h2><p>Trois tuiles empilées, un titre, une phrase qui dit quoi faire, une action au plus.</p></div>
+      <div class="card comp">
+        <div class="stage"><div class="card" style="width:100%"><div class="empty"><div class="media"><i></i><i></i><span><i data-lucide="shield"></i></span></div><h3>Aucune vulnérabilité pour l’instant</h3><p>Elles apparaîtront ici à la fin de votre première analyse.</p><div class="acts"><button class="btn secondary" type="button">Installer l’agent</button></div></div></div></div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Trois cas : premier usage, rien à signaler, aucun résultat de recherche.</li><li>Jamais d’illustration ni d’emoji : l’icône Lucide suffit.</li></ul>
+          <div class="src"><a href="https://21st.dev/@cnippet-dev/components/cnippet-empty">cnippet-dev/cnippet-empty</a><span>Variante « icon » à tuiles empilées, reprise telle quelle.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="chargement">
+      <div class="sec-h"><h2>Chargement</h2><p>Un squelette qui garde la forme de ce qui arrive. Le petit cercle tournant est réservé aux boutons et aux étapes en cours.</p></div>
+      <div class="card comp">
+        <div class="stage col"><div class="card" style="width:100%"><div class="card-b" style="display:grid;gap:12px"><span class="sk" style="width:35%;height:12px"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:70%"></span><span class="sk" style="width:78%"></span></div></div><div style="display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px"><span class="spin"></span>Génération du rapport…</div></div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Pas de chargement plein écran : la coque s’affiche toujours, seul le contenu attend.</li><li>Au-delà de 10 secondes, dire ce qui se passe et combien de temps il reste.</li></ul>
+          <div class="src"><a href="https://21st.dev/@cnippet-dev/components/v-skeleton-7">cnippet-dev/v-skeleton-7</a><span>Squelette de tableau ; coque complète : <a href="https://21st.dev/@cnippet-dev/components/v-skeleton-8" style="display:inline">cnippet-dev/v-skeleton-8</a>.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="panneau">
+      <div class="sec-h"><h2>Panneau latéral et dialogue</h2><p>Le détail s’ouvre à droite, au-dessus de la liste, pour garder le contexte. Le dialogue sert aux confirmations et aux formulaires courts. Même surface, même pied.</p></div>
+      <div class="card comp">
+        <div class="stage" style="padding:16px"><div class="inline-layer ds"><div class="scrim"></div><aside class="drawer"><div class="drawer-h"><span class="mono faint" style="font-size:12px">VULN-1842 · CWE-89</span><h3 style="font-size:16px">Injection SQL dans /api/v1/invoices</h3><div style="display:flex;gap:6px"><span class="badge crit">Critique</span><span class="badge proof"><i data-lucide="crosshair"></i>Exploitée</span></div></div><div class="drawer-b"><dl class="meta"><dt>Actif</dt><dd class="mono">api-gateway</dd><dt>Analyse</dt><dd>SC-0412</dd></dl></div><div class="drawer-f"><button class="btn ghost sm" type="button">Accepter le risque</button><button class="btn primary sm" type="button">Ouvrir la PR</button></div></aside></div></div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Panneau : 580 px, décollé de 8 px du bord (variante « inset »), rayon 16, voile sombre derrière.</li><li>Pied : actions de la plus discrète à la principale, de gauche à droite.</li><li>Dialogue : 460 px, un formulaire court ou une confirmation qui nomme l’objet.</li></ul>
+          <div class="src"><a href="https://21st.dev/@coss.com/components/drawer">coss.com/drawer</a><span>Variante inset, côté droit. Le dialogue reprend la même surface (Dialog de Base UI).</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="etapes">
+      <div class="sec-h"><h2>Étapes</h2><p>Pour le suivi d’une analyse et la mise en route. Les quatre phases d’Aegis sont celles de la Landing.</p></div>
+      <div class="card comp">
+        <div class="stage col"><div class="steps">
+          <div class="step done"><span class="ind"><i data-lucide="check"></i></span><b>Clonage</b><time>15:02 → 15:19</time><p>Copie isolée créée.</p></div>
+          <div class="step now"><span class="ind"><span class="spin"></span></span><b>Assaut</b><time>depuis 15:19</time><p>6 agents d’attaque sur la copie.</p></div>
+          <div class="step next"><span class="ind">3</span><b>Détection</b><time>~ 16:05</time><p>Tri et niveau de preuve.</p></div>
+          <div class="step next"><span class="ind">4</span><b>Immunisation</b><time>~ 16:20</time><p>Correctifs rejoués sur la copie.</p></div></div>
+          <div class="bar accent"><span style="width:62%"></span></div></div>
+        <div class="spec">
+          <h4>Règles</h4>
+          <ul><li>Faite en vert, en cours en blanc avec le cercle tournant, à venir en gris.</li><li>La barre de progression peut prendre l’accent : c’est le seul usage autorisé en dehors du bouton principal.</li></ul>
+          <div class="src"><a href="https://21st.dev/@sean0205/components/c-stepper-15">sean0205/c-stepper-15</a><span>Étapes verticales titrées, indicateur coche ou chargement.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="notification">
+      <div class="sec-h"><h2>Notification</h2><p>En bas à droite, quatre secondes, une phrase. Elle confirme une action ; elle n’annonce jamais une erreur bloquante, qui reste dans la page.</p></div>
+      <div class="card comp">
+        <div class="stage col"><div class="toast"><i data-lucide="circle-check"></i><div><b>Invitation envoyée</b><span>lea.m@novapay.fr a 7 jours pour l’accepter.</span></div></div></div>
+        <div class="spec"><div class="src"><a href="https://21st.dev/@cnippet-dev/components/toast">cnippet-dev/toast</a><span>Pile de notifications Base UI (Toast). Une seule à la fois sur mobile.</span></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="palette">
+      <div class="sec-h"><h2>Palette de commandes</h2><p>⌘K partout : chercher une vulnérabilité, un actif, une analyse, ou lancer une action.</p></div>
+      <div class="card comp">
+        <div class="stage"><div class="cmdk"><div class="q"><i data-lucide="search"></i><span>redis</span></div><div class="grp"><div class="label">Vulnérabilités</div><div class="it on"><i data-lucide="shield-alert"></i>Redis accessible sans mot de passe</div><div class="it"><i data-lucide="play"></i>Lancer une analyse<kbd>L</kbd></div></div></div></div>
+        <div class="spec"><div class="src"><a href="https://21st.dev/@uvain/components/command-menu-palette">uvain/command-menu-palette</a><span>Basée sur cmdk, groupes, raccourcis, hook ⌘K / Ctrl K.</span></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="interdits">
+      <div class="sec-h"><h2>À ne pas faire</h2><p>Ce qui a rendu les versions précédentes incohérentes.</p></div>
+      <div class="dont">
+        <div class="card"><div class="card-b"><i data-lucide="x"></i><span>Un quatrième style de bouton, ou un bouton rouge plein.</span></div></div>
+        <div class="card"><div class="card-b"><i data-lucide="x"></i><span>Une carte avec ombre portée, dégradé, bordure de couleur ou filet coloré à gauche.</span></div></div>
+        <div class="card"><div class="card-b"><i data-lucide="x"></i><span>Le violet pour un statut, un lien, une icône ou un onglet actif.</span></div></div>
+        <div class="card"><div class="card-b"><i data-lucide="x"></i><span>Un tableau « maison » : on part toujours du tableau unique.</span></div></div>
+        <div class="card"><div class="card-b"><i data-lucide="x"></i><span>Des emoji, des illustrations, du tutoiement.</span></div></div>
+        <div class="card"><div class="card-b"><i data-lucide="x"></i><span>Une valeur de couleur, de rayon ou d’espace qui n’est pas un jeton.</span></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="portage">
+      <div class="sec-h"><h2>Portage vers React, Vite et Panda CSS</h2><p>21st.dev livre du shadcn (Tailwind + Radix ou Base UI). Le Dashboard n’utilise pas Tailwind : on garde la structure et le comportement, on réécrit le style en recettes Panda. Ce sera l’objet de l’issue #86.</p></div>
+      <div class="card"><div class="card-b" style="display:grid;gap:14px">
+        <ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--fg-2)">
+          <li>Jetons : les variables ci-dessus deviennent des <span class="mono">semanticTokens</span> de <span class="mono">panda.config.ts</span> (couleurs, rayons, espaces, polices, courbes).</li>
+          <li>Comportement : <span class="mono">@base-ui-components/react</span> pour Tabs, Dialog, Select, Menu, Toast, Tooltip, et <span class="mono">useRender</span> à la place du <span class="mono">Slot</span> de Radix. Une seule bibliothèque headless, la même que coss.</li>
+          <li>Style : chaque <span class="mono">cva()</span> Tailwind devient une recette Panda (<span class="mono">defineRecipe</span> ou <span class="mono">sva</span> pour les composants à plusieurs parties). Les classes utilitaires sont traduites une fois, dans <span class="mono">src/components/ui/</span>, puis plus personne n’écrit de style de composant dans les pages.</li>
+          <li>Données : TanStack Table pour le tableau, cmdk pour la palette ; Lucide et Recharts sont déjà dans le projet.</li>
+        </ol>
+        <pre class="snip"><span class="c">// src/components/ui/button.recipe.ts — exemple de traduction de coss-button</span>
+export const button = defineRecipe({
+  className: "btn",
+  base: { display: "inline-flex", alignItems: "center", gap: "7px", h: "34px", px: "13px",
+          rounded: "sm", fontWeight: "500", fontSize: "13.5px", transition: "snap" },
+  variants: {
+    variant: {
+      primary:   { bg: "accent", color: "white", _hover: { bg: "accent.hi" } },
+      secondary: { bg: "tint", borderWidth: "1px", borderColor: "line.2", color: "fg.2" },
+      ghost:     { color: "muted", _hover: { bg: "tint", color: "fg" } },
+    },
+    size: { md: {}, sm: { h: "28px", px: "10px", fontSize: "12.5px", rounded: "7px" } },
+  },
+  defaultVariants: { variant: "secondary", size: "md" },
+});</pre>
+      </div></div>
+      <div class="card"><div class="table-wrap"><table class="tbl port"><thead><tr><th>Composant</th><th>Comportement</th><th>Style Panda</th></tr></thead><tbody id="porttable"></tbody></table></div></div>
+    </section>
+
+    <section class="sec" id="sources">
+      <div class="sec-h"><h2>Sources 21st.dev et coût</h2><p>Le compte 21st.dev de Noé est sur l’offre payante, sans limite de récupération : le code des composants retenus ne coûte rien de plus. Quatre composants ont déjà été récupérés pour vérifier leur structure ; les autres le seront au moment du portage. Aucun template payant n’a été acheté.</p></div>
+      <div class="card"><div class="table-wrap"><table class="tbl port"><thead><tr><th>Usage</th><th>Composant 21st.dev</th><th>Identifiant</th><th>Code récupéré</th><th>Coût</th></tr></thead><tbody id="srctable"></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(() => {
+  const COLORS = [
+    ["--bg", "oklch(7% .025 255)", "Fond de page, barre latérale"],
+    ["--bg-2", "oklch(10% .027 256)", "Cartes, panneau, dialogue"],
+    ["--surface", "oklch(13% .03 258)", "Squelettes, tuiles"],
+    ["--surface-2", "oklch(16.5% .03 258)", "Élément actif, notification"],
+    ["--fg", "oklch(94% .008 250)", "Titres, valeurs"],
+    ["--fg-2", "oklch(80% .014 252)", "Texte courant"],
+    ["--muted", "oklch(64% .02 255)", "Texte secondaire"],
+    ["--faint", "oklch(48% .02 255)", "Libellés, identifiants"],
+    ["--accent", "oklch(50% .27 270)", "Bouton principal (2 fois max par écran)"],
+    ["--accent-ink", "oklch(72% .16 270)", "Focus, barre de progression"],
+    ["--danger", "oklch(58% .18 25)", "Sévérité critique, erreur"],
+    ["--warn", "oklch(72% .17 65)", "Sévérité haute, attention"],
+    ["--medium", "oklch(84% .14 95)", "Sévérité moyenne (ajout Dashboard)"],
+    ["--low", "oklch(74% .09 230)", "Sévérité faible (ajout Dashboard)"],
+    ["--success", "oklch(58% .15 142)", "En ligne, terminé, corrigé"],
+    ["--line", "fg à 7 %", "Bordure de carte, séparateurs"],
+    ["--line-2", "fg à 12 %", "Bordure de champ, de bouton secondaire"],
+    ["--line-3", "fg à 20 %", "Cases, badge de preuve"],
+  ];
+  document.getElementById("swatches").innerHTML = COLORS.map(([n, v, u]) => `<div class="card sw"><div class="chip" style="background:var(${n})"></div><div class="card-b"><b>${n}</b><code>${v}</code><small>${u}</small></div></div>`).join("");
+  document.getElementById("spaces").innerHTML = [4, 8, 12, 16, 24, 32, 48].map((s, i) => `<div style="display:grid;gap:6px;justify-items:center;font:400 11px/1 var(--mono);color:var(--muted)"><span style="width:${s}px;height:${s}px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:3px"></span>${s}</div>`).join("") + `<span class="muted" style="font-size:12.5px;margin-left:8px">--s1 à --s7 · cartes 16, sections 20–24, page 24–28</span>`;
+  const PORT = [
+    ["Bouton", "<code>useRender</code> (Base UI)", "<code>defineRecipe</code> 3 variantes × 2 tailles"],
+    ["Badge", "aucun", "<code>defineRecipe</code> : 5 sévérités + 4 états + preuve"],
+    ["Carte", "aucun", "<code>sva</code> : root, header, body, footer"],
+    ["Tableau", "TanStack Table", "<code>sva</code> : table, th, td, row, pager"],
+    ["Champ, liste", "Field, Select (Base UI)", "<code>sva</code> : field, label, control, help"],
+    ["Onglets, segments", "Tabs (Base UI)", "<code>sva</code> 2 variantes : underline, pill"],
+    ["Navigation", "aucun (liens du routeur)", "<code>sva</code> + indicateur animé en CSS"],
+    ["État vide, chargement", "aucun", "<code>sva</code> empty ; <code>keyframes</code> skeleton"],
+    ["Panneau, dialogue", "Dialog (Base UI)", "<code>sva</code> : backdrop, popup, header, body, footer"],
+    ["Étapes", "aucun", "<code>sva</code> : step, indicator, title, time"],
+    ["Notification", "Toast (Base UI)", "<code>sva</code>"],
+    ["Palette ⌘K", "cmdk", "<code>sva</code>"],
+  ];
+  document.getElementById("porttable").innerHTML = PORT.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+  const SRC = [
+    ["Bouton", "coss.com/coss-button", 11382, true],
+    ["Badge", "coss.com/coss-badge", 11357, true],
+    ["Carte", "extend-hq/card", 15582, false],
+    ["Tableau", "cnippet-dev/cnippet-table", 19769, false],
+    ["Tableau (tri, pagination)", "coss.com/p-table-4", 29637, false],
+    ["Champ", "originui/input", 167, false],
+    ["Libellé et aide", "cnippet-dev/v-label-9", 25066, false],
+    ["Liste déroulante", "cnippet-dev/v-select-2", 26102, false],
+    ["Onglets", "coss.com/tabs-count-badge", 29425, false],
+    ["Navigation", "sarmaasis/animated-sidebar", 47303, true],
+    ["Fil d’Ariane", "coss.com/p-breadcrumb-7", 29264, false],
+    ["État vide", "cnippet-dev/cnippet-empty", 19745, true],
+    ["Chargement (tableau)", "cnippet-dev/v-skeleton-7", 19002, false],
+    ["Chargement (coque)", "cnippet-dev/v-skeleton-8", 19009, false],
+    ["Panneau latéral", "coss.com/drawer", 11442, false],
+    ["Étapes", "sean0205/c-stepper-15", 29815, false],
+    ["Notification", "cnippet-dev/toast", 24297, false],
+    ["Palette ⌘K", "uvain/command-menu-palette", 33510, false],
+  ];
+  document.getElementById("srctable").innerHTML = SRC.map(([u, s, id, got]) => { const [a, slug] = s.split("/"); return `<tr><td>${u}</td><td><a href="https://21st.dev/@${a}/components/${slug}" style="color:var(--fg)">${s}</a></td><td class="mono">${id}</td><td>${got ? `<span class="badge ok">Récupéré</span>` : `<span class="badge info plain">Au portage</span>`}</td><td class="mono">0 €</td></tr>`; }).join("");
+  const MARK = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fb6ff"/><stop offset=".55" stop-color="#4f6bff"/><stop offset="1" stop-color="#6a2cf5"/></linearGradient></defs><g fill="url(#mk)"><path d="M29.5 4.5 9 16.3a3 3 0 0 0-1.5 2.6V43l7-4V22.3l15-8.7Z"/><path d="M34.5 4.5 55 16.3a3 3 0 0 1 1.5 2.6V43l-7-4V22.3l-15-8.7Z"/><path d="m10.5 46.5 20 11.6a3 3 0 0 0 3 0l20-11.6-6.6-3.8L32 51.8l-14.9-9.1Z"/><path d="m32 21.5 10 5.8v11.4l-10 5.8-10-5.8V27.3Z"/></g></svg>`;
+  document.getElementById("mk1").innerHTML = MARK;
+  if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
+})();
+</script>
