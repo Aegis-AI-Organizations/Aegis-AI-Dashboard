@@ -3,6 +3,11 @@
 Relevé dans le code de `main` le 14/12/2026 : Dashboard `da775b4`, API Gateway
 `03509f2`, Brain `7573156`. Issue de suivi : #100.
 
+Les étapes A1, C1 et C2 ont été observées le 14/12/2026 sur la stack locale
+(Docker Compose, Dashboard `da775b4`, vraie API Gateway et vrai Brain) pendant le
+scan de bout en bout (Infra#114). Le scan s'est arrêté avant l'installation de
+l'agent ; les étapes suivantes restent à confirmer sur l'environnement en ligne.
+
 Ce document décrit le parcours que le produit permet aujourd'hui, du premier
 accès d'un client jusqu'au rapport PDF, et le parcours de l'équipe Aegis qui
 ouvre ce client. Chaque étape renvoie à l'écran et à l'appel d'API réels. Une
@@ -63,12 +68,12 @@ En parallèle, le responsable sécurité peut inviter son équipe (étape C3).
 
 ## 4. Parcours de l'équipe Aegis
 
-| Étape | Action                                     | Écran                                                                        | Appel d'API                                                                                                    | Statut              |
-| ----- | ------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- |
-| A1    | Créer l'entreprise et son propriétaire     | Équipes `/users`, fenêtre « Nouvelle entreprise » (`CreateCompanyModal.tsx`) | `POST /companies/onboard`                                                                                      | Relevé dans le code |
-| A2    | Inviter un utilisateur dans une entreprise | Équipes `/users`, fenêtre « Nouveau collaborateur » (`CreateUserModal.tsx`)  | `POST /admin/users`                                                                                            | Relevé dans le code |
-| A3    | Gérer le jeton d'agent d'un client         | Agents `/agents`, bloc « Agents des entreprises clientes »                   | `GET /admin/companies`, `GET /agents?company_id=`, `POST /admin/companies/:id/agent-token/rotate` et `/revoke` | Relevé dans le code |
-| A4    | Ajuster le solde de crédit d'un client     | Facturation `/billing`, « Ajuster le solde »                                 | `POST /admin/companies/:id/tokens/adjust`                                                                      | Relevé dans le code |
+| Étape | Action                                     | Écran                                                                        | Appel d'API                                                                                                    | Statut                 |
+| ----- | ------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| A1    | Créer l'entreprise et son propriétaire     | Équipes `/users`, fenêtre « Nouvelle entreprise » (`CreateCompanyModal.tsx`) | `POST /companies/onboard`                                                                                      | Observé (14/12, local) |
+| A2    | Inviter un utilisateur dans une entreprise | Équipes `/users`, fenêtre « Nouveau collaborateur » (`CreateUserModal.tsx`)  | `POST /admin/users`                                                                                            | Relevé dans le code    |
+| A3    | Gérer le jeton d'agent d'un client         | Agents `/agents`, bloc « Agents des entreprises clientes »                   | `GET /admin/companies`, `GET /agents?company_id=`, `POST /admin/companies/:id/agent-token/rotate` et `/revoke` | Relevé dans le code    |
+| A4    | Ajuster le solde de crédit d'un client     | Facturation `/billing`, « Ajuster le solde »                                 | `POST /admin/companies/:id/tokens/adjust`                                                                      | Relevé dans le code    |
 
 **A1 · Créer l'entreprise.** L'opérateur saisit le nom de l'entreprise, le nom
 et l'e-mail du propriétaire, et choisit une offre. Le Brain crée l'entreprise et
@@ -80,8 +85,11 @@ après son activation (`SuccessModal.tsx`).
 
 - Attendu : l'opérateur sait que le client a reçu son invitation et ce qu'il
   doit faire ensuite.
+- Observé (14/12, local) : avec l'offre Starter, `POST /companies/onboard`
+  répond 201 et la fenêtre de succès annonce l'envoi de l'e-mail. L'e-mail
+  « Activez votre compte Aegis AI » arrive dans Mailpit avec un lien
+  `http://localhost:3000/register?token=…`.
 - Frictions : F01 (offre choisie non appliquée), F09.
-- À confirmer par le test réel : réception de l'e-mail.
 
 **A2 · Inviter un utilisateur.** L'opérateur choisit l'entreprise, le nom,
 l'e-mail et le rôle. L'invité reçoit un lien d'activation.
@@ -98,8 +106,8 @@ entreprise avec un motif. Friction : F10.
 
 | Étape | Acteur               | Action                               | Écran                                                         | Appel d'API                                                                                         | Statut                       |
 | ----- | -------------------- | ------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------- |
-| C1    | Responsable sécurité | Activer le compte                    | `/register?token=…` (`SetupPassword.tsx`)                     | `POST /auth/setup-password`, `GET /auth/me`                                                         | Relevé dans le code          |
-| C2    | Responsable sécurité | Conserver le jeton d'agent           | « Compte activé » (`SetupPassword.tsx`)                       | Jeton renvoyé par `POST /auth/setup-password`                                                       | Relevé dans le code          |
+| C1    | Responsable sécurité | Activer le compte                    | `/register?token=…` (`SetupPassword.tsx`)                     | `POST /auth/setup-password`, `GET /auth/me`                                                         | Observé (14/12, local)       |
+| C2    | Responsable sécurité | Conserver le jeton d'agent           | « Compte activé » (`SetupPassword.tsx`)                       | Jeton renvoyé par `POST /auth/setup-password`                                                       | Observé (14/12, local)       |
 | C3    | Responsable sécurité | Inviter son équipe                   | Équipes `/users` (`CreateUserModal.tsx`)                      | `POST /users/invitations`                                                                           | Relevé dans le code          |
 | C4    | Ingénieur            | Installer l'agent                    | Agents `/agents`, accueil `/`                                 | `GET /install.sh?token=`, puis l'agent appelle `POST /agents/register` et `POST /agents/:id/status` | À confirmer par le test réel |
 | C5    | Responsable sécurité | Vérifier l'agent et la topologie     | Accueil `/`, Topologie `/topology`                            | `GET /agents/status`, `GET /agents`, `GET /topology`                                                | À confirmer par le test réel |
@@ -114,7 +122,10 @@ L'utilisateur choisit un mot de passe et le confirme. Un lien expiré ou déjà
 utilisé affiche « Le lien d'activation est invalide ou a expiré. ».
 
 - Attendu : le compte est actif et l'utilisateur est connecté.
-- Friction : F09.
+- Observé (14/12, local) : le lien de l'e-mail ouvre la page ; après le mot de
+  passe saisi deux fois, `POST /auth/setup-password` répond 200 et la page
+  « Compte activé » s'affiche. L'URL garde le paramètre `?token=` déjà consommé.
+- Frictions : F09, F15.
 
 **C2 · Conserver le jeton d'agent.** Pour le propriétaire, l'activation renvoie
 le jeton de déploiement de l'agent. L'écran « Compte activé » l'affiche une
@@ -122,6 +133,8 @@ seule fois, avec un bouton « Copier le token ».
 
 - Attendu : l'utilisateur sait que ce jeton ne sera plus affiché et le met en
   lieu sûr.
+- Observé (14/12, local) : le jeton `ag_…` s'affiche une seule fois, avec les
+  boutons « Copier le token » et « Accéder au tableau de bord ».
 - Friction : F03.
 
 **C3 · Inviter son équipe.** Le propriétaire invite un collaborateur avec le
@@ -137,7 +150,10 @@ binaire de l'agent, écrit sa configuration et installe un service systemd
 
 - Attendu : l'ingénieur installe l'agent sans aide et le voit apparaître dans
   le Dashboard.
-- Frictions : F03, F04.
+- Observé (14/12, local) : la page Agents du propriétaire affiche « Aucun agent
+  actif » et la commande avec `VOTRE_TOKEN_AGENT`, sur l'URL de production.
+  L'installation de l'agent n'a pas encore été jouée.
+- Frictions : F03, F04, F14.
 
 **C5 · Vérifier l'agent et la topologie.** L'accueil affiche le nombre d'agents
 et la dernière remontée. La page Topologie dessine les hôtes, les conteneurs et
@@ -166,11 +182,12 @@ Nettoyage, puis Terminé, Échec ou Annulé (`src/constants/scan.ts`).
 s'ouvre sur ses failles : gravité, type, cible, date et niveau de preuve
 (Exploitée, Détectée, Non vérifiée, `ProofBadge.tsx`). Le détail d'une faille
 montre sa description et les preuves techniques : charge utilisée et données
-extraites.
+extraites. Le rapport de l'agent IA (`crew_report_json`,
+`crew_report_markdown`) est renvoyé par l'API mais n'est affiché nulle part.
 
 - Attendu : l'utilisateur sait quelles failles sont prouvées et lesquelles
   traiter d'abord.
-- Frictions : F08, F13.
+- Frictions : F08, F13, F16.
 
 **C9 · Correction proposée.** Le détail affiche la section « Remédiation »
 quand la faille porte une correction. Le Dashboard ne propose aucune action de
@@ -188,7 +205,7 @@ Gateway répond `404`.
 
 ## 6. Frictions
 
-Treize frictions sont relevées dans le code, dont quatre majeures (gravité 3
+Seize frictions sont relevées, dont quatre majeures (gravité 3
 sur l'échelle de Nielsen, 4 = bloquant). Chacune est reliée à une issue du
 dépôt Dashboard.
 
@@ -196,7 +213,7 @@ dépôt Dashboard.
 | --- | ------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------- |
 | F01 | 3       | A1, A4  | Facturation affiche une offre « Premium Pro », un renouvellement « le 24 mai 2026 » et une carte « •••• 4242 » écrits en dur. L'offre choisie à la création de l'entreprise n'est appliquée nulle part.                | `src/pages/Billing.tsx`, `CreateCompanyModal.tsx` ; `x-plan-id` non lu par le Brain | #101      |
 | F02 | 3       | C5 à C8 | Le jeton de session passe dans l'URL des flux temps réel, et cette URL est écrite en clair dans la console du navigateur.                                                                                              | `useScans.ts`, `useScanStream.ts`, `useTeamsSSE.ts`                                 | #102      |
-| F03 | 3       | C2, C4  | La commande d'installation affiche `VOTRE_TOKEN_AGENT` tant que le jeton n'a pas été régénéré sur la page Agents. Le jeton affiché à l'activation n'est pas repris.                                                    | `Agents.tsx` (`deployCommand`)                                                      | #88       |
+| F03 | 3       | C2, C4  | La commande d'installation affiche `VOTRE_TOKEN_AGENT` tant que le jeton n'a pas été régénéré sur la page Agents. Le jeton affiché à l'activation n'est pas repris. Confirmé le 14/12 (local).                         | `Agents.tsx` (`deployCommand`)                                                      | #88       |
 | F05 | 3       | C9      | Le bouton « Ouvrir le flux de résolution » n'a pas d'action. La correction se limite au texte « Remédiation », quand il existe.                                                                                        | `VulnerabilityDetailsDrawer.tsx`                                                    | #103, #89 |
 | F04 | 2       | C4      | La page Agents est fermée aux rôles `operateur` et `viewer`. Un ingénieur invité ne peut pas obtenir la commande lui-même.                                                                                             | `src/App.tsx`, `navigation.ts`                                                      | #88       |
 | F06 | 2       | C6      | Le coût d'un scan n'est pas affiché avant le lancement. Un solde insuffisant affiche le message brut de l'API, en anglais.                                                                                             | `useCreateScan.ts` ; réponse `402` de `scans_create.go`                             | #90       |
@@ -206,7 +223,10 @@ dépôt Dashboard.
 | F10 | 2       | A4      | Rôles incohérents : Paramètres figure dans le menu de `technicien`, `support` et `billing_aegis` mais renvoie à l'accueil ; Facturation est ouverte à `admin` et `billing_aegis` mais l'API la réserve à `superadmin`. | `navigation.ts`, `App.tsx`, `server.go`                                             | #87, #84  |
 | F12 | 2       | C6, C7  | Le suivi n'existe que dans la carte de lancement. Les étapes sont internes et sans durée.                                                                                                                              | `LaunchpadForm.tsx`, `ScanProgressTracker.tsx`                                      | #90       |
 | F13 | 2       | C8      | Les failles ne se lisent que scan par scan. Aucune vue ne dit quoi corriger en premier.                                                                                                                                | `Vulnerabilities.tsx`, `PentestAccordion.tsx`                                       | #89       |
+| F14 | 2       | C4      | La commande d'installation est écrite en dur sur l'URL de production et ne vise que Linux avec systemd. Rien n'indique comment installer l'agent ailleurs (local, Docker, macOS). Observé le 14/12 (local).            | `Agents.tsx` (`deployCommand`), `install.go`                                        | #107      |
+| F16 | 2       | C8      | Le rapport de l'agent IA renvoyé par l'API (`crew_report_json`, `crew_report_markdown`) n'est affiché nulle part ; seul un badge « Agent IA » apparaît par faille.                                                     | `Aegis-AI-Api-Gateway/internal/models/models.go`, `ProofBadge.tsx`                  | #89       |
 | F11 | 1       | C7      | La route `/monitoring/:scanId` affiche l'accueil sans le scan demandé.                                                                                                                                                 | `App.tsx`, `Dashboard.tsx`                                                          | #103      |
+| F15 | 1       | C1      | Après l'activation, l'URL garde le paramètre `?token=` déjà consommé. Observé le 14/12 (local).                                                                                                                        | `SetupPassword.tsx`                                                                 | #88       |
 
 ## 7. Opportunités
 
@@ -219,9 +239,10 @@ dépôt Dashboard.
 
 ## 8. Étapes à confirmer par le test réel
 
-Le scan de bout en bout (Infra#114) doit observer :
+A1, C1 et C2 sont observées. Le scan de bout en bout (Infra#114) se jouera sur
+l'environnement en ligne (app.aegis-ai.fr) et doit encore observer :
 
-- la réception de l'e-mail d'activation et son lien (A1, C1) ;
+- l'invitation d'un collaborateur (C3) ;
 - l'installation de l'agent par la commande du Dashboard (C4) ;
 - l'apparition de l'agent et de la topologie dans le Dashboard (C5) ;
 - le lancement d'un scan, le débit du crédit et le démarrage de l'orchestration (C6) ;
