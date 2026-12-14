@@ -1,221 +1,184 @@
 # Scénarios d'usage · Aegis
 
-Version du 14/12/2026. Copie versionnée du Claude Doc « Scénarios d'usage ·
-Aegis ». Issue de suivi : #100.
-
-Ce document décrit les situations réelles dans lesquelles chaque rôle ouvre
-Aegis, et dit pour chacune si le produit la permet aujourd'hui. Il complète le
-[Parcours utilisateur](parcours-utilisateur.md), dont il reprend les étapes A1 à
-A4 et C1 à C10.
+Ce document décrit les situations dans lesquelles chaque rôle utilise Aegis une
+fois le produit terminé. Chaque scénario renvoie aux étapes A1 à A3 et C1 à C11
+du [Parcours utilisateur](parcours-utilisateur.md).
 
 ## Méthode
 
 Scénarios d'usage au sens de l'ISO 9241-210 (contexte d'utilisation, objectif,
-tâches), établis uniquement à partir du produit réel : écrans et routes relevés
-sur `main` (Dashboard `da775b4`, API Gateway `03509f2`, Brain `7573156`) et
-observations du scan réel du 14/12/2026 sur la stack locale (Infra#114).
-
-Statut d'un scénario :
-
-- **Réalisable** : le produit permet tout le scénario ; on précise s'il est
-  _observé_ ou seulement _relevé dans le code_.
-- **Partiel** : le produit en permet une partie ; ce qui manque est nommé.
-- **Pas encore** : la fonction n'existe pas dans le produit.
+tâches), écrits pour le produit cible et destinés à servir de tâches lors des
+tests utilisateurs.
 
 ## Synthèse
 
-Sur dix scénarios, cinq sont réalisables aujourd'hui (un seul observé de bout en
-bout), cinq le sont en partie. Corriger une faille depuis Aegis n'existe pas
-encore.
-
-| #   | Scénario                                       | Rôle                                       | Étapes du parcours | Statut                             |
-| --- | ---------------------------------------------- | ------------------------------------------ | ------------------ | ---------------------------------- |
-| S1  | Embarquer un nouveau client                    | Opérateur Aegis, puis responsable sécurité | A1, C1, C2         | Réalisable, observé (14/12, local) |
-| S2  | Inviter son équipe                             | Responsable sécurité                       | C3                 | Réalisable, relevé dans le code    |
-| S3  | Installer l'agent et vérifier l'infrastructure | Ingénieur, responsable sécurité            | C2, C4, C5         | Partiel                            |
-| S4  | Lancer le premier scan                         | Responsable sécurité                       | C6                 | Réalisable, relevé dans le code    |
-| S5  | Suivre un scan en cours                        | Responsable sécurité                       | C7                 | Partiel                            |
-| S6  | Prioriser et corriger les failles prouvées     | Responsable sécurité                       | C8, C9             | Partiel ; correction : pas encore  |
-| S7  | Transmettre le rapport PDF                     | Responsable sécurité                       | C10                | Réalisable, relevé dans le code    |
-| S8  | Régénérer ou révoquer le jeton d'agent         | Responsable sécurité, opérateur Aegis      | A3                 | Réalisable, relevé dans le code    |
-| S9  | Gérer le crédit d'un client                    | Opérateur Aegis                            | A4                 | Partiel                            |
-| S10 | Consulter les résultats en lecture seule       | Lecteur                                    | C8, C10            | Partiel                            |
+| #   | Scénario                                 | Rôle                 | Étapes         |
+| --- | ---------------------------------------- | -------------------- | -------------- |
+| S1  | Ouvrir l'accès d'un nouveau client       | Opérateur Aegis      | A1, A2, C1     |
+| S2  | Ajuster le crédit d'un client            | Opérateur Aegis      | A2             |
+| S3  | Débloquer un client                      | Opérateur Aegis      | A3, C1, C3     |
+| S4  | Constituer son équipe                    | Responsable sécurité | C2             |
+| S5  | Lancer le premier test                   | Responsable sécurité | C4, C5, C11    |
+| S6  | Suivre un test en cours                  | Responsable sécurité | C6             |
+| S7  | Décider quoi corriger en premier         | Responsable sécurité | C7, C8         |
+| S8  | Transmettre le rapport                   | Responsable sécurité | C10            |
+| S9  | Révoquer un jeton d'agent exposé         | Responsable sécurité | C3             |
+| S10 | Installer l'agent                        | Ingénieur            | C3, C4         |
+| S11 | Corriger une faille et vérifier          | Ingénieur            | C8, C9, C5, C6 |
+| S12 | Consulter les résultats en lecture seule | Lecteur              | C7, C8, C10    |
 
 ## Équipe Aegis
 
-### S1 · Embarquer un nouveau client
+### S1 · Ouvrir l'accès d'un nouveau client
 
-- **Contexte et déclencheur** : un client a signé ; l'opérateur Aegis doit lui
-  ouvrir un accès.
-- **Objectif** : le responsable sécurité du client a un compte actif et son
-  jeton d'agent.
-- **Préconditions** : compte opérateur `superadmin` ou `admin` ; nom de
-  l'entreprise, nom et e-mail du propriétaire.
-- **Déroulé** : A1 (Équipes, « Nouvelle entreprise »), puis C1 (lien de
-  l'e-mail, mot de passe) et C2 (jeton affiché une fois).
-- **Résultat attendu** : le client est connecté et a copié son jeton. Critère de
-  réussite : il atteint le tableau de bord sans aide de l'opérateur.
-- **Statut** : réalisable, observé le 14/12 en local
-  (`POST /companies/onboard` 201, e-mail reçu, `POST /auth/setup-password` 200,
-  jeton `ag_…` affiché une fois). L'offre choisie à la création n'est appliquée
-  nulle part (F01) ; un lien expiré après 72 heures ne peut pas être renvoyé
-  depuis l'interface (F09).
+- **Contexte et déclencheur** : un client vient de signer.
+- **Objectif** : le responsable sécurité du client a un compte actif et du crédit.
+- **Préconditions** : nom de l'entreprise, nom et e-mail du responsable
+  sécurité, crédit prévu au contrat.
+- **Déroulé** : A1 (création de l'entreprise et invitation), A2 (crédit
+  initial), puis C1 côté client.
+- **Résultat attendu** : le compte du client est activé et son crédit est
+  disponible.
+- **Critère de réussite** : le client se connecte sans contacter Aegis.
 
-### S9 · Gérer le crédit d'un client
+### S2 · Ajuster le crédit d'un client
 
-- **Contexte et déclencheur** : un client n'a plus assez de crédit pour lancer
-  un scan, ou un geste commercial est décidé.
-- **Objectif** : le solde du client permet de lancer ses scans.
-- **Préconditions** : compte opérateur `superadmin`.
-- **Déroulé** : A4 (Facturation, choix de l'entreprise, « Ajuster le solde »
-  avec un montant et un motif, `POST /admin/companies/:id/tokens/adjust`).
-- **Résultat attendu** : le nouveau solde et le mouvement apparaissent dans la
-  Facturation du client. Critère de réussite : le client peut lancer le scan
-  refusé auparavant.
-- **Statut** : partiel. L'ajustement existe. Les rôles `admin` et
-  `billing_aegis` ouvrent la page mais l'API leur refuse la lecture du solde
-  (F10). La page affiche aussi une offre, une date de renouvellement et une
-  carte de paiement écrites en dur (F01).
+- **Contexte et déclencheur** : le solde d'un client ne couvre pas un test
+  prévu, ou un geste commercial est décidé.
+- **Objectif** : le client peut lancer les tests prévus.
+- **Préconditions** : accès Opérations › Facturation ; montant et motif.
+- **Déroulé** : A2.
+- **Résultat attendu** : le nouveau solde et le motif apparaissent dans la
+  Facturation du client.
+- **Critère de réussite** : le client lance son test sans nouvelle demande.
 
-## Responsable sécurité et ingénieur
+### S3 · Débloquer un client
 
-### S2 · Inviter son équipe
+- **Contexte et déclencheur** : un client signale une invitation expirée ou un
+  jeton d'agent perdu.
+- **Objectif** : le client reprend là où il s'était arrêté.
+- **Préconditions** : accès Opérations › Agents clients.
+- **Déroulé** : A3 (renvoi de l'invitation, ou remplacement du jeton), puis C1
+  ou C3 côté client.
+- **Résultat attendu** : le client active son compte ou reconnecte son agent.
+- **Critère de réussite** : aucun compte ni agent n'est recréé.
 
-- **Contexte et déclencheur** : le compte vient d'être activé ; d'autres
-  personnes doivent installer l'agent, lancer des scans ou lire les résultats.
-- **Objectif** : chaque membre a un compte avec le bon rôle.
-- **Préconditions** : rôle `owner` ; e-mail de chaque membre.
-- **Déroulé** : C3 (Équipes, « Nouveau collaborateur », rôle Lecteur, Opérateur
-  ou Propriétaire, `POST /users/invitations`), puis C1 pour l'invité. Le rôle et
-  l'accès d'un membre se modifient ensuite depuis Équipes.
-- **Résultat attendu** : l'invité active son compte et voit les pages de son
-  rôle. Critère de réussite : il se connecte sans aide.
-- **Statut** : réalisable, relevé dans le code ; invitation d'un collaborateur
-  pas encore observée.
+## Responsable sécurité
 
-### S3 · Installer l'agent et vérifier l'infrastructure
+### S4 · Constituer son équipe
 
-- **Contexte et déclencheur** : le compte est actif mais l'accueil affiche
-  « Aucun agent connecté » ; rien ne peut être testé.
-- **Objectif** : un agent tourne sur un serveur du client et sa topologie
-  apparaît dans Aegis.
-- **Préconditions** : jeton d'agent (C2) ; un serveur Linux avec systemd et un
-  accès `sudo`.
-- **Déroulé** : C2, C4 (commande `install.sh` de la page Agents), C5 (accueil et
-  Topologie).
-- **Résultat attendu** : l'agent apparaît comme actif et la topologie montre les
-  hôtes et conteneurs. Critère de réussite : le responsable reconnaît son
-  infrastructure.
-- **Statut** : partiel. La commande affiche `VOTRE_TOKEN_AGENT` au lieu du jeton
-  (F03, confirmé le 14/12), vise toujours l'URL de production et seulement Linux
-  avec systemd (F14). Un ingénieur invité en `operateur` n'a pas accès à la page
-  Agents (F04). Installation et remontée de la topologie pas encore observées.
+- **Contexte et déclencheur** : le compte vient d'être activé ; l'installation
+  et les corrections reviennent à d'autres personnes.
+- **Objectif** : chaque membre a un compte avec le rôle de sa fonction.
+- **Préconditions** : rôle Propriétaire ; e-mail de chaque membre.
+- **Déroulé** : C2, puis C1 pour chaque invité.
+- **Résultat attendu** : chaque invité active son compte et voit les pages de
+  son rôle.
+- **Critère de réussite** : chaque invité se connecte sans aide.
 
-### S4 · Lancer le premier scan
+### S5 · Lancer le premier test
 
-- **Contexte et déclencheur** : l'agent remonte la topologie ; le responsable
-  veut savoir ce qu'un attaquant peut prouver.
-- **Objectif** : un scan démarre sur les cibles choisies.
-- **Préconditions** : rôle `owner` ou `operateur` ; au moins un conteneur dans
-  la topologie ; solde de crédit suffisant.
-- **Déroulé** : C6 (accueil, « Nouvelle analyse », choix des conteneurs ou toute
-  la topologie, `POST /scans`).
-- **Résultat attendu** : le scan passe « En attente » puis avance. Critère de
-  réussite : le responsable sait ce qui est testé et ce que cela coûte.
-- **Statut** : réalisable, relevé dans le code ; pas encore observé. Le coût
-  n'est pas affiché avant le lancement et un solde insuffisant renvoie un
-  message brut en anglais (F06).
+- **Contexte et déclencheur** : l'agent est connecté ; le responsable veut savoir
+  ce qu'un attaquant peut prouver sur son infrastructure.
+- **Objectif** : un test démarre sur les cibles choisies, pour un coût connu.
+- **Préconditions** : agent connecté ; crédit suffisant.
+- **Déroulé** : C4 (choix des cibles dans la topologie), C5 (coût estimé, solde,
+  confirmation), C11 (consommation visible).
+- **Résultat attendu** : le test démarre et le crédit consommé apparaît dans la
+  Facturation.
+- **Critère de réussite** : le responsable sait, avant de confirmer, ce qui sera
+  testé et ce que cela coûte.
 
-### S5 · Suivre un scan en cours
+### S6 · Suivre un test en cours
 
-- **Contexte et déclencheur** : un scan est lancé ; le responsable veut savoir
-  où il en est et quand il finit.
-- **Objectif** : connaître l'étape en cours et l'issue du scan.
-- **Préconditions** : un scan lancé.
-- **Déroulé** : C7 (suivi dans la carte de lancement, liste « Derniers
-  pentests », page Scans).
-- **Résultat attendu** : l'étape en cours est lisible ; en cas d'échec,
-  l'utilisateur sait quoi faire. Critère de réussite : il comprend l'état sans
+- **Contexte et déclencheur** : un test est lancé ; le responsable veut savoir où
+  il en est.
+- **Objectif** : connaître l'étape en cours et l'issue du test.
+- **Préconditions** : un test lancé.
+- **Déroulé** : C6.
+- **Résultat attendu** : l'étape en cours et le temps passé sont lisibles ; en
+  cas d'échec, l'explication et l'action à mener sont affichées.
+- **Critère de réussite** : le responsable comprend l'état du test sans
   contacter Aegis.
-- **Statut** : partiel. Les étapes sont internes et sans durée (F12) ; un échec
-  affiche « script python crash » (F08). Aucune notification de fin de scan et
-  aucune action pour arrêter un scan : la Gateway n'a pas de route
-  d'annulation. Pas encore observé.
 
-### S6 · Prioriser et corriger les failles prouvées
+### S7 · Décider quoi corriger en premier
 
-- **Contexte et déclencheur** : un scan est terminé ; l'équipe doit décider quoi
-  corriger d'abord.
-- **Objectif** : traiter en premier les failles prouvées et appliquer leur
-  correction.
-- **Préconditions** : un scan terminé avec des failles.
-- **Déroulé** : C8 (page Scans, failles du scan avec gravité et niveau de
-  preuve, détail et preuves), C9 (section « Remédiation »).
-- **Résultat attendu** : une liste ordonnée des failles à corriger, chacune avec
-  sa preuve et sa correction. Critère de réussite : le responsable sait quoi
-  corriger en premier et comment.
-- **Statut** : partiel. Gravité, niveau de preuve et preuves sont lisibles scan
-  par scan ; aucune vue ne regroupe les failles de tous les scans (F13). La
-  correction se limite au texte « Remédiation » quand il existe ; le bouton
-  « Ouvrir le flux de résolution » ne fait rien (F05). Pas encore : marquer une
-  faille comme corrigée ou acceptée (aucune route ne modifie le statut d'une
-  faille), déclencher un correctif depuis Aegis. Pas encore observé.
+- **Contexte et déclencheur** : un test est terminé ; l'équipe doit choisir par
+  où commencer.
+- **Objectif** : une liste ordonnée des failles à traiter.
+- **Préconditions** : au moins un test terminé avec des failles.
+- **Déroulé** : C7 (failles triées par gravité et niveau de preuve), C8 (preuve
+  et compte rendu de l'agent IA).
+- **Résultat attendu** : les failles exploitées les plus graves sont en tête,
+  chacune avec sa preuve.
+- **Critère de réussite** : le responsable désigne les failles à corriger en
+  premier et explique pourquoi.
 
-### S7 · Transmettre le rapport PDF
+### S8 · Transmettre le rapport
 
 - **Contexte et déclencheur** : la direction, un auditeur ou un client final
   demande la preuve du test.
-- **Objectif** : remettre un document qui présente les failles et leurs preuves.
-- **Préconditions** : un scan terminé.
-- **Déroulé** : C10 (page Scans, bouton « Rapport », `GET /scans/:id/report`).
-- **Résultat attendu** : le fichier `Aegis-Report-<id>.pdf` est téléchargé et
-  peut être transmis. Critère de réussite : le destinataire comprend le rapport
-  sans accès à Aegis.
-- **Statut** : réalisable, relevé dans le code ; le contenu du PDF n'est pas
-  encore observé. La transmission se fait hors d'Aegis. Un échec de
-  téléchargement n'est pas affiché (F07).
+- **Objectif** : remettre un document autonome.
+- **Préconditions** : un test terminé.
+- **Déroulé** : C10.
+- **Résultat attendu** : le rapport PDF présente les failles, leurs preuves et
+  leurs corrections.
+- **Critère de réussite** : le destinataire comprend le rapport sans accès à
+  Aegis.
 
-### S8 · Régénérer ou révoquer le jeton d'agent
+### S9 · Révoquer un jeton d'agent exposé
 
-- **Contexte et déclencheur** : le jeton a été perdu, exposé, ou un serveur est
+- **Contexte et déclencheur** : le jeton d'agent a été exposé, ou un serveur est
   retiré.
 - **Objectif** : l'ancien jeton ne fonctionne plus ; les agents légitimes
   utilisent un nouveau jeton.
-- **Préconditions** : rôle `owner` pour son entreprise, ou opérateur Aegis pour
-  un client (A3).
-- **Déroulé** : page Agents, « Régénérer »
-  (`POST /companies/me/agent-token/rotate`) ou « Révoquer »
-  (`POST /companies/me/agent-token/revoke`) ; côté Aegis, A3 avec les routes
-  `/admin/companies/:id/agent-token/…`.
-- **Résultat attendu** : le nouveau jeton s'affiche une seule fois et la
-  commande d'installation le reprend. Critère de réussite : les agents
-  réinstallés réapparaissent comme actifs.
-- **Statut** : réalisable, relevé dans le code ; pas encore observé.
+- **Préconditions** : rôle Propriétaire.
+- **Déroulé** : C3 (révocation, nouveau jeton repris dans la commande
+  d'installation).
+- **Résultat attendu** : l'ancien jeton est refusé ; les agents réinstallés
+  apparaissent connectés.
+- **Critère de réussite** : aucun agent ne se connecte avec l'ancien jeton.
+
+## Ingénieur
+
+### S10 · Installer l'agent
+
+- **Contexte et déclencheur** : le responsable sécurité lui demande de connecter
+  un serveur à Aegis.
+- **Objectif** : l'agent tourne et la topologie apparaît dans Aegis.
+- **Préconditions** : rôle Opérateur ; accès administrateur au serveur ; système
+  pris en charge.
+- **Déroulé** : C3 (commande prête à copier, jeton inclus), C4.
+- **Résultat attendu** : l'agent apparaît connecté et la topologie est affichée.
+- **Critère de réussite** : l'installation aboutit sans aide d'Aegis ni du
+  responsable sécurité.
+
+### S11 · Corriger une faille et vérifier
+
+- **Contexte et déclencheur** : une faille lui est confiée.
+- **Objectif** : la faille est corrigée et la correction est prouvée.
+- **Préconditions** : rôle Opérateur ; accès à la ressource touchée.
+- **Déroulé** : C8 (preuve), C9 (correction proposée, statut), puis C5 et C6
+  (nouveau test sur la cible).
+- **Résultat attendu** : la faille passe au statut « corrigée » et le nouveau
+  test ne la reproduit pas.
+- **Critère de réussite** : le nouveau test confirme la correction.
 
 ## Lecteur
 
-### S10 · Consulter les résultats en lecture seule
+### S12 · Consulter les résultats en lecture seule
 
-- **Contexte et déclencheur** : un membre de l'équipe, sans droit de lancer un
-  scan, doit lire les résultats ou récupérer le rapport.
-- **Objectif** : voir les scans, les failles et le rapport sans pouvoir rien
-  modifier.
-- **Préconditions** : rôle `viewer` ; au moins un scan terminé.
-- **Déroulé** : accueil (« Derniers pentests »), puis C8 et C10 sur la page
-  Scans.
-- **Résultat attendu** : le lecteur lit les failles et télécharge le rapport.
-  Critère de réussite : il trouve un scan donné sans aide.
-- **Statut** : partiel. L'API lui donne la lecture des scans, des failles et des
-  rapports, et la route `/vulnerabilities` lui est ouverte, mais l'entrée
-  « Scans » est absente de son menu : il n'y accède que depuis l'accueil
-  (`navigation.ts`, `App.tsx`). La topologie lui est fermée. Pas encore observé.
+- **Contexte et déclencheur** : un membre de l'équipe doit lire les résultats ou
+  récupérer le rapport, sans lancer de test.
+- **Objectif** : voir les failles et le rapport sans rien modifier.
+- **Préconditions** : rôle Lecteur ; au moins un test terminé.
+- **Déroulé** : C7, C8, C10.
+- **Résultat attendu** : il lit les failles, leurs preuves et télécharge le
+  rapport.
+- **Critère de réussite** : il trouve un test donné et son rapport sans aide.
 
 ## Sources
 
-- [Parcours utilisateur](parcours-utilisateur.md) : étapes A1 à A4, C1 à C10 et
-  frictions F01 à F16
 - ISO 9241-210:2019, _Human-centred design for interactive systems_ :
   <https://www.iso.org/standard/77520.html>
-- Scan réel de bout en bout du 14/12/2026 : Aegis-AI-Organizations/Aegis-AI-Infra#114
-- Code : `Aegis-AI-Dashboard`, `Aegis-AI-Api-Gateway`, `Aegis-AI-Brain`, branche
-  `main`
+- [Parcours utilisateur](parcours-utilisateur.md)
