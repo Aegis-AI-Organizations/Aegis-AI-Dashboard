@@ -56,21 +56,24 @@ export const Login: React.FC = () => {
 
   return (
     <AuthShell
-      title="Connexion"
-      description="Accédez à votre espace Aegis AI."
+      title="Accédez à votre console"
+      description="Connectez-vous avec l'adresse e-mail de votre compte Aegis AI."
       footer={
-        <>
-          <p>Difficulté d'accès ? Contactez votre administrateur.</p>
+        <p>
+          Difficulté d'accès ? Contactez votre administrateur ou{" "}
           <a
             href="mailto:help@aegis-ai.com"
-            className={css({ color: "fg2", textDecoration: "underline" })}
+            className={css({
+              color: "fg2",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+              _hover: { color: "fg" },
+            })}
           >
             help@aegis-ai.com
           </a>
-          <p className={css({ mt: "6", color: "faint" })}>
-            &copy; 2026 Aegis AI. Tous droits réservés.
-          </p>
-        </>
+          .
+        </p>
       }
     >
       <form
@@ -82,7 +85,7 @@ export const Login: React.FC = () => {
             {error}
           </Note>
         )}
-        <Field label="Email" htmlFor="email">
+        <Field label="Adresse e-mail" htmlFor="email">
           <Input
             id="email"
             type="email"
