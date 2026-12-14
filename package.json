@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:demo": "panda codegen && vite --mode demo",
     "build": "panda codegen && tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest",
