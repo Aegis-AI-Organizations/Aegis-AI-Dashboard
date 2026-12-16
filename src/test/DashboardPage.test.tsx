@@ -6,6 +6,7 @@ import { Dashboard } from "../pages/Dashboard";
 const navigate = vi.fn();
 const useScans = vi.fn();
 const useAgentStatus = vi.fn();
+let mockAuthState = { user: { id: "1", role: "admin" } };
 
 vi.mock("react-router-dom", async () => {
   const actual =
@@ -34,8 +35,15 @@ vi.mock("../components/LaunchpadForm", () => ({
   LaunchpadForm: () => <div>launchpad-form</div>,
 }));
 
+vi.mock("../store/AuthStore", () => ({
+  useAuthStore: vi.fn((selector) =>
+    selector ? selector(mockAuthState) : mockAuthState,
+  ),
+}));
+
 describe("Dashboard page", () => {
   beforeEach(() => {
+    mockAuthState = { user: { id: "1", role: "admin" } };
     useAgentStatus.mockReturnValue({
       summary: {
         total_agents: 3,
@@ -137,5 +145,118 @@ describe("Dashboard page", () => {
       "https://aegis-ai-organizations.github.io/Aegis-AI-Documentation/docs/Agent/install-infrastructure",
     );
     expect(deploymentLink).toHaveAttribute("target", "_blank");
+  });
+
+  it("hides the new-analysis card when zero agents are connected", () => {
+    useAgentStatus.mockReturnValue({
+      summary: {
+        total_agents: 0,
+        active_agents: 0,
+        inactive_agents: 0,
+        last_seen: null,
+      },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    useScans.mockReturnValue({
+      scans: [],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText("launchpad-form")).not.toBeInTheDocument();
+  });
+
+  it("shows the new-analysis card once at least one agent is connected", () => {
+    useAgentStatus.mockReturnValue({
+      summary: {
+        total_agents: 1,
+        active_agents: 1,
+        inactive_agents: 0,
+        last_seen: "2026-05-18T09:00:00.000Z",
+      },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    useScans.mockReturnValue({
+      scans: [],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("launchpad-form")).toBeInTheDocument();
+  });
+
+  it("hides the new-analysis card while agent status is still loading", () => {
+    useAgentStatus.mockReturnValue({
+      summary: {
+        total_agents: 0,
+        active_agents: 0,
+        inactive_agents: 0,
+        last_seen: null,
+      },
+      isLoading: true,
+      error: null,
+      refetch: vi.fn(),
+    });
+    useScans.mockReturnValue({
+      scans: [],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText("launchpad-form")).not.toBeInTheDocument();
+  });
+
+  it("hides the new-analysis card for a role without scan rights, even with agents connected", () => {
+    mockAuthState = { user: { id: "1", role: "lecteur" } };
+    useAgentStatus.mockReturnValue({
+      summary: {
+        total_agents: 1,
+        active_agents: 1,
+        inactive_agents: 0,
+        last_seen: "2026-05-18T09:00:00.000Z",
+      },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    useScans.mockReturnValue({
+      scans: [],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText("launchpad-form")).not.toBeInTheDocument();
   });
 });

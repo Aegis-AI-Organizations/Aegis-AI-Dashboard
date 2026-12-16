@@ -171,7 +171,7 @@ export const Dashboard: React.FC = () => {
           },
         })}
       >
-        {canScan && (
+        {canScan && !isAgentStatusLoading && agentSummary.total_agents > 0 && (
           <Card>
             <CardHeader
               title="Nouvelle analyse"
