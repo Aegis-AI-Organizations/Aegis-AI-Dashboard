@@ -40,9 +40,19 @@ const CompanySettings = lazy(() =>
 const Login = lazy(() =>
   import("./pages/Login").then((module) => ({ default: module.Login })),
 );
+const Register = lazy(() =>
+  import("./pages/Register").then((module) => ({
+    default: module.Register,
+  })),
+);
 const SetupPassword = lazy(() =>
   import("./pages/SetupPassword").then((module) => ({
     default: module.SetupPassword,
+  })),
+);
+const AcceptWorkspaceInvitation = lazy(() =>
+  import("./pages/AcceptWorkspaceInvitation").then((module) => ({
+    default: module.AcceptWorkspaceInvitation,
   })),
 );
 
@@ -53,7 +63,7 @@ function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<SetupPassword />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/setup-password" element={<SetupPassword />} />
 
           {/* Protected Routes */}
@@ -62,6 +72,10 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/vulnerabilities" element={<Vulnerabilities />} />
               <Route path="/monitoring/:scanId" element={<Dashboard />} />
+              <Route
+                path="/workspace-invitation"
+                element={<AcceptWorkspaceInvitation />}
+              />
 
               <Route
                 element={

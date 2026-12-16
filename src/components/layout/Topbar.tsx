@@ -8,6 +8,7 @@ import { ConfirmationModal } from "../ui/ConfirmationModal";
 import { Button } from "../ui/kit";
 import { CommandPalette } from "./CommandPalette";
 import { MobileNav } from "./MobileNav";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 export const Topbar: React.FC = () => {
   const clearAuth = useAuthStore((s) => s.clearAuth);
@@ -113,6 +114,7 @@ export const Topbar: React.FC = () => {
           ⌘K
         </kbd>
       </button>
+      <WorkspaceSwitcher />
       <Button
         variant="ghost"
         size="sm"

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { AuthShell } from "../components/AuthShell";
 import {
@@ -24,7 +24,10 @@ export const Login: React.FC = () => {
   const location = useLocation();
   const setAuth = useAuthStore((s) => s.setAuth);
 
-  const from = location.state?.from?.pathname || "/";
+  const fromLocation = location.state?.from;
+  const from = fromLocation
+    ? `${fromLocation.pathname}${fromLocation.search || ""}`
+    : "/";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,6 +119,27 @@ export const Login: React.FC = () => {
         >
           {isLoading ? "Connexion en cours..." : "Se connecter"}
         </Button>
+        <p
+          className={css({
+            mt: "2",
+            textAlign: "center",
+            fontSize: "sm",
+            color: "fg2",
+          })}
+        >
+          Pas encore de compte ?{" "}
+          <Link
+            to="/register"
+            className={css({
+              color: "fg",
+              fontWeight: "semibold",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            })}
+          >
+            Créer un compte
+          </Link>
+        </p>
       </form>
     </AuthShell>
   );
