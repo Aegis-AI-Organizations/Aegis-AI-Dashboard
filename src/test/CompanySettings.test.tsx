@@ -2,13 +2,23 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanySettings } from "../pages/CompanySettings";
 import { api } from "../api/Axios";
+import { useWorkspaces } from "../hooks/useWorkspaces";
 
 vi.mock("../api/Axios", () => ({
   api: {
     get: vi.fn(),
     put: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
   },
 }));
+
+vi.mock("../hooks/useWorkspaces", () => ({
+  useWorkspaces: vi.fn(),
+}));
+
+const mockedUseWorkspaces = vi.mocked(useWorkspaces);
 
 const company = {
   id: "company-1",
@@ -20,10 +30,40 @@ const company = {
   token_balance: 42,
 };
 
+const privateWorkspace = {
+  id: "ws-1",
+  name: "Tenant Corp",
+  visibility: "private" as const,
+  role: "owner" as const,
+  active: true,
+};
+
+const sharedWorkspace = { ...privateWorkspace, visibility: "shared" as const };
+
+function mockWorkspaces(
+  workspaces: typeof privateWorkspace[],
+  overrides: Partial<ReturnType<typeof useWorkspaces>> = {},
+) {
+  mockedUseWorkspaces.mockReturnValue({
+    workspaces,
+    isLoading: false,
+    refetch: vi.fn(),
+    createWorkspace: vi.fn(),
+    switchWorkspace: vi.fn(),
+    ...overrides,
+  } as any);
+}
+
 describe("CompanySettings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(api.get).mockResolvedValue({ data: company });
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/companies/me") return Promise.resolve({ data: company });
+      if (url === "/workspaces/me/members")
+        return Promise.resolve({ data: { members: [] } });
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    mockWorkspaces([privateWorkspace]);
   });
 
   it("loads the current company", async () => {
@@ -75,5 +115,132 @@ describe("CompanySettings", () => {
       await screen.findByText("Le nom est obligatoire."),
     ).toBeInTheDocument();
     expect(api.put).not.toHaveBeenCalled();
+  });
+
+  it("shows the private workspace and offers to convert it to shared", async () => {
+    const refetch = vi.fn();
+    mockWorkspaces([privateWorkspace], { refetch });
+    vi.mocked(api.patch).mockResolvedValueOnce({
+      data: { workspace: sharedWorkspace },
+    });
+
+    render(<CompanySettings />);
+
+    expect(await screen.findByText("Privé")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rendre l'espace partagé" }),
+    );
+
+    await waitFor(() => {
+      expect(api.patch).toHaveBeenCalledWith("/workspaces/me/visibility", {
+        visibility: "shared",
+      });
+      expect(refetch).toHaveBeenCalled();
+    });
+  });
+
+  it("lists members and lets the owner invite a new one in a shared workspace", async () => {
+    mockWorkspaces([sharedWorkspace]);
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/companies/me") return Promise.resolve({ data: company });
+      if (url === "/workspaces/me/members")
+        return Promise.resolve({
+          data: {
+            members: [
+              { user_id: "u-owner", email: "owner@test.com", role: "owner" },
+              { user_id: "u-2", email: "member@test.com", role: "viewer" },
+            ],
+          },
+        });
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { invitation_token: "aegis_ws_abc123" },
+    });
+
+    render(<CompanySettings />);
+
+    expect(await screen.findByText("member@test.com")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Email à inviter"), {
+      target: { value: "new@test.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Inviter" }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith("/workspaces/me/invitations", {
+        email: "new@test.com",
+        role: "viewer",
+      });
+    });
+    expect(
+      await screen.findByText(/aegis_ws_abc123/),
+    ).toBeInTheDocument();
+  });
+
+  it("updates a member's role and removes a member", async () => {
+    mockWorkspaces([sharedWorkspace]);
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/companies/me") return Promise.resolve({ data: company });
+      if (url === "/workspaces/me/members")
+        return Promise.resolve({
+          data: {
+            members: [
+              { user_id: "u-owner", email: "owner@test.com", role: "owner" },
+              { user_id: "u-2", email: "member@test.com", role: "viewer" },
+            ],
+          },
+        });
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    vi.mocked(api.patch).mockResolvedValueOnce({
+      data: { user_id: "u-2", role: "operateur" },
+    });
+    vi.mocked(api.delete).mockResolvedValueOnce({ data: { success: true } });
+
+    render(<CompanySettings />);
+
+    await screen.findByText("member@test.com");
+
+    fireEvent.change(screen.getByLabelText("Rôle de member@test.com"), {
+      target: { value: "operateur" },
+    });
+
+    await waitFor(() => {
+      expect(api.patch).toHaveBeenCalledWith("/workspaces/me/members/u-2", {
+        role: "operateur",
+      });
+    });
+
+    fireEvent.click(screen.getByLabelText("Retirer member@test.com"));
+
+    await waitFor(() => {
+      expect(api.delete).toHaveBeenCalledWith("/workspaces/me/members/u-2");
+    });
+  });
+
+  it("disables converting back to private while other members remain", async () => {
+    mockWorkspaces([sharedWorkspace]);
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/companies/me") return Promise.resolve({ data: company });
+      if (url === "/workspaces/me/members")
+        return Promise.resolve({
+          data: {
+            members: [
+              { user_id: "u-owner", email: "owner@test.com", role: "owner" },
+              { user_id: "u-2", email: "member@test.com", role: "viewer" },
+            ],
+          },
+        });
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+
+    render(<CompanySettings />);
+
+    await screen.findByText("member@test.com");
+
+    expect(
+      screen.getByRole("button", { name: "Repasser en espace privé" }),
+    ).toBeDisabled();
   });
 });

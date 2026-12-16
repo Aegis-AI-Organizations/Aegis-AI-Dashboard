@@ -9,13 +9,25 @@ export type UserRole =
   | "operateur"
   | "viewer";
 
+export type WorkspaceVisibility = "private" | "shared";
+
 export interface User {
   id: string;
   email: string;
   name: string;
   company_id: string;
+  company_name?: string;
   role: UserRole;
   avatar_url?: string;
+  workspace_visibility?: WorkspaceVisibility;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  visibility: WorkspaceVisibility;
+  role: UserRole;
+  active: boolean;
 }
 
 export interface AuthState {

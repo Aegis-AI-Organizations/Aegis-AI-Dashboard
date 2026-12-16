@@ -4,6 +4,13 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import App from "../App";
 import { useAuthStore } from "../store/AuthStore";
 
+vi.mock("../api/Axios", () => ({
+  api: {
+    get: vi.fn().mockResolvedValue({ data: { workspaces: [] } }),
+    post: vi.fn(),
+  },
+}));
+
 vi.mock("../pages/Dashboard", () => ({
   Dashboard: () => <div>dashboard-page</div>,
 }));
@@ -28,6 +35,12 @@ vi.mock("../pages/Login", () => ({
 }));
 vi.mock("../pages/SetupPassword", () => ({
   SetupPassword: () => <div>setup-password-page</div>,
+}));
+vi.mock("../pages/Register", () => ({
+  Register: () => <div>register-page</div>,
+}));
+vi.mock("../pages/AcceptWorkspaceInvitation", () => ({
+  AcceptWorkspaceInvitation: () => <div>accept-invitation-page</div>,
 }));
 
 // Mock AuthHydrator to be a transparent passthrough
@@ -60,6 +73,7 @@ describe("App routes", () => {
     ["/billing", "billing-page"],
     ["/settings", "settings-page"],
     ["/monitoring/scan-1", "dashboard-page"],
+    ["/workspace-invitation", "accept-invitation-page"],
   ])("renders %s when authenticated", async (entry, expectedText) => {
     // Set authenticated state
     useAuthStore.getState().setAuth("fake-token", {
@@ -126,11 +140,11 @@ describe("App routes", () => {
 
   it("renders register as a public route", async () => {
     render(
-      <MemoryRouter initialEntries={["/register?token=aegis_inv_valid"]}>
+      <MemoryRouter initialEntries={["/register"]}>
         <App />
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText("setup-password-page")).toBeInTheDocument();
+    expect(await screen.findByText("register-page")).toBeInTheDocument();
   });
 });

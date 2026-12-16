@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Shield,
   Mail,
@@ -26,7 +26,10 @@ export const Login: React.FC = () => {
   const location = useLocation();
   const setAuth = useAuthStore((s) => s.setAuth);
 
-  const from = location.state?.from?.pathname || "/";
+  const fromLocation = location.state?.from;
+  const from = fromLocation
+    ? `${fromLocation.pathname}${fromLocation.search || ""}`
+    : "/";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -373,6 +376,27 @@ export const Login: React.FC = () => {
               )}
             </button>
           </form>
+
+          <p
+            className={css({
+              mt: "6",
+              textAlign: "center",
+              fontSize: "sm",
+              color: "gray.500",
+            })}
+          >
+            Pas encore de compte ?{" "}
+            <Link
+              to="/register"
+              className={css({
+                color: "cyan.400",
+                fontWeight: "semibold",
+                _hover: { textDecoration: "underline" },
+              })}
+            >
+              Créer un compte
+            </Link>
+          </p>
 
           <div
             className={flex({

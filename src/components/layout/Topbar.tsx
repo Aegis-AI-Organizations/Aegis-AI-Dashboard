@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { ConfirmationModal } from "../ui/ConfirmationModal";
 import { ProfileCircle } from "../ui/ProfileCircle";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 import { css } from "styled-system/css";
 import { flex } from "styled-system/patterns";
@@ -142,6 +143,8 @@ export const Topbar: React.FC = () => {
         </div>
 
         <div className={flex({ align: "center", gap: "4" })}>
+          <WorkspaceSwitcher />
+
           <button
             className={css({
               position: "relative",
