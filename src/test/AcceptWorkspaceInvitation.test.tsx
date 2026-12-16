@@ -62,9 +62,7 @@ describe("AcceptWorkspaceInvitation", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Rejoindre l'espace" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Rejoindre l'espace" }));
 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith("/workspaces/invitations/accept", {
@@ -86,9 +84,7 @@ describe("AcceptWorkspaceInvitation", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Rejoindre l'espace" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Rejoindre l'espace" }));
 
     expect(
       await screen.findByText("Cette invitation ne vous est pas destinée."),
@@ -104,9 +100,7 @@ describe("AcceptWorkspaceInvitation", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Rejoindre l'espace" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Rejoindre l'espace" }));
 
     expect(
       await screen.findByText("Le lien d'invitation est invalide ou a expiré."),

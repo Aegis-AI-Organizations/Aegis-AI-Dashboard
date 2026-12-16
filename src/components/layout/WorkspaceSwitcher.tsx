@@ -28,10 +28,7 @@ export const WorkspaceSwitcher: React.FC = () => {
     workspaces.find((w) => w.active)?.name || user?.company_name || "Espace";
 
   return (
-    <div
-      ref={containerRef}
-      className={css({ position: "relative" })}
-    >
+    <div ref={containerRef} className={css({ position: "relative" })}>
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}

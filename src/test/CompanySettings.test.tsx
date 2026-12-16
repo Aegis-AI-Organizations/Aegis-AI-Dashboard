@@ -41,7 +41,7 @@ const privateWorkspace = {
 const sharedWorkspace = { ...privateWorkspace, visibility: "shared" as const };
 
 function mockWorkspaces(
-  workspaces: typeof privateWorkspace[],
+  workspaces: (typeof privateWorkspace)[],
   overrides: Partial<ReturnType<typeof useWorkspaces>> = {},
 ) {
   mockedUseWorkspaces.mockReturnValue({
@@ -173,9 +173,7 @@ describe("CompanySettings", () => {
         role: "viewer",
       });
     });
-    expect(
-      await screen.findByText(/aegis_ws_abc123/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/aegis_ws_abc123/)).toBeInTheDocument();
   });
 
   it("updates a member's role and removes a member", async () => {

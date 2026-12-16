@@ -33,10 +33,10 @@ export const useWorkspaces = () => {
 
   const createWorkspace = useCallback(
     async (name: string, visibility: WorkspaceVisibility) => {
-      const { data } = await api.post<{ workspace: Workspace }>(
-        "/workspaces",
-        { name, visibility },
-      );
+      const { data } = await api.post<{ workspace: Workspace }>("/workspaces", {
+        name,
+        visibility,
+      });
       await fetchWorkspaces();
       return data.workspace;
     },

@@ -421,9 +421,13 @@ export const CompanySettings: React.FC = () => {
         <section className={cx(card(), css({ p: "6" }))}>
           <div className={flex({ align: "center", gap: "3", mb: "5" })}>
             {isShared ? (
-              <Globe className={css({ w: "5", h: "5", color: "brand.primary" })} />
+              <Globe
+                className={css({ w: "5", h: "5", color: "brand.primary" })}
+              />
             ) : (
-              <Lock className={css({ w: "5", h: "5", color: "brand.primary" })} />
+              <Lock
+                className={css({ w: "5", h: "5", color: "brand.primary" })}
+              />
             )}
             <h2 className={css({ color: "white", fontWeight: "bold" })}>
               Espace de travail

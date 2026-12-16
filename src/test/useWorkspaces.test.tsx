@@ -33,8 +33,20 @@ describe("useWorkspaces", () => {
     vi.mocked(api.get).mockResolvedValueOnce({
       data: {
         workspaces: [
-          { id: "ws-a", name: "Perso", visibility: "private", role: "owner", active: true },
-          { id: "ws-b", name: "Équipe", visibility: "shared", role: "viewer", active: false },
+          {
+            id: "ws-a",
+            name: "Perso",
+            visibility: "private",
+            role: "owner",
+            active: true,
+          },
+          {
+            id: "ws-b",
+            name: "Équipe",
+            visibility: "shared",
+            role: "viewer",
+            active: false,
+          },
         ],
       },
     });
@@ -53,7 +65,13 @@ describe("useWorkspaces", () => {
     vi.mocked(api.get).mockResolvedValue({ data: { workspaces: [] } });
     vi.mocked(api.post).mockResolvedValueOnce({
       data: {
-        workspace: { id: "ws-c", name: "Nouveau", visibility: "private", role: "owner", active: false },
+        workspace: {
+          id: "ws-c",
+          name: "Nouveau",
+          visibility: "private",
+          role: "owner",
+          active: false,
+        },
       },
     });
 
@@ -74,7 +92,9 @@ describe("useWorkspaces", () => {
 
   it("switches workspace by replacing the token/profile and reloading", async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { workspaces: [] } });
-    vi.mocked(api.post).mockResolvedValueOnce({ data: { access_token: "new-token" } });
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { access_token: "new-token" },
+    });
     vi.mocked(api.get).mockResolvedValueOnce({ data: { workspaces: [] } });
     vi.mocked(api.get).mockResolvedValueOnce({
       data: {

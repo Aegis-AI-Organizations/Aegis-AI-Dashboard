@@ -11,8 +11,20 @@ vi.mock("../hooks/useWorkspaces", () => ({
 const mockedUseWorkspaces = vi.mocked(useWorkspaces);
 
 const workspaces = [
-  { id: "ws-a", name: "Perso", visibility: "private" as const, role: "owner" as const, active: true },
-  { id: "ws-b", name: "Équipe", visibility: "shared" as const, role: "viewer" as const, active: false },
+  {
+    id: "ws-a",
+    name: "Perso",
+    visibility: "private" as const,
+    role: "owner" as const,
+    active: true,
+  },
+  {
+    id: "ws-b",
+    name: "Équipe",
+    visibility: "shared" as const,
+    role: "viewer" as const,
+    active: false,
+  },
 ];
 
 describe("WorkspaceSwitcher", () => {

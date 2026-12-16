@@ -4,14 +4,14 @@ The **Aegis AI Dashboard** is the web console for security analysts and organiza
 
 ## Technical Stack
 
-| Component | Technology |
-| --- | --- |
-| UI library | React 19, React Router 7 |
-| Build tooling | Vite 7, TypeScript, Panda CSS |
-| State | Zustand 5 for authentication; hook-local state elsewhere |
-| HTTP | Axios with custom hooks (no React Query) |
-| Real-time | Server-Sent Events plus polling |
-| Graphs and charts | `@xyflow/react`, Recharts |
+| Component         | Technology                                               |
+| ----------------- | -------------------------------------------------------- |
+| UI library        | React 19, React Router 7                                 |
+| Build tooling     | Vite 7, TypeScript, Panda CSS                            |
+| State             | Zustand 5 for authentication; hook-local state elsewhere |
+| HTTP              | Axios with custom hooks (no React Query)                 |
+| Real-time         | Server-Sent Events plus polling                          |
+| Graphs and charts | `@xyflow/react`, Recharts                                |
 
 ## Authentication and session
 
