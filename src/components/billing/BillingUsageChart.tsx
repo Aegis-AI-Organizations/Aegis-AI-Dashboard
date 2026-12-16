@@ -28,56 +28,54 @@ export const BillingUsageChart: React.FC<Props> = ({ data }) => {
   }));
 
   return (
-    <div className={css({ w: "full", h: "300px", mt: "4" })}>
+    <div className={css({ w: "full", h: "260px" })}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={formattedData}>
           <defs>
             <linearGradient id="colorUsage" x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="5%"
-                stopColor="var(--colors-brand-primary)"
-                stopOpacity={0.3}
+                stopColor="var(--colors-accent-ink)"
+                stopOpacity={0.18}
               />
               <stop
                 offset="95%"
-                stopColor="var(--colors-brand-primary)"
+                stopColor="var(--colors-accent-ink)"
                 stopOpacity={0}
               />
             </linearGradient>
           </defs>
-          <CartesianGrid
-            strokeDasharray="3 3"
-            vertical={false}
-            stroke="rgba(255,255,255,0.05)"
-          />
+          <CartesianGrid vertical={false} stroke="var(--colors-line)" />
           <XAxis
             dataKey="formattedDate"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "var(--colors-text-muted)", fontSize: 12 }}
+            tick={{ fill: "var(--colors-muted)", fontSize: 12 }}
             dy={10}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "var(--colors-text-muted)", fontSize: 12 }}
+            tick={{ fill: "var(--colors-muted)", fontSize: 12 }}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "var(--colors-bg-card)",
-              border: "1px solid var(--colors-white-alpha-100)",
+              backgroundColor: "var(--colors-surface2)",
+              border: "1px solid var(--colors-line2)",
               borderRadius: "8px",
-              color: "#fff",
+              color: "var(--colors-fg)",
             }}
-            itemStyle={{ color: "var(--colors-brand-primary)" }}
+            itemStyle={{ color: "var(--colors-fg2)" }}
           />
           <Area
             type="monotone"
+            isAnimationActive={false}
             dataKey="total_consumed"
-            stroke="var(--colors-brand-primary)"
+            name="Jetons consommés"
+            stroke="var(--colors-accent-ink)"
             fillOpacity={1}
             fill="url(#colorUsage)"
-            strokeWidth={3}
+            strokeWidth={2}
           />
         </AreaChart>
       </ResponsiveContainer>

@@ -2,7 +2,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   AuditTrail,
-  getActionColor,
+  getActionTone,
   parseDetails,
 } from "../components/AuditTrail";
 import { api } from "../api/Axios";
@@ -15,10 +15,10 @@ vi.mock("../api/Axios", () => ({
 }));
 
 describe("AuditTrail Helpers", () => {
-  it("getActionColor returns correct colors", () => {
-    expect(getActionColor("START_SCAN")).toBe("cyan.400");
-    expect(getActionColor("CREATE_COMPANY")).toBe("emerald.400");
-    expect(getActionColor("DELETE_USER")).toBe("red.400");
+  it("getActionTone returns correct colors", () => {
+    expect(getActionTone("START_SCAN")).toBe("neutral");
+    expect(getActionTone("CREATE_COMPANY")).toBe("success");
+    expect(getActionTone("DELETE_USER")).toBe("critical");
   });
 
   it("parseDetails parses various input types", () => {
@@ -69,11 +69,11 @@ describe("AuditTrail Component", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/Journal d'Audit/i)).toBeInTheDocument();
+    expect(screen.getByText("Activité")).toBeInTheDocument();
 
     await waitFor(
       () => {
-        expect(screen.getByText("START SCAN")).toBeInTheDocument();
+        expect(screen.getByText("Scan lancé")).toBeInTheDocument();
       },
       { timeout: 5000 },
     );
@@ -97,7 +97,7 @@ describe("AuditTrail Component", () => {
     });
   }, 15000);
 
-  it("triggers alert with parsed details when clicking info button", async () => {
+  it("opens a dialog with the parsed details when clicking info button", async () => {
     render(
       <MemoryRouter>
         <AuditTrail />
@@ -106,16 +106,15 @@ describe("AuditTrail Component", () => {
 
     await waitFor(
       () => {
-        expect(screen.getByText("START SCAN")).toBeInTheDocument();
+        expect(screen.getByText("Scan lancé")).toBeInTheDocument();
       },
       { timeout: 5000 },
     );
 
-    const infoButtons = screen.getAllByTitle("Voir les détails JSON");
-    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const infoButtons = screen.getAllByTitle("Voir les détails");
 
     fireEvent.click(infoButtons[0]);
-    expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining("scan_id"));
+    expect(screen.getByRole("dialog")).toHaveTextContent("scan_id");
   }, 15000);
 
   it("handles empty logs gracefully", async () => {

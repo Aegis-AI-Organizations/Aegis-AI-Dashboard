@@ -14,20 +14,29 @@ import "@xyflow/react/dist/style.css";
 import {
   AlertTriangle,
   Box,
-  Building2,
   Network,
   RefreshCw,
+  Search,
   Server,
 } from "lucide-react";
 import { css, cx } from "styled-system/css";
-import { flex, grid } from "styled-system/patterns";
-import {
-  button as buttonRecipe,
-  pageSubtitle,
-  pageTitle,
-} from "styled-system/recipes";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api/Axios";
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Field,
+  IconInput,
+  Note,
+  Page,
+  PageHeader,
+  Select,
+  SkeletonRows,
+  text,
+} from "../components/ui/kit";
 import { useAuthStore } from "../store/AuthStore";
 import { useTopology, getNodeMatcher } from "../hooks/useTopology";
 import { useTopologySSE } from "../hooks/useTopologySSE";
@@ -38,8 +47,8 @@ import type { Vulnerability } from "../types/vulnerability";
 
 const nodeWidth = 250;
 const containerColumnWidth = 320;
-const containerRowGap = 200;
-const containerTopOffset = 240;
+const containerRowGap = 150;
+const containerTopOffset = 180;
 
 interface FlowNodeData extends TopologyGraphNode {
   [key: string]: unknown;
@@ -64,7 +73,7 @@ const handleOffsetStyle = (
 
   return {
     left: `${left}%`,
-    [anchor]: "-7px",
+    [anchor]: "-3px",
     transform: "translateX(-50%)",
   };
 };
@@ -76,24 +85,28 @@ const TopologyNode = memo(({ data }: NodeProps<Node<FlowNodeData>>) => {
 
   return (
     <div
+      style={{ width: nodeWidth }}
       className={cx(
         css({
-          width: `${nodeWidth}px`,
-          border: "1px solid",
-          borderColor: data.vulnerable ? "red.400" : "whiteAlpha.200",
-          borderRadius: "lg",
-          bg: data.vulnerable
-            ? "rgba(127, 29, 29, 0.82)"
-            : "rgba(8, 13, 24, 0.92)",
-          color: "text.main",
-          boxShadow: data.vulnerable
-            ? "0 0 26px rgba(248, 113, 113, 0.48)"
-            : "0 12px 30px rgba(0, 0, 0, 0.26)",
-          overflow: "hidden",
-          transition:
-            "background 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
+          bg: "panel",
+          border: "1px solid {colors.line2}",
+          borderRadius: "sm",
+          color: "fg",
+          fontFamily: "sans",
+          transition: "border-color 160ms ease",
         }),
-        data.highlighted ? "topology-node-alert" : "",
+        // The handle color goes through xyflow variables: its stylesheet is
+        // not layered and would win over a plain background.
+        data.vulnerable &&
+          css({
+            borderColor: "dangerInk",
+            "--xy-handle-background-color": "{colors.dangerInk}",
+          }),
+        data.highlighted &&
+          css({
+            outline: "2px solid {colors.dangerInk}",
+            outlineOffset: "3px",
+          }),
       )}
     >
       {targetHandles.length > 0 ? (
@@ -103,51 +116,28 @@ const TopologyNode = memo(({ data }: NodeProps<Node<FlowNodeData>>) => {
             id={handleId}
             type="target"
             position={Position.Top}
-            className={css({
-              bg: data.vulnerable ? "red.300" : "brand.primary",
-              w: "2",
-              h: "2",
-              border: "2px solid",
-              borderColor: "rgba(7, 11, 20, 0.9)",
-            })}
             style={handleOffsetStyle(targetHandles.length, index, "top")}
           />
         ))
       ) : (
-        <Handle
-          type="target"
-          position={Position.Top}
-          className={css({ bg: data.vulnerable ? "red.300" : "brand.primary" })}
-        />
+        <Handle type="target" position={Position.Top} />
       )}
       <div
-        className={flex({
-          align: "center",
-          gap: "3",
-          px: "4",
-          py: "3",
-          borderBottom: "1px solid",
-          borderColor: "whiteAlpha.100",
+        className={css({
+          display: "flex",
+          alignItems: "center",
+          gap: "2.5",
+          px: "3",
+          py: "2.5",
         })}
       >
-        <div
-          className={flex({
-            align: "center",
-            justify: "center",
-            w: "9",
-            h: "9",
-            borderRadius: "md",
-            bg: data.vulnerable ? "red.400/20" : "brand.primary/10",
-            color: data.vulnerable ? "red.100" : "brand.primary",
-            flexShrink: 0,
-          })}
-        >
-          <Icon size={18} />
-        </div>
+        <span className={css({ color: "muted", flexShrink: 0 })}>
+          <Icon size={16} />
+        </span>
         <div className={css({ minW: "0", flex: "1" })}>
           <div
             className={css({
-              fontWeight: "800",
+              fontWeight: "500",
               fontSize: "sm",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -158,67 +148,61 @@ const TopologyNode = memo(({ data }: NodeProps<Node<FlowNodeData>>) => {
             {data.label}
           </div>
           <div
-            className={css({
-              color: data.vulnerable ? "red.100" : "text.muted",
-              fontSize: "xs",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            })}
+            className={cx(
+              text.help,
+              css({
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }),
+            )}
             title={data.subtitle}
           >
-            {data.kind === "host" ? "Host" : "Container"}
+            {data.kind === "host" ? "Hôte" : "Conteneur"}
             {data.subtitle ? ` · ${data.subtitle}` : ""}
           </div>
         </div>
         {data.vulnerable && (
-          <div
-            className={flex({
-              align: "center",
-              justify: "center",
-              w: "8",
-              h: "8",
-              borderRadius: "md",
-              bg: "red.300/20",
-              color: "red.100",
+          <span
+            className={css({
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "1",
+              color: "dangerInk",
+              fontSize: "xs",
               flexShrink: 0,
             })}
             title={`${data.vulnerabilityCount} vulnérabilité(s) détectée(s)`}
           >
-            <AlertTriangle size={16} />
-          </div>
+            <AlertTriangle size={15} />
+            {data.vulnerabilityCount}
+          </span>
         )}
       </div>
-
-      <div className={grid({ columns: 2, gap: "0", fontSize: "xs" })}>
-        <div className={css({ px: "4", py: "3", color: "text.muted" })}>
-          Ports
-        </div>
-        <div className={css({ px: "4", py: "3", textAlign: "right" })}>
-          {data.ports.length || "-"}
-        </div>
-        <div
-          className={css({
-            px: "4",
-            py: "3",
-            color: "text.muted",
-            borderTop: "1px solid",
-            borderColor: "whiteAlpha.100",
-          })}
-        >
-          Process
-        </div>
-        <div
-          className={css({
-            px: "4",
-            py: "3",
-            textAlign: "right",
-            borderTop: "1px solid",
-            borderColor: "whiteAlpha.100",
-          })}
-        >
-          {data.processes.length || "-"}
-        </div>
+      <div
+        className={cx(
+          text.help,
+          css({
+            display: "flex",
+            justifyContent: "space-between",
+            px: "3",
+            py: "1.5",
+            borderTop: "1px solid {colors.line}",
+          }),
+        )}
+      >
+        <span>
+          Ports{" "}
+          <b className={css({ color: "fg2", fontWeight: "500" })}>
+            {data.ports.length || "-"}
+          </b>
+        </span>
+        <span>
+          Processus{" "}
+          <b className={css({ color: "fg2", fontWeight: "500" })}>
+            {data.processes.length || "-"}
+          </b>
+        </span>
       </div>
       {sourceHandles.length > 0 ? (
         sourceHandles.map((handleId, index) => (
@@ -227,22 +211,11 @@ const TopologyNode = memo(({ data }: NodeProps<Node<FlowNodeData>>) => {
             id={handleId}
             type="source"
             position={Position.Bottom}
-            className={css({
-              bg: data.vulnerable ? "red.300" : "brand.primary",
-              w: "2",
-              h: "2",
-              border: "2px solid",
-              borderColor: "rgba(7, 11, 20, 0.9)",
-            })}
             style={handleOffsetStyle(sourceHandles.length, index, "bottom")}
           />
         ))
       ) : (
-        <Handle
-          type="source"
-          position={Position.Bottom}
-          className={css({ bg: data.vulnerable ? "red.300" : "brand.primary" })}
-        />
+        <Handle type="source" position={Position.Bottom} />
       )}
     </div>
   );
@@ -561,6 +534,8 @@ export const Topology: React.FC = () => {
       return {
         id: node.id,
         type: "topology",
+        initialWidth: 220,
+        initialHeight: 84,
         sourcePosition: Position.Bottom,
         targetPosition: Position.Top,
         position: {
@@ -603,272 +578,160 @@ export const Topology: React.FC = () => {
         style: {
           stroke:
             vulnerableNodes[edge.source] || vulnerableNodes[edge.target]
-              ? "#f87171"
-              : "#22d3ee",
-          strokeWidth: 2,
-          strokeOpacity: 0.85,
+              ? "var(--colors-danger-ink)"
+              : "var(--colors-line3)",
+          strokeWidth: 1.5,
         },
-        labelStyle: { fill: "#94a3b8", fontSize: 11 },
+        labelStyle: { fill: "var(--colors-muted)", fontSize: 11 },
       };
     });
   }, [edges, vulnerableNodes]);
 
   return (
-    <div
-      className={css({
-        display: "flex",
-        flexDir: "column",
-        gap: "6",
-        minH: "0",
-      })}
-    >
-      <div
-        className={flex({
-          align: { base: "flex-start", md: "center" },
-          justify: "space-between",
-          gap: "4",
-          flexDir: { base: "column", md: "row" },
-        })}
-      >
-        <div>
-          <h1 className={pageTitle()}>Topologie</h1>
-          <p className={pageSubtitle()}>
-            Carte interactive des hosts, conteneurs et connexions réseau
-            détectés.
-          </p>
-        </div>
-        <div
-          className={flex({
-            align: "center",
-            gap: "2",
-            px: "3",
-            py: "2",
-            borderRadius: "md",
-            bg: "whiteAlpha.50",
-            color: lastVulnerability ? "red.200" : "text.muted",
-            fontSize: "sm",
-          })}
-        >
-          <Network size={16} />
-          {lastVulnerability
-            ? "Flux SSE actif · alerte reçue"
-            : "Flux SSE actif"}
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        title="Topologie"
+        description="Carte interactive des hôtes, conteneurs et connexions réseau détectés."
+        actions={
+          <div
+            className={css({ display: "flex", alignItems: "center", gap: "2" })}
+          >
+            {lastVulnerability ? (
+              <Badge dot tone="critical">
+                Temps réel actif · alerte reçue
+              </Badge>
+            ) : (
+              <Badge live>Temps réel actif</Badge>
+            )}
+            {isInternalViewer && (
+              <Button onClick={() => window.location.reload()}>
+                <RefreshCw />
+                Rafraîchir
+              </Button>
+            )}
+          </div>
+        }
+      />
 
-      {isInternalViewer && (
-        <div
-          className={css({
-            display: "grid",
-            gridTemplateColumns: { base: "1fr", lg: "minmax(0, 420px) auto" },
-            gap: "4",
-            alignItems: "end",
-          })}
-        >
+      <Card>
+        {isInternalViewer && (
           <div
             className={css({
               display: "grid",
+              gridTemplateColumns: {
+                base: "minmax(0, 1fr)",
+                sm: "repeat(2, minmax(0, 320px))",
+              },
               gap: "3",
               p: "4",
-              borderRadius: "lg",
-              border: "1px solid",
-              borderColor: "whiteAlpha.100",
-              bg: "whiteAlpha.50",
+              borderBottom: "1px solid {colors.line}",
             })}
           >
-            <div
-              className={flex({
-                align: "center",
-                gap: "2",
-                color: "text.muted",
-                fontSize: "sm",
-              })}
+            <Field
+              label="Rechercher une entreprise"
+              htmlFor="topology-company-search"
             >
-              <Building2 size={16} />
-              Entreprise consultée
-            </div>
-            <input
-              type="search"
-              value={companySearch}
-              onChange={(event) => setCompanySearch(event.target.value)}
-              placeholder="Rechercher une entreprise..."
-              className={css({
-                width: "100%",
-                bg: "blackAlpha.300",
-                border: "1px solid",
-                borderColor: "whiteAlpha.100",
-                color: "white",
-                borderRadius: "md",
-                px: "3",
-                py: "2.5",
-                outline: "none",
-                _focusVisible: {
-                  borderColor: "brand.primary",
-                  boxShadow: "0 0 0 1px var(--colors-brand-primary)",
-                },
-              })}
-            />
-            <select
-              value={selectedCompanyId}
-              onChange={(event) => setSelectedCompanyId(event.target.value)}
-              className={css({
-                width: "100%",
-                bg: "blackAlpha.300",
-                border: "1px solid",
-                borderColor: "whiteAlpha.100",
-                color: "white",
-                borderRadius: "md",
-                px: "3",
-                py: "2.5",
-                outline: "none",
-                _focusVisible: {
-                  borderColor: "brand.primary",
-                  boxShadow: "0 0 0 1px var(--colors-brand-primary)",
-                },
-              })}
-            >
-              {!selectedCompanyId && (
-                <option value="">Sélectionner une entreprise</option>
-              )}
-              {isInternalViewer && (
-                <option value="all">Toutes les entreprises</option>
-              )}
-              {companyOptions.map((company) => (
-                <option key={company.id} value={company.id}>
-                  {company.name}
-                </option>
-              ))}
-            </select>
-            <div
-              className={css({
-                color: "text.muted",
-                fontSize: "sm",
-              })}
-            >
-              {selectedCompany?.name
-                ? `Entreprise active: ${selectedCompany.name}`
-                : selectedCompanyId
-                  ? `Entreprise active: ${selectedCompanyId}`
-                  : "Aucune entreprise sélectionnée"}
-            </div>
-            {isCompaniesLoading && (
-              <div className={css({ color: "text.muted", fontSize: "sm" })}>
-                Chargement des entreprises...
-              </div>
-            )}
-            {companiesError && (
-              <div className={css({ color: "red.200", fontSize: "sm" })}>
-                {companiesError}
-              </div>
-            )}
-          </div>
-          <div
-            className={flex({
-              gap: "3",
-              flexWrap: "wrap",
-              justify: { base: "flex-start", lg: "flex-end" },
-            })}
-          >
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className={buttonRecipe({ variant: "secondary" })}
-            >
-              <RefreshCw className={css({ w: "4", h: "4", mr: "2" })} />
-              Rafraîchir
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div
-        className={css({
-          position: "relative",
-          h: { base: "68vh", md: "calc(100vh - 220px)" },
-          minH: "520px",
-          border: "1px solid",
-          borderColor: "whiteAlpha.100",
-          borderRadius: "lg",
-          overflow: "hidden",
-          bg: "rgba(5, 8, 16, 0.7)",
-        })}
-      >
-        {!isLoading && !error && nodes.length === 0 && (
-          <div
-            className={flex({
-              align: "center",
-              justify: "center",
-              direction: "column",
-              gap: "2",
-              h: "full",
-              color: "text.muted",
-              textAlign: "center",
-              px: "6",
-            })}
-          >
-            <div className={css({ fontWeight: "700", color: "text.main" })}>
-              Aucune topologie détectée pour cette entreprise.
-            </div>
-            <div className={css({ maxW: "lg" })}>
-              Lancez un scan ou changez d&apos;entreprise pour afficher les
-              hosts, conteneurs et connexions détectés.
-            </div>
-          </div>
-        )}
-
-        {isLoading && (
-          <div
-            className={flex({
-              align: "center",
-              justify: "center",
-              h: "full",
-              color: "text.muted",
-            })}
-          >
-            Chargement de la topologie...
-          </div>
-        )}
-
-        {!isLoading && error && (
-          <div
-            className={flex({
-              align: "center",
-              justify: "center",
-              h: "full",
-              color: "red.200",
-              textAlign: "center",
-              px: "6",
-            })}
-          >
-            {error}
-          </div>
-        )}
-
-        {!isLoading && !error && (
-          <ReactFlow
-            nodes={flowNodes}
-            edges={flowEdges}
-            nodeTypes={nodeTypes}
-            fitView
-            minZoom={0.25}
-            maxZoom={1.8}
-            panOnDrag
-            nodesDraggable
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background color="#1e293b" gap={20} />
-            <Controls />
-            <MiniMap
-              nodeColor={(node) =>
-                (node.data as FlowNodeData).vulnerable ? "#ef4444" : "#06b6d4"
+              <IconInput
+                icon={Search}
+                id="topology-company-search"
+                type="search"
+                value={companySearch}
+                onChange={(event) => setCompanySearch(event.target.value)}
+                placeholder="Rechercher une entreprise..."
+              />
+            </Field>
+            <Field
+              label="Entreprise consultée"
+              htmlFor="topology-company"
+              error={companiesError}
+              help={
+                isCompaniesLoading
+                  ? "Chargement des entreprises..."
+                  : selectedCompany?.name
+                    ? `Entreprise active : ${selectedCompany.name}`
+                    : "Aucune entreprise sélectionnée"
               }
-              maskColor="rgba(2, 6, 23, 0.72)"
-              pannable
-              zoomable
-            />
-          </ReactFlow>
+            >
+              <Select
+                id="topology-company"
+                value={selectedCompanyId}
+                onChange={(event) => setSelectedCompanyId(event.target.value)}
+              >
+                {!selectedCompanyId && (
+                  <option value="">Sélectionner une entreprise</option>
+                )}
+                <option value="all">Toutes les entreprises</option>
+                {companyOptions.map((company) => (
+                  <option key={company.id} value={company.id}>
+                    {company.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
         )}
-      </div>
-    </div>
+
+        {isLoading ? (
+          <SkeletonRows rows={6} label="Chargement de la topologie..." />
+        ) : error ? (
+          <CardBody>
+            <Note tone="danger">{error}</Note>
+          </CardBody>
+        ) : nodes.length === 0 ? (
+          <EmptyState
+            icon={Network}
+            title="Aucune topologie détectée pour cette entreprise."
+          >
+            Lancez un scan ou changez d&apos;entreprise pour afficher les hôtes,
+            conteneurs et connexions détectés.
+          </EmptyState>
+        ) : (
+          <div
+            className={css({
+              h: { base: "68vh", md: "calc(100vh - 300px)" },
+              minH: { base: "420px", md: "480px" },
+              "--xy-background-color": "{colors.bg}",
+              "--xy-handle-background-color": "{colors.muted}",
+              "--xy-handle-border-color": "{colors.panel}",
+              "--xy-edge-label-background-color": "{colors.bg}",
+              "--xy-minimap-background-color": "{colors.panel}",
+              "--xy-controls-button-background-color": "{colors.panel}",
+              "--xy-controls-button-background-color-hover":
+                "{colors.surface2}",
+              "--xy-controls-button-color": "{colors.fg2}",
+              "--xy-controls-button-color-hover": "{colors.fg}",
+              "--xy-controls-button-border-color": "{colors.line2}",
+              "--xy-controls-box-shadow": "0 0 0 1px {colors.line2}",
+            })}
+          >
+            <ReactFlow
+              nodes={flowNodes}
+              edges={flowEdges}
+              nodeTypes={nodeTypes}
+              colorMode="dark"
+              fitView
+              minZoom={0.25}
+              maxZoom={1.8}
+              panOnDrag
+              nodesDraggable
+              proOptions={{ hideAttribution: true }}
+            >
+              <Background color="var(--colors-line2)" gap={20} />
+              <Controls />
+              <MiniMap
+                nodeColor={(node) =>
+                  (node.data as FlowNodeData).vulnerable
+                    ? "var(--colors-danger-ink)"
+                    : "var(--colors-faint)"
+                }
+                maskColor="var(--colors-scrim)"
+                pannable
+                zoomable
+              />
+            </ReactFlow>
+          </div>
+        )}
+      </Card>
+    </Page>
   );
 };

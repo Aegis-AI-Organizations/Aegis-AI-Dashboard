@@ -1,15 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { Building2, Globe, Loader2, Lock, Save, UserMinus } from "lucide-react";
+import { Globe, Lock, UserMinus } from "lucide-react";
 import { api } from "../api/Axios";
 import { useWorkspaces } from "../hooks/useWorkspaces";
-import { css, cx } from "styled-system/css";
-import { flex, grid } from "styled-system/patterns";
+import { css } from "styled-system/css";
 import {
-  button as buttonRecipe,
-  card,
-  pageSubtitle,
-  pageTitle,
-} from "styled-system/recipes";
+  Button,
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  Field,
+  Input,
+  Meta,
+  Page,
+  PageHeader,
+  Select,
+  SkeletonRows,
+  Table,
+} from "../components/ui/kit";
 
 interface CurrentCompany {
   id: string;
@@ -54,21 +62,6 @@ const orgTypeOptions = [
   ["ORGANIZATION_TYPE_MANUFACTURING", "Industrie"],
   ["ORGANIZATION_TYPE_OTHER", "Autre"],
 ];
-
-const fieldClass = css({
-  w: "full",
-  px: "4",
-  py: "3",
-  bg: "bg.main",
-  border: "1px solid",
-  borderColor: "border.subtle",
-  color: "white",
-  outline: "none",
-  _focus: {
-    borderColor: "brand.primary",
-    boxShadow: "0 0 0 1px token(colors.brand.primary)",
-  },
-});
 
 export const CompanySettings: React.FC = () => {
   const [company, setCompany] = useState<CurrentCompany | null>(null);
@@ -239,400 +232,262 @@ export const CompanySettings: React.FC = () => {
   };
 
   return (
-    <div className={css({ "& > * + *": { mt: "sectionGap" } })}>
+    <Page>
+      <PageHeader
+        title="Entreprise"
+        description="Gérez les informations de votre organisation."
+      />
       <div
-        className={flex({
-          justify: "space-between",
-          align: "flex-start",
-          gap: "6",
-          wrap: "wrap",
+        className={css({
+          display: "grid",
+          gap: "4",
+          alignItems: "start",
+          gridTemplateColumns: {
+            base: "minmax(0, 1fr)",
+            lg: "minmax(0, 1.65fr) minmax(0, 1fr)",
+          },
         })}
       >
-        <div className={css({ "& > * + *": { mt: "2" } })}>
-          <h1 className={pageTitle()}>Entreprise</h1>
-          <p className={pageSubtitle()}>
-            Gérez les informations de votre organisation.
-          </p>
-        </div>
-      </div>
-
-      <div className={grid({ columns: { base: 1, lg: 3 }, gap: "6" })}>
-        <section
-          className={cx(card(), css({ p: "6", lg: { gridColumn: "span 2" } }))}
-        >
+        <Card>
+          <CardHeader title="Informations" />
           {loading ? (
-            <div
-              className={flex({
-                align: "center",
-                gap: "3",
-                color: "text.muted",
-              })}
-            >
-              <Loader2 className={css({ w: "5", h: "5", animation: "spin" })} />
-              Chargement...
-            </div>
+            <SkeletonRows />
           ) : (
-            <form
-              onSubmit={handleSubmit}
-              className={css({ "& > * + *": { mt: "5" } })}
-            >
-              <div>
-                <label
-                  htmlFor="company-name"
-                  className={css({
-                    display: "block",
-                    mb: "2",
-                    fontSize: "xs",
-                    color: "text.muted",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                  })}
-                >
-                  Nom de l'entreprise
-                </label>
-                <input
-                  id="company-name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  className={fieldClass}
-                />
-              </div>
-
-              <div className={grid({ columns: { base: 1, md: 2 }, gap: "4" })}>
-                <div>
-                  <label
-                    htmlFor="company-org-size"
-                    className={css({
-                      display: "block",
-                      mb: "2",
-                      fontSize: "xs",
-                      color: "text.muted",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                    })}
-                  >
-                    Taille
-                  </label>
-                  <select
-                    id="company-org-size"
-                    value={orgSize}
-                    onChange={(event) => setOrgSize(event.target.value)}
-                    className={fieldClass}
-                  >
-                    <option value="">Non renseignée</option>
-                    {orgSizeOptions.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="company-org-type"
-                    className={css({
-                      display: "block",
-                      mb: "2",
-                      fontSize: "xs",
-                      color: "text.muted",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                    })}
-                  >
-                    Secteur
-                  </label>
-                  <select
-                    id="company-org-type"
-                    value={orgType}
-                    onChange={(event) => setOrgType(event.target.value)}
-                    className={fieldClass}
-                  >
-                    <option value="">Non renseigné</option>
-                    {orgTypeOptions.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {message && (
-                <p
-                  className={css({
-                    color:
-                      message.type === "success" ? "emerald.400" : "red.400",
-                    fontSize: "sm",
-                  })}
-                >
-                  {message.text}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={saving}
-                className={buttonRecipe({ variant: "primary" })}
-              >
-                {saving ? (
-                  <Loader2
-                    className={css({
-                      w: "4",
-                      h: "4",
-                      mr: "2",
-                      animation: "spin",
-                    })}
+            <form onSubmit={handleSubmit}>
+              <CardBody className={css({ display: "grid", gap: "4" })}>
+                <Field label="Nom de l'entreprise" htmlFor="company-name">
+                  <Input
+                    id="company-name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
                   />
-                ) : (
-                  <Save className={css({ w: "4", h: "4", mr: "2" })} />
+                </Field>
+                <div
+                  className={css({
+                    display: "grid",
+                    gap: "4",
+                    gridTemplateColumns: { base: "1fr", md: "1fr 1fr" },
+                  })}
+                >
+                  <Field label="Taille" htmlFor="company-org-size">
+                    <Select
+                      id="company-org-size"
+                      value={orgSize}
+                      onChange={(event) => setOrgSize(event.target.value)}
+                    >
+                      <option value="">Non renseignée</option>
+                      {orgSizeOptions.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Secteur" htmlFor="company-org-type">
+                    <Select
+                      id="company-org-type"
+                      value={orgType}
+                      onChange={(event) => setOrgType(event.target.value)}
+                    >
+                      <option value="">Non renseigné</option>
+                      {orgTypeOptions.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+              </CardBody>
+              <CardFooter>
+                {message && (
+                  <span
+                    role={message.type === "error" ? "alert" : "status"}
+                    className={css({
+                      color:
+                        message.type === "success" ? "successInk" : "dangerInk",
+                    })}
+                  >
+                    {message.text}
+                  </span>
                 )}
-                Sauvegarder
-              </button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={saving}
+                  className={css({ ml: "auto" })}
+                >
+                  Sauvegarder
+                </Button>
+              </CardFooter>
             </form>
           )}
-        </section>
-
-        <aside className={cx(card(), css({ p: "6" }))}>
-          <div className={flex({ align: "center", gap: "3", mb: "5" })}>
-            <Building2
-              className={css({ w: "5", h: "5", color: "brand.primary" })}
+        </Card>
+        <Card>
+          <CardHeader title="Synthèse" />
+          <CardBody>
+            <Meta
+              items={[
+                { label: "Identifiant", value: company?.id || "-" },
+                { label: "Propriétaire", value: company?.owner_email || "-" },
+                {
+                  label: "Collaborateurs",
+                  value: String(company?.member_count ?? "-"),
+                },
+                {
+                  label: "Jetons",
+                  value: String(company?.token_balance ?? "-"),
+                },
+              ]}
             />
-            <h2 className={css({ color: "white", fontWeight: "bold" })}>
-              Synthèse
-            </h2>
-          </div>
-          <dl className={css({ "& > * + *": { mt: "4" } })}>
-            <CompanyMetric label="ID" value={company?.id || "-"} />
-            <CompanyMetric label="Owner" value={company?.owner_email || "-"} />
-            <CompanyMetric
-              label="Collaborateurs"
-              value={String(company?.member_count ?? "-")}
-            />
-            <CompanyMetric
-              label="Tokens"
-              value={String(company?.token_balance ?? "-")}
-            />
-          </dl>
-        </aside>
+          </CardBody>
+        </Card>
       </div>
 
       {activeWorkspace && (
-        <section className={cx(card(), css({ p: "6" }))}>
-          <div className={flex({ align: "center", gap: "3", mb: "5" })}>
-            {isShared ? (
-              <Globe
-                className={css({ w: "5", h: "5", color: "brand.primary" })}
-              />
-            ) : (
-              <Lock
-                className={css({ w: "5", h: "5", color: "brand.primary" })}
-              />
-            )}
-            <h2 className={css({ color: "white", fontWeight: "bold" })}>
-              Espace de travail
-            </h2>
-            <span
-              className={css({
-                fontSize: "10px",
-                fontWeight: "bold",
-                px: "2",
-                py: "0.5",
-                borderRadius: "md",
-                bg: isShared ? "emerald.500/10" : "gray.500/10",
-                color: isShared ? "emerald.400" : "gray.400",
-              })}
-            >
-              {isShared ? "Partagé" : "Privé"}
-            </span>
-          </div>
-
-          {visibilityError && (
-            <p className={css({ fontSize: "sm", color: "red.400", mb: "4" })}>
-              {visibilityError}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={handleToggleVisibility}
-            disabled={
-              isConvertingVisibility || (isShared && members.length > 1)
-            }
-            className={cx(
-              buttonRecipe({ variant: "secondary" }),
-              css({ mb: "6" }),
-            )}
+        <Card>
+          <CardHeader
+            title="Espace de travail"
+            sub={isShared ? "Partagé" : "Privé"}
           >
-            {isShared ? "Repasser en espace privé" : "Rendre l'espace partagé"}
-          </button>
+            {isShared ? (
+              <Globe className={css({ w: "4", h: "4", color: "fg2" })} />
+            ) : (
+              <Lock className={css({ w: "4", h: "4", color: "fg2" })} />
+            )}
+          </CardHeader>
+          <CardBody className={css({ display: "grid", gap: "4" })}>
+            {visibilityError && (
+              <span role="alert" className={css({ color: "dangerInk" })}>
+                {visibilityError}
+              </span>
+            )}
 
-          {isShared && (
-            <div className={css({ "& > * + *": { mt: "6" } })}>
-              <form
-                onSubmit={handleInvite}
-                className={grid({
-                  columns: { base: 1, md: 3 },
-                  gap: "3",
-                  alignItems: "end",
-                })}
-              >
-                <div>
-                  <label
-                    htmlFor="invite-email"
-                    className={css({
-                      display: "block",
-                      mb: "2",
-                      fontSize: "xs",
-                      color: "text.muted",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                    })}
-                  >
-                    Email à inviter
-                  </label>
-                  <input
-                    id="invite-email"
-                    type="email"
-                    value={inviteEmail}
-                    onChange={(e) => setInviteEmail(e.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="invite-role"
-                    className={css({
-                      display: "block",
-                      mb: "2",
-                      fontSize: "xs",
-                      color: "text.muted",
-                      fontWeight: "bold",
-                      textTransform: "uppercase",
-                    })}
-                  >
-                    Rôle
-                  </label>
-                  <select
-                    id="invite-role"
-                    value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value)}
-                    className={fieldClass}
-                  >
-                    {memberRoleOptions.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <button
-                  type="submit"
-                  disabled={isInviting || !inviteEmail.trim()}
-                  className={buttonRecipe({ variant: "primary" })}
-                >
-                  Inviter
-                </button>
-              </form>
+            <Button
+              type="button"
+              variant="secondary"
+              loading={isConvertingVisibility}
+              disabled={isShared && members.length > 1}
+              onClick={handleToggleVisibility}
+              className={css({ justifySelf: "start" })}
+            >
+              {isShared
+                ? "Repasser en espace privé"
+                : "Rendre l'espace partagé"}
+            </Button>
 
-              {inviteError && (
-                <p className={css({ fontSize: "sm", color: "red.400" })}>
-                  {inviteError}
-                </p>
-              )}
-              {invitationLink && (
-                <p
+            {isShared && (
+              <>
+                <form
+                  onSubmit={handleInvite}
                   className={css({
-                    fontSize: "sm",
-                    color: "emerald.400",
-                    wordBreak: "break-all",
+                    display: "grid",
+                    gap: "3",
+                    gridTemplateColumns: { base: "1fr", md: "2fr 1fr auto" },
+                    alignItems: "end",
                   })}
                 >
-                  Lien d'invitation : {invitationLink}
-                </p>
-              )}
-
-              <table className={css({ w: "full", fontSize: "sm" })}>
-                <tbody>
-                  {members.map((member) => (
-                    <tr
-                      key={member.user_id}
-                      className={css({
-                        borderTop: "1px solid",
-                        borderColor: "border.subtle",
-                      })}
+                  <Field label="Email à inviter" htmlFor="invite-email">
+                    <Input
+                      id="invite-email"
+                      type="email"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Rôle" htmlFor="invite-role">
+                    <Select
+                      id="invite-role"
+                      value={inviteRole}
+                      onChange={(e) => setInviteRole(e.target.value)}
                     >
-                      <td className={css({ py: "3", color: "white" })}>
-                        {member.email}
-                      </td>
-                      <td className={css({ py: "3" })}>
-                        {member.role === "owner" ? (
-                          <span className={css({ color: "text.muted" })}>
-                            Propriétaire
-                          </span>
-                        ) : (
-                          <select
-                            aria-label={`Rôle de ${member.email}`}
-                            value={member.role}
-                            onChange={(e) =>
-                              handleUpdateMemberRole(
-                                member.user_id,
-                                e.target.value,
-                              )
-                            }
-                            className={fieldClass}
-                          >
-                            {memberRoleOptions.map(([value, label]) => (
-                              <option key={value} value={value}>
-                                {label}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      </td>
-                      <td className={css({ py: "3", textAlign: "right" })}>
-                        {member.role !== "owner" && (
-                          <button
-                            type="button"
-                            aria-label={`Retirer ${member.email}`}
-                            onClick={() => handleRemoveMember(member.user_id)}
-                            className={css({
-                              color: "red.400",
-                              _hover: { color: "red.300" },
-                            })}
-                          >
-                            <UserMinus className={css({ w: "4", h: "4" })} />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                      {memberRoleOptions.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    loading={isInviting}
+                    disabled={!inviteEmail.trim()}
+                  >
+                    Inviter
+                  </Button>
+                </form>
+
+                {inviteError && (
+                  <span role="alert" className={css({ color: "dangerInk" })}>
+                    {inviteError}
+                  </span>
+                )}
+                {invitationLink && (
+                  <span
+                    role="status"
+                    className={css({
+                      color: "successInk",
+                      wordBreak: "break-all",
+                    })}
+                  >
+                    Lien d'invitation : {invitationLink}
+                  </span>
+                )}
+
+                <Table>
+                  <tbody>
+                    {members.map((member) => (
+                      <tr key={member.user_id}>
+                        <td>{member.email}</td>
+                        <td>
+                          {member.role === "owner" ? (
+                            <span className={css({ color: "fg2" })}>
+                              Propriétaire
+                            </span>
+                          ) : (
+                            <Select
+                              aria-label={`Rôle de ${member.email}`}
+                              value={member.role}
+                              onChange={(e) =>
+                                handleUpdateMemberRole(
+                                  member.user_id,
+                                  e.target.value,
+                                )
+                              }
+                            >
+                              {memberRoleOptions.map(([value, label]) => (
+                                <option key={value} value={value}>
+                                  {label}
+                                </option>
+                              ))}
+                            </Select>
+                          )}
+                        </td>
+                        <td>
+                          {member.role !== "owner" && (
+                            <button
+                              type="button"
+                              aria-label={`Retirer ${member.email}`}
+                              onClick={() => handleRemoveMember(member.user_id)}
+                              className={css({
+                                color: "dangerInk",
+                                _hover: { opacity: 0.8 },
+                              })}
+                            >
+                              <UserMinus className={css({ w: "4", h: "4" })} />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </>
+            )}
+          </CardBody>
+        </Card>
       )}
-    </div>
+    </Page>
   );
 };
-
-const CompanyMetric: React.FC<{ label: string; value: string }> = ({
-  label,
-  value,
-}) => (
-  <div>
-    <dt className={css({ color: "text.muted", fontSize: "xs", mb: "1" })}>
-      {label}
-    </dt>
-    <dd
-      className={css({
-        color: "white",
-        fontWeight: "medium",
-        wordBreak: "break-word",
-      })}
-    >
-      {value}
-    </dd>
-  </div>
-);

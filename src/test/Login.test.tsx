@@ -30,10 +30,24 @@ describe("Login Page", () => {
         <Login />
       </MemoryRouter>,
     );
-    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Adresse e-mail")).toBeInTheDocument();
     expect(screen.getByLabelText("Mot de passe")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Se Connecter" }),
+      screen.getByRole("button", { name: "Se connecter" }),
+    ).toBeInTheDocument();
+  });
+
+  it("should show the Aegis AI brand and a single page heading", () => {
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("AEGIS AI")).toBeInTheDocument();
+    expect(screen.getByAltText("Aegis AI Logo")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { name: "Accédez à votre console" }),
     ).toBeInTheDocument();
   });
 
@@ -53,7 +67,7 @@ describe("Login Page", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
       target: { value: "test@aegis.ai" },
     });
     fireEvent.change(screen.getByLabelText("Mot de passe"), {
@@ -61,7 +75,7 @@ describe("Login Page", () => {
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Se Connecter" }));
+      fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
     });
 
     await waitFor(() => {
@@ -85,7 +99,7 @@ describe("Login Page", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
       target: { value: "test@aegis.ai" },
     });
     fireEvent.change(screen.getByLabelText("Mot de passe"), {
@@ -93,7 +107,7 @@ describe("Login Page", () => {
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Se Connecter" }));
+      fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
     });
 
     await waitFor(() => {
@@ -112,7 +126,7 @@ describe("Login Page", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText("Email"), {
+    fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
       target: { value: "test@aegis.ai" },
     });
     fireEvent.change(screen.getByLabelText("Mot de passe"), {
@@ -120,7 +134,7 @@ describe("Login Page", () => {
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Se Connecter" }));
+      fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
     });
 
     await waitFor(() => {
@@ -136,7 +150,7 @@ describe("Login Page", () => {
         <Login />
       </MemoryRouter>,
     );
-    const link = screen.getByText("SUPPORT: HELP@AEGIS-AI.COM");
+    const link = screen.getByText("help@aegis-ai.com");
     expect(link).toHaveAttribute("href", "mailto:help@aegis-ai.com");
   });
   it("should toggle password visibility", () => {

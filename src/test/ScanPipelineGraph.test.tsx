@@ -5,6 +5,8 @@ import { ScanPipelineGraph } from "../components/ScanPipelineGraph";
 let lastReactFlowProps: any = null;
 
 vi.mock("@xyflow/react", () => ({
+  Handle: () => null,
+  Position: { Left: "left", Right: "right" },
   ReactFlow: (props: any) => {
     lastReactFlowProps = props;
     const { nodes, edges, nodeTypes } = props;

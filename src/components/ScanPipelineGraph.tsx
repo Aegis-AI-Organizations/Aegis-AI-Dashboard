@@ -1,5 +1,12 @@
 import { memo, useMemo } from "react";
-import { ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import {
+  Handle,
+  Position,
+  ReactFlow,
+  type Edge,
+  type Node,
+  type NodeProps,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Bot, Monitor, Server, Target as TargetIcon } from "lucide-react";
 import { css } from "styled-system/css";
@@ -31,54 +38,45 @@ const NODE_ICONS: Record<PipelineNodeId, typeof Monitor> = {
 };
 
 const TONE_COLORS: Record<PipelineTone, string> = {
-  idle: "whiteAlpha.300",
-  active: "{colors.brand.primary}",
-  success: "{colors.emerald.400}",
-  error: "{colors.red.400}",
+  idle: "var(--colors-line3)",
+  active: "var(--colors-fg2)",
+  success: "var(--colors-success-ink)",
+  error: "var(--colors-danger-ink)",
 };
 
-const nodeToneColor = (tone: PipelineTone, active: boolean) =>
-  active ? TONE_COLORS[tone] : "whiteAlpha.300";
+const toneColor = (tone: PipelineTone, active: boolean) =>
+  active ? TONE_COLORS[tone] : "var(--colors-line2)";
+
+const hidden = css({ opacity: "0!" });
 
 const PipelineNode = memo(
   ({ id, data }: NodeProps<Node<PipelineFlowNodeData>>) => {
     const Icon = NODE_ICONS[id as PipelineNodeId];
-    const color = nodeToneColor(data.tone, data.active);
-
     return (
       <div
         title={data.description}
+        style={{ borderColor: toneColor(data.tone, data.active) }}
         className={css({
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
+          display: "grid",
+          justifyItems: "center",
           gap: "2",
           w: "28",
           p: "3",
           border: "1px solid",
-          borderColor: data.active ? color : "whiteAlpha.200",
-          borderRadius: "lg",
-          bg: data.active ? "rgba(8, 13, 24, 0.95)" : "rgba(8, 13, 24, 0.6)",
-          boxShadow: data.active
-            ? `0 0 20px -4px ${color}`
-            : "0 6px 16px rgba(0, 0, 0, 0.2)",
-          transition: "all 200ms ease",
+          borderRadius: "sm",
+          bg: "surface",
+          color: data.active ? "fg" : "muted",
+          fontSize: "sm",
+          fontWeight: "500",
         })}
       >
+        <Handle type="target" position={Position.Left} className={hidden} />
         <Icon
-          className={css({ w: "6", h: "6" })}
-          style={{ color: data.active ? color : "var(--colors-text-muted)" }}
+          size={20}
+          style={data.active ? { color: TONE_COLORS[data.tone] } : undefined}
         />
-        <span
-          className={css({
-            fontSize: "xs",
-            fontWeight: "semibold",
-            color: data.active ? "white" : "text.muted",
-            textAlign: "center",
-          })}
-        >
-          {data.label}
-        </span>
+        <span>{data.label}</span>
+        <Handle type="source" position={Position.Right} className={hidden} />
       </div>
     );
   },
@@ -86,7 +84,7 @@ const PipelineNode = memo(
 
 const nodeTypes = { pipeline: PipelineNode };
 
-const NODE_X_STEP = 180;
+const NODE_X_STEP = 160;
 
 export const ScanPipelineGraph: React.FC<ScanPipelineGraphProps> = ({
   scanStatus,
@@ -115,16 +113,12 @@ export const ScanPipelineGraph: React.FC<ScanPipelineGraphProps> = ({
     () =>
       PIPELINE_EDGES.map((definition) => {
         const active = activeEdges.has(definition.id);
-        const color = nodeToneColor(tone, active);
         return {
           id: definition.id,
           source: definition.source,
           target: definition.target,
           animated: active && tone === "active",
-          style: {
-            stroke: active ? color : "var(--colors-whiteAlpha-300)",
-            strokeWidth: active ? 2 : 1,
-          },
+          style: { stroke: toneColor(tone, active), strokeWidth: 1.5 },
         };
       }),
     [activeEdges, tone],
@@ -134,8 +128,8 @@ export const ScanPipelineGraph: React.FC<ScanPipelineGraphProps> = ({
     <div
       className={css({
         w: "full",
-        h: "36",
-        "--xy-background-color": "transparent",
+        h: "28",
+        "& .react-flow": { bg: "transparent" },
       })}
     >
       <ReactFlow
@@ -147,8 +141,10 @@ export const ScanPipelineGraph: React.FC<ScanPipelineGraphProps> = ({
         zoomOnPinch={false}
         zoomOnDoubleClick={false}
         preventScrolling={false}
+        nodesConnectable={false}
         fitView
-        fitViewOptions={{ padding: 0.3 }}
+        fitViewOptions={{ padding: 0.05 }}
+        minZoom={0.2}
         proOptions={{ hideAttribution: true }}
       />
     </div>

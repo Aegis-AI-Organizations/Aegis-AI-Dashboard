@@ -158,7 +158,7 @@ describe("Topology page", () => {
     expect(screen.getByTestId("reactflow")).toBeInTheDocument();
     expect(topologyState).toHaveBeenCalledWith("company-2");
 
-    expect(screen.getByText("Container · nginx:latest")).toBeInTheDocument();
+    expect(screen.getByText("Conteneur · nginx:latest")).toBeInTheDocument();
     expect(screen.getByText("vulnerable")).toBeInTheDocument();
 
     expect(lastReactFlowProps.edges[0]).toMatchObject({

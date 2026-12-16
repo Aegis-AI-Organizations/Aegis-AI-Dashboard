@@ -220,15 +220,15 @@ describe("Settings Page", () => {
     const newPasswordInput = screen.getByLabelText(/Nouveau mot de passe/i);
 
     // Initially requirements are not met
-    expect(screen.getByText("8+ symb.")).toHaveClass("c_gray.600");
+    expect(screen.getByText("8+ symb.")).toHaveClass("c_muted");
 
     // Type a compliant password
     fireEvent.change(newPasswordInput, { target: { value: "Complex1!" } });
 
-    expect(screen.getByText("8+ symb.")).toHaveClass("c_emerald.400");
-    expect(screen.getByText("Majuscule")).toHaveClass("c_emerald.400");
-    expect(screen.getByText("Chiffre")).toHaveClass("c_emerald.400");
-    expect(screen.getByText("Spécial")).toHaveClass("c_emerald.400");
+    expect(screen.getByText("8+ symb.")).toHaveClass("c_successInk");
+    expect(screen.getByText("Majuscule")).toHaveClass("c_successInk");
+    expect(screen.getByText("Chiffre")).toHaveClass("c_successInk");
+    expect(screen.getByText("Spécial")).toHaveClass("c_successInk");
   });
 
   it("handles photo deletion successfully", async () => {
@@ -306,7 +306,7 @@ describe("Settings Page", () => {
     );
 
     // Switch to Security tab via the nav button
-    const securityTab = screen.getByRole("button", { name: /sécurité/i });
+    const securityTab = screen.getByRole("tab", { name: /sécurité/i });
     fireEvent.click(securityTab);
 
     // Fill all password fields

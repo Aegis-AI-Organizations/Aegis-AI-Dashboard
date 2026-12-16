@@ -1,9 +1,27 @@
-import React, { useState, useEffect } from "react";
-import { History, Info, User } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Info } from "lucide-react";
+import { css } from "styled-system/css";
 import { api } from "../api/Axios";
-import { css, cx } from "styled-system/css";
-import { flex } from "styled-system/patterns";
-import { card, sectionTitle } from "styled-system/recipes";
+import { useAuthStore } from "../store/AuthStore";
+import {
+  auditActionLabel,
+  formatAuditDate,
+  formatAuditIp,
+  type AuditTimestamp,
+} from "../utils/auditDisplay";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  CodeBlock,
+  Dialog,
+  EmptyState,
+  SkeletonRows,
+  Table,
+  text,
+  type BadgeTone,
+} from "./ui/kit";
 
 interface AuditLog {
   id: string;
@@ -14,8 +32,16 @@ interface AuditLog {
   target_id: string;
   details: string; // JSON string
   ip_address: string;
-  timestamp: string;
+  timestamp: AuditTimestamp;
 }
+
+const LIMIT = 50;
+
+const TARGETS: Record<string, string> = {
+  SCAN: "Scan",
+  USER: "Membre",
+  COMPANY: "Entreprise",
+};
 
 export const parseDetails = (detailsStr: string) => {
   try {
@@ -25,25 +51,27 @@ export const parseDetails = (detailsStr: string) => {
   }
 };
 
-export const getActionColor = (action: string) => {
-  if (action.includes("CREATE")) return "emerald.400";
-  if (action.includes("START")) return "cyan.400";
-  if (action.includes("STOP") || action.includes("DELETE")) return "red.400";
-  return "text.muted";
+export const getActionTone = (action: string): BadgeTone => {
+  if (action.includes("CREATE")) return "success";
+  if (action.includes("STOP") || action.includes("DELETE")) return "critical";
+  return "neutral";
 };
+
+const sub = css({ fontSize: "xs", color: "faint" });
 
 export const AuditTrail: React.FC = () => {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
-  const [limit] = useState(50);
   const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState<AuditLog | null>(null);
+  const currentUserId = useAuthStore((s) => s.user?.id);
 
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await api.get(
-        `/admin/audit-logs?limit=${limit}&offset=${offset}`,
+        `/admin/audit-logs?limit=${LIMIT}&offset=${offset}`,
       );
       setLogs(data.logs || []);
       setTotal(data.total || 0);
@@ -52,347 +80,113 @@ export const AuditTrail: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [offset]);
 
   useEffect(() => {
     fetchLogs();
-  }, [offset]);
+  }, [fetchLogs]);
 
   return (
-    <div className={css({ "& > * + *": { mt: "6" } })}>
-      <div className={flex({ align: "center", justify: "space-between" })}>
-        <h2 className={sectionTitle()}>
-          <History className={css({ w: "4", h: "4" })} /> Journal d'Audit
-        </h2>
-        <div
-          className={flex({
-            align: "center",
-            gap: "4",
-            fontSize: "xs",
-            fontWeight: "bold",
-            color: "text.muted",
-          })}
-        >
-          <span>Total: {total} logs</span>
-          <div className={flex({ align: "center", gap: "2" })}>
-            <button
-              onClick={() => setOffset(Math.max(0, offset - limit))}
-              disabled={offset === 0}
-              className={css({
-                p: "2",
-                _hover: { color: "white" },
-                _disabled: { opacity: 0.3 },
-                transition: "colors",
-              })}
-            >
-              Précédent
-            </button>
-            <span className={css({ color: "gray.600" })}>
-              {Math.floor(offset / limit) + 1} / {Math.ceil(total / limit) || 1}
-            </span>
-            <button
-              onClick={() => setOffset(offset + limit)}
-              disabled={offset + limit >= total}
-              className={css({
-                p: "2",
-                _hover: { color: "white" },
-                _disabled: { opacity: 0.3 },
-                transition: "colors",
-              })}
-            >
-              Suivant
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div
-        className={cx(
-          card({ p: "0" }),
-          css({ overflow: "hidden", borderRadius: "[2rem]" }),
-        )}
+    <Card>
+      <CardHeader
+        title="Activité"
+        sub={`${total} entrée${total > 1 ? "s" : ""}`}
       >
-        <div className={css({ overflowX: "auto" })}>
-          <table className={css({ width: "full", textAlign: "left" })}>
-            <thead>
-              <tr
-                className={css({
-                  borderBottom: "1px solid",
-                  borderColor: "whiteAlpha.100",
-                  bg: "whiteAlpha.50",
-                })}
-              >
-                <th
-                  className={css({
-                    px: "8",
-                    py: "5",
-                    fontSize: "[10px]",
-                    fontWeight: "black",
-                    color: "gray.500",
-                    textTransform: "uppercase",
-                    letterSpacing: "widest",
-                  })}
-                >
-                  Date & Heure
-                </th>
-                <th
-                  className={css({
-                    px: "8",
-                    py: "5",
-                    fontSize: "[10px]",
-                    fontWeight: "black",
-                    color: "gray.500",
-                    textTransform: "uppercase",
-                    letterSpacing: "widest",
-                  })}
-                >
-                  Acteur
-                </th>
-                <th
-                  className={css({
-                    px: "8",
-                    py: "5",
-                    fontSize: "[10px]",
-                    fontWeight: "black",
-                    color: "gray.500",
-                    textTransform: "uppercase",
-                    letterSpacing: "widest",
-                  })}
-                >
-                  Action
-                </th>
-                <th
-                  className={css({
-                    px: "8",
-                    py: "5",
-                    fontSize: "[10px]",
-                    fontWeight: "black",
-                    color: "gray.500",
-                    textTransform: "uppercase",
-                    letterSpacing: "widest",
-                  })}
-                >
-                  Cible
-                </th>
-                <th
-                  className={css({
-                    px: "8",
-                    py: "5",
-                    fontSize: "[10px]",
-                    fontWeight: "black",
-                    color: "gray.500",
-                    textTransform: "uppercase",
-                    letterSpacing: "widest",
-                  })}
-                >
-                  IP Address
-                </th>
-                <th
-                  className={css({
-                    px: "8",
-                    py: "5",
-                    fontSize: "[10px]",
-                    fontWeight: "black",
-                    color: "gray.500",
-                    textTransform: "uppercase",
-                    letterSpacing: "widest",
-                    textAlign: "right",
-                  })}
-                >
-                  Détails
-                </th>
-              </tr>
-            </thead>
-            <tbody
-              className={css({
-                "& > tr + tr": {
-                  borderTop: "1px solid",
-                  borderColor: "whiteAlpha.100",
-                },
-              })}
-            >
-              {loading ? (
-                Array.from({ length: 8 }).map((_, i) => (
-                  <tr key={i} className={css({ animation: "pulse" })}>
-                    <td colSpan={6} className={css({ px: "8", py: "4" })}>
-                      <div
-                        className={css({
-                          h: "12",
-                          w: "full",
-                          bg: "whiteAlpha.50",
-                          borderRadius: "xl",
-                          border: "1px solid",
-                          borderColor: "whiteAlpha.100",
-                        })}
-                      ></div>
-                    </td>
-                  </tr>
-                ))
-              ) : logs.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className={css({
-                      px: "8",
-                      py: "20",
-                      textAlign: "center",
-                      color: "gray.600",
-                      fontStyle: "italic",
-                    })}
-                  >
-                    Aucune activité enregistrée dans le journal.
+        <Button
+          size="sm"
+          onClick={() => setOffset(Math.max(0, offset - LIMIT))}
+          disabled={offset === 0}
+        >
+          Précédent
+        </Button>
+        <span className={text.mono}>
+          {Math.floor(offset / LIMIT) + 1} / {Math.ceil(total / LIMIT) || 1}
+        </span>
+        <Button
+          size="sm"
+          onClick={() => setOffset(offset + LIMIT)}
+          disabled={offset + LIMIT >= total}
+        >
+          Suivant
+        </Button>
+      </CardHeader>
+
+      {loading ? (
+        <SkeletonRows rows={8} />
+      ) : logs.length === 0 ? (
+        <EmptyState
+          icon={Info}
+          title="Aucune activité enregistrée dans le journal."
+        />
+      ) : (
+        <Table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Acteur</th>
+              <th>Action</th>
+              <th>Cible</th>
+              <th>Adresse IP</th>
+              <th aria-label="Détails" />
+            </tr>
+          </thead>
+          <tbody>
+            {logs.map((log) => {
+              const when = formatAuditDate(log.timestamp);
+              return (
+                <tr key={log.id}>
+                  <td className={css({ whiteSpace: "nowrap" })}>
+                    {when.date} <span className={sub}>{when.time}</span>
+                  </td>
+                  <td className={text.mono}>
+                    {log.user_id === currentUserId
+                      ? "Vous"
+                      : `${log.user_id.substring(0, 8)}…`}
+                  </td>
+                  <td>
+                    <Badge tone={getActionTone(log.action)} dot>
+                      {auditActionLabel(log.action)}
+                    </Badge>
+                  </td>
+                  <td>
+                    {TARGETS[log.target_type] ?? log.target_type}
+                    <div className={`${text.mono} ${css({ color: "faint" })}`}>
+                      {log.target_id.substring(0, 12)}...
+                    </div>
+                  </td>
+                  <td className={text.mono}>
+                    {log.ip_address ? formatAuditIp(log.ip_address) : "Interne"}
+                  </td>
+                  <td className={css({ textAlign: "right" })}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon
+                      title="Voir les détails"
+                      onClick={() => setSelected(log)}
+                    >
+                      <Info />
+                    </Button>
                   </td>
                 </tr>
-              ) : (
-                logs.map((log) => (
-                  <tr
-                    key={log.id}
-                    className={css({
-                      _hover: { bg: "whiteAlpha.50" },
-                      transition: "colors",
-                    })}
-                  >
-                    <td className={css({ px: "8", py: "6" })}>
-                      <div className={flex({ flexDir: "column" })}>
-                        <span
-                          className={css({
-                            fontSize: "sm",
-                            fontWeight: "bold",
-                            color: "gray.300",
-                          })}
-                        >
-                          {new Date(log.timestamp).toLocaleDateString()}
-                        </span>
-                        <span
-                          className={css({
-                            fontSize: "[10px]",
-                            fontWeight: "black",
-                            color: "gray.600",
-                            textTransform: "uppercase",
-                          })}
-                        >
-                          {new Date(log.timestamp).toLocaleTimeString()}
-                        </span>
-                      </div>
-                    </td>
-                    <td className={css({ px: "8", py: "6" })}>
-                      <div className={flex({ align: "center", gap: "3" })}>
-                        <div
-                          className={flex({
-                            w: "8",
-                            h: "8",
-                            borderRadius: "lg",
-                            bg: "bg.main",
-                            border: "1px solid",
-                            borderColor: "whiteAlpha.100",
-                            align: "center",
-                            justify: "center",
-                            color: "gray.500",
-                          })}
-                        >
-                          <User className={css({ w: "4", h: "4" })} />
-                        </div>
-                        <div className={flex({ flexDir: "column" })}>
-                          <span
-                            className={css({
-                              fontSize: "xs",
-                              fontWeight: "black",
-                              color: "white",
-                              fontFamily: "mono",
-                            })}
-                          >
-                            {log.user_id.substring(0, 8)}...
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className={css({ px: "8", py: "6" })}>
-                      <span
-                        className={css({
-                          px: "3",
-                          py: "1",
-                          borderRadius: "full",
-                          fontSize: "[9px]",
-                          fontWeight: "black",
-                          textTransform: "uppercase",
-                          letterSpacing: "widest",
-                          border: "1px solid",
-                          borderColor: `${getActionColor(log.action)}/20`,
-                          bg: `${getActionColor(log.action)}/10`,
-                          color: getActionColor(log.action),
-                        })}
-                      >
-                        {log.action.replace(/_/g, " ")}
-                      </span>
-                    </td>
-                    <td className={css({ px: "8", py: "6" })}>
-                      <div className={flex({ flexDir: "column" })}>
-                        <span
-                          className={css({
-                            fontSize: "xs",
-                            fontWeight: "bold",
-                            color: "gray.400",
-                          })}
-                        >
-                          {log.target_type}
-                        </span>
-                        <span
-                          className={css({
-                            fontSize: "[10px]",
-                            fontFamily: "mono",
-                            color: "gray.600",
-                          })}
-                        >
-                          {log.target_id.substring(0, 12)}...
-                        </span>
-                      </div>
-                    </td>
-                    <td className={css({ px: "8", py: "6" })}>
-                      <span
-                        className={css({
-                          fontSize: "xs",
-                          fontFamily: "mono",
-                          color: "gray.500",
-                        })}
-                      >
-                        {log.ip_address || "Internal"}
-                      </span>
-                    </td>
-                    <td
-                      className={css({
-                        px: "8",
-                        py: "6",
-                        textAlign: "right",
-                      })}
-                    >
-                      <button
-                        className={css({
-                          p: "2",
-                          color: "gray.600",
-                          _hover: {
-                            color: "brand.primary",
-                            bg: "brand.primary/10",
-                          },
-                          borderRadius: "xl",
-                          transition: "all",
-                        })}
-                        title="Voir les détails JSON"
-                        onClick={() =>
-                          alert(
-                            JSON.stringify(parseDetails(log.details), null, 2),
-                          )
-                        }
-                      >
-                        <Info className={css({ w: "4", h: "4" })} />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+              );
+            })}
+          </tbody>
+        </Table>
+      )}
+
+      <Dialog
+        open={selected !== null}
+        onClose={() => setSelected(null)}
+        title={selected ? auditActionLabel(selected.action) : ""}
+        size="md"
+      >
+        {selected && (
+          <CodeBlock>
+            {JSON.stringify(parseDetails(selected.details), null, 2)}
+          </CodeBlock>
+        )}
+      </Dialog>
+    </Card>
   );
 };

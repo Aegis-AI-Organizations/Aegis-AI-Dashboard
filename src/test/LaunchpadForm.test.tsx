@@ -83,7 +83,7 @@ describe("LaunchpadForm", () => {
     render(<LaunchpadForm onScanUpdate={onScanUpdate} />);
 
     fireEvent.click(screen.getByRole("button", { name: /api/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Lancer le Scan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lancer le scan" }));
 
     await waitFor(() =>
       expect(screen.getByText("tracker-scan-99")).toBeInTheDocument(),
@@ -102,7 +102,7 @@ describe("LaunchpadForm", () => {
     });
     render(<LaunchpadForm />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Lancer le Scan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Lancer le scan/i }));
 
     await waitFor(() =>
       expect(screen.getByText("tracker-scan-123")).toBeInTheDocument(),

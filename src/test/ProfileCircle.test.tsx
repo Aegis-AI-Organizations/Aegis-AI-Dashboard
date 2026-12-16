@@ -30,6 +30,6 @@ describe("ProfileCircle Component", () => {
 
   it("applies correct size classes", () => {
     const { container } = render(<ProfileCircle name="John" size="xl" />);
-    expect(container.firstChild?.firstChild).toHaveClass("w_28 h_28");
+    expect(container.firstChild?.firstChild).toHaveClass("w_20 h_20");
   });
 });

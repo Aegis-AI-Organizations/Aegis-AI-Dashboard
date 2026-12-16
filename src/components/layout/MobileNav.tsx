@@ -1,134 +1,55 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Shield,
-  Users,
-  Settings,
-  Terminal,
-  Server,
-  Building2,
-} from "lucide-react";
-import { css, cx } from "styled-system/css";
-import { flex } from "styled-system/patterns";
-import { useAuthStore } from "../../store/AuthStore";
-import type { UserRole } from "../../types/auth";
+import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { css } from "styled-system/css";
+import { SidebarContent } from "./Sidebar";
 
-const allRoles: UserRole[] = [
-  "superadmin",
-  "admin",
-  "billing_aegis",
-  "technicien",
-  "support",
-  "owner",
-  "operateur",
-  "viewer",
-];
+/** Same navigation as the sidebar, in a panel sliding over the page. */
+export const MobileNav: React.FC<{ open: boolean; onClose: () => void }> = ({
+  open,
+  onClose,
+}) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
-type MobileNavItem = {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  path: string;
-  roles: UserRole[];
-};
-
-const navItems: MobileNavItem[] = [
-  { icon: LayoutDashboard, label: "Dashboard", path: "/", roles: allRoles },
-  {
-    icon: Shield,
-    label: "Scans",
-    path: "/vulnerabilities",
-    roles: [
-      "superadmin",
-      "admin",
-      "technicien",
-      "support",
-      "owner",
-      "operateur",
-    ],
-  },
-  {
-    icon: Users,
-    label: "Équipes",
-    path: "/users",
-    roles: ["superadmin", "admin", "owner"],
-  },
-  {
-    icon: Server,
-    label: "Agents",
-    path: "/agents",
-    roles: ["superadmin", "admin", "owner"],
-  },
-  {
-    icon: Building2,
-    label: "Entreprise",
-    path: "/company-settings",
-    roles: ["owner"],
-  },
-  {
-    icon: Terminal,
-    label: "Audit",
-    path: "/audit",
-    roles: ["superadmin", "owner"],
-  },
-  { icon: Settings, label: "Paramètres", path: "/settings", roles: allRoles },
-];
-
-export const MobileNav: React.FC = () => {
-  const user = useAuthStore((s) => s.user);
-  const visibleItems = navItems.filter(
-    (item) => user && item.roles.includes(user.role),
-  );
-
-  return (
-    <nav
+  if (!open) return null;
+  return createPortal(
+    <div
+      onClick={onClose}
       className={css({
-        display: { base: "block", md: "none" },
         position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        bg: "bg.card",
-        pb: "env(safe-area-inset-bottom)",
-        zIndex: 50,
+        inset: "0",
+        zIndex: "90",
+        bg: "scrim",
+        md: { display: "none" },
+        animation: "fadeIn",
       })}
     >
       <div
-        className={flex({
-          align: "center",
-          justify: "space-around",
-          h: "16",
-          px: "2",
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        onClick={(event) => event.stopPropagation()}
+        className={css({
+          display: "flex",
+          flexDirection: "column",
+          w: "264px",
+          h: "full",
+          px: "2.5",
+          py: "3",
+          overflowY: "auto",
+          bg: "bg",
+          borderRight: "1px solid {colors.line2}",
         })}
       >
-        {visibleItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              cx(
-                flex({
-                  direction: "column",
-                  align: "center",
-                  justify: "center",
-                  w: "full",
-                  h: "full",
-                  gap: "1",
-                  transition: "colors",
-                }),
-                isActive
-                  ? css({ color: "cyan.400" })
-                  : css({ color: "gray.500", _hover: { color: "gray.300" } }),
-              )
-            }
-          >
-            <item.icon className={css({ w: "5", h: "5" })} />
-            <span className={css({ fontSize: "[10px]", fontWeight: "medium" })}>
-              {item.label}
-            </span>
-          </NavLink>
-        ))}
+        <SidebarContent onNavigate={onClose} />
       </div>
-    </nav>
+    </div>,
+    document.body,
   );
 };

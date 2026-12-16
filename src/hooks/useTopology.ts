@@ -102,7 +102,7 @@ const normalizeHosts = (hosts: TopologyHost[]) => {
         id: `${hostId}-${containerId}`,
         source: hostId,
         target: containerId,
-        label: "runs",
+        label: "héberge",
       });
     });
   });
@@ -142,7 +142,7 @@ const normalizeNodes = (
       id: `${node.hostId}-${node.id}`,
       source: node.hostId!,
       target: node.id,
-      label: "runs",
+      label: "héberge",
     }));
 
   const edges = apiEdges.map<TopologyGraphEdge>((edge, index) => ({

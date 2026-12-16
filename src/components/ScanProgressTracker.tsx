@@ -1,7 +1,7 @@
 import React from "react";
-import { Loader2, HelpCircle, CheckCircle, XCircle } from "lucide-react";
 import { css } from "styled-system/css";
-import { flex } from "styled-system/patterns";
+import { Button, Progress, text } from "./ui/kit";
+import { ScanStatusBadge } from "./ui/ScanStatusBadge";
 import { useScanPolling } from "../hooks/useScanPolling";
 import { useScanStream } from "../hooks/useScanStream";
 import { STATUS_DETAILS } from "../constants/scan";
@@ -44,17 +44,6 @@ export const ScanProgressTracker: React.FC<ScanProgressTrackerProps> = ({
     STATUS_DETAILS[scanStatus] || STATUS_DETAILS.PENDING;
   const isFinished = ["COMPLETED", "FAILED", "CANCELED"].includes(scanStatus);
 
-  // Map legacy color names to design tokens
-  const getStatusColor = (color: string) => {
-    if (color.includes("cyan")) return "{colors.brand.primary}";
-    if (color.includes("green")) return "{colors.emerald.400}";
-    if (color.includes("red")) return "{colors.red.400}";
-    if (color.includes("yellow")) return "{colors.yellow.400}";
-    return "{colors.gray.400}";
-  };
-
-  const statusColor = getStatusColor(currentStatusDetail.color);
-
   React.useEffect(() => {
     if (onScanUpdate) {
       onScanUpdate();
@@ -62,216 +51,44 @@ export const ScanProgressTracker: React.FC<ScanProgressTrackerProps> = ({
   }, [scanStatus, onScanUpdate]);
 
   return (
-    <div
-      className={css({
-        bg: "bg.card",
-        border: "1px solid",
-        borderColor: "whiteAlpha.100",
-        borderRadius: "xl",
-        p: "6",
-        boxShadow: "xl",
-        maxW: "xl",
-        w: "full",
-        fontFamily: "sans",
-        color: "text.main",
-      })}
-    >
-      <div className={css({ textAlign: "center", mb: "6" })}>
-        <h2
-          className={css({
-            fontSize: "xl",
-            fontWeight: "bold",
-            color: "white",
-            mb: "2",
-          })}
-        >
-          Scan en cours
-        </h2>
-        <p className={css({ fontSize: "sm", color: "text.muted" })}>
-          Cible :{" "}
-          <span
-            className={css({ color: "brand.primary", fontWeight: "medium" })}
-          >
-            {targetImage}
-          </span>
-        </p>
-      </div>
-
+    <div className={css({ display: "grid", gap: "4", minW: 0 })}>
       <div
-        className={flex({
-          direction: "column",
-          align: "center",
-          justify: "center",
-          gap: "6",
-          py: "4",
+        className={css({
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "3",
         })}
       >
-        <div
-          className={css({
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            w: "32",
-            h: "32",
-          })}
-        >
-          <svg
-            className={css({
-              w: "full",
-              h: "full",
-              transform: "rotate(-90deg)",
-            })}
-            viewBox="0 0 100 100"
-          >
-            <circle
-              className={css({ color: "whiteAlpha.100", transition: "colors" })}
-              strokeWidth="6"
-              stroke="currentColor"
-              fill="transparent"
-              r="44"
-              cx="50"
-              cy="50"
-            />
-            <circle
-              className={css({
-                transition: "all",
-                transitionDuration: "1000ms",
-                transitionTimingFunction: "ease-out",
-              })}
-              strokeWidth="6"
-              strokeDasharray={276.46}
-              strokeDashoffset={
-                276.46 - (276.46 * currentStatusDetail.progress) / 100
-              }
-              strokeLinecap="round"
-              stroke={statusColor}
-              fill="transparent"
-              r="44"
-              cx="50"
-              cy="50"
-            />
-          </svg>
-          <div
-            className={css({
-              position: "absolute",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              inset: "0",
-            })}
-          >
-            {isFinished ? (
-              scanStatus === "COMPLETED" ? (
-                <CheckCircle
-                  className={css({ w: "12", h: "12", color: "emerald.400" })}
-                />
-              ) : (
-                <XCircle
-                  className={css({ w: "12", h: "12", color: "red.400" })}
-                />
-              )
-            ) : (
-              <Loader2
-                className={css({
-                  w: "12",
-                  h: "12",
-                  animation: "spin 1s linear infinite",
-                  color: statusColor,
-                })}
-              />
-            )}
-          </div>
+        <div className={css({ mr: "auto", minW: 0 })}>
+          <h3 className={text.card}>
+            {isFinished ? "Scan terminé" : "Scan en cours"}
+          </h3>
+          <p className={text.muted}>Cible : {targetImage}</p>
         </div>
-
-        <div
-          className={css({
-            textAlign: "center",
-            spaceY: "3",
-            w: "full",
-            border: "1px solid",
-            borderColor: "whiteAlpha.100",
-            bg: "whiteAlpha.50",
-            borderRadius: "lg",
-            p: "4",
-            position: "relative",
-          })}
-        >
-          <div
-            className={flex({ align: "center", justify: "center", gap: "2" })}
-          >
-            <span
-              className={css({
-                fontWeight: "semibold",
-                fontSize: "15px",
-                color: statusColor,
-                textTransform: "uppercase",
-                letterSpacing: "wide",
-              })}
-            >
-              {currentStatusDetail.label}
-            </span>
-            <div
-              className={css({
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              })}
-            >
-              <HelpCircle
-                className={css({
-                  w: "4",
-                  h: "4",
-                  color: "gray.500",
-                  cursor: "help",
-                  _hover: { color: "gray.300" },
-                  transition: "colors",
-                })}
-              />
-            </div>
-          </div>
-
-          <p
-            className={css({
-              fontSize: "xs",
-              color: "gray.500",
-              fontWeight: "medium",
-            })}
-          >
-            {currentStatusDetail.progress}% terminé
-          </p>
-        </div>
-
-        <div className={css({ w: "full" })}>
-          <ScanPipelineGraph scanStatus={scanStatus} />
-        </div>
+        <span title={currentStatusDetail.description}>
+          <ScanStatusBadge status={scanStatus} />
+        </span>
       </div>
-
+      <div className={css({ display: "grid", gap: "2" })}>
+        <Progress
+          label="Avancement du scan"
+          value={currentStatusDetail.progress}
+          tone={
+            scanStatus === "COMPLETED"
+              ? "success"
+              : isFinished
+                ? "danger"
+                : "accent"
+          }
+        />
+        <p className={text.help}>{currentStatusDetail.progress}% terminé</p>
+      </div>
+      <ScanPipelineGraph scanStatus={scanStatus} />
       {isFinished && (
-        <button
-          onClick={onReset}
-          className={css({
-            mt: "6",
-            w: "full",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            bg: "whiteAlpha.100",
-            _hover: { bg: "whiteAlpha.200" },
-            color: "white",
-            fontSize: "sm",
-            fontWeight: "semibold",
-            borderRadius: "lg",
-            px: "6",
-            py: "3",
-            transition: "all",
-            border: "1px solid",
-            borderColor: "whiteAlpha.100",
-          })}
-        >
-          Nouveau Scan
-        </button>
+        <Button block onClick={onReset}>
+          Nouveau scan
+        </Button>
       )}
     </div>
   );

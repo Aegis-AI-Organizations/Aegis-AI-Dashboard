@@ -105,7 +105,7 @@ describe("SetupPassword", () => {
     });
 
     expect(
-      screen.queryByText("Ce token agent ne sera affiche qu'une seule fois."),
+      screen.queryByText("Ce token agent ne sera affiché qu'une seule fois."),
     ).not.toBeInTheDocument();
   });
 
@@ -128,7 +128,7 @@ describe("SetupPassword", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Le lien d'activation est invalide ou a expire."),
+        screen.getByText("Le lien d'activation est invalide ou a expiré."),
       ).toBeInTheDocument();
     });
   });

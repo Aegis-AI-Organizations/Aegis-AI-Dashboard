@@ -1,19 +1,13 @@
 import React from "react";
 import { AuditTrail } from "../components/AuditTrail";
-import { pageTitle, pageSubtitle } from "styled-system/recipes";
-import { css } from "styled-system/css";
+import { Page, PageHeader } from "../components/ui/kit";
 
-export const Audit: React.FC = () => {
-  return (
-    <div className={css({ "& > * + *": { mt: "sectionGap" } })}>
-      <div>
-        <h1 className={pageTitle()}>Logs d'Audit</h1>
-        <p className={pageSubtitle()}>
-          Consultez l'historique complet des actions effectuées sur la
-          plateforme.
-        </p>
-      </div>
-      <AuditTrail />
-    </div>
-  );
-};
+export const Audit: React.FC = () => (
+  <Page>
+    <PageHeader
+      title="Journal d'audit"
+      description="Consultez l'historique complet des actions effectuées sur la plateforme."
+    />
+    <AuditTrail />
+  </Page>
+);

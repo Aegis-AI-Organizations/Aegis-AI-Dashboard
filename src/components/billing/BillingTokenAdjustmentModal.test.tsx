@@ -27,7 +27,7 @@ describe("BillingTokenAdjustmentModal", () => {
         companyName="Test Corp"
       />,
     );
-    expect(screen.getByText("Ajustement de Tokens")).toBeInTheDocument();
+    expect(screen.getByText("Ajustement de jetons")).toBeInTheDocument();
     expect(screen.getByText("Test Corp")).toBeInTheDocument();
   });
 
