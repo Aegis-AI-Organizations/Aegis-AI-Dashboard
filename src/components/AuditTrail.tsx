@@ -26,7 +26,7 @@ import {
 interface AuditLog {
   id: string;
   user_id: string;
-  company_id: string;
+  workspace_id: string;
   action: string;
   target_type: string;
   target_id: string;
