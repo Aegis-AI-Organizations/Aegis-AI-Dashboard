@@ -168,16 +168,16 @@ const normalizeTopology = (payload: TopologyResponse) => {
   return buildEmptyTopology();
 };
 
-const buildTopologyEndpoints = (companyId?: string) => {
-  const trimmedCompanyId = companyId?.trim();
-  const query = trimmedCompanyId
-    ? `?company_id=${encodeURIComponent(trimmedCompanyId)}`
+const buildTopologyEndpoints = (workspaceId?: string) => {
+  const trimmedWorkspaceId = workspaceId?.trim();
+  const query = trimmedWorkspaceId
+    ? `?workspace_id=${encodeURIComponent(trimmedWorkspaceId)}`
     : "";
 
   return endpointCandidates.map((endpoint) => `${endpoint}${query}`);
 };
 
-export const useTopology = (companyId?: string) => {
+export const useTopology = (workspaceId?: string) => {
   const [topology, setTopology] = useState<{
     nodes: TopologyGraphNode[];
     edges: TopologyGraphEdge[];
@@ -185,8 +185,8 @@ export const useTopology = (companyId?: string) => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const endpoints = useMemo(
-    () => buildTopologyEndpoints(companyId),
-    [companyId],
+    () => buildTopologyEndpoints(workspaceId),
+    [workspaceId],
   );
 
   useEffect(() => {
