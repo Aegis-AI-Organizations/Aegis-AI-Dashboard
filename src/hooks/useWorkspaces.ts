@@ -52,7 +52,7 @@ export const useWorkspaces = () => {
     });
     useAuthStore.getState().setAuth(data.access_token, meResponse.data);
     // Full reload discards every in-flight request, SSE connection and
-    // component cache still scoped to the previous workspace's company_id.
+    // component cache still scoped to the previous workspace's workspace_id.
     window.location.assign("/");
   }, []);
 
