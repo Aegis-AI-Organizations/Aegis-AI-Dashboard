@@ -100,15 +100,15 @@ describe("topology hooks", () => {
 
     expect(api.get).toHaveBeenNthCalledWith(
       1,
-      "/topology?company_id=company-123",
+      "/topology?workspace_id=company-123",
     );
     expect(api.get).toHaveBeenNthCalledWith(
       2,
-      "/topology/latest?company_id=company-123",
+      "/topology/latest?workspace_id=company-123",
     );
     expect(api.get).toHaveBeenNthCalledWith(
       3,
-      "/infrastructure/topology?company_id=company-123",
+      "/infrastructure/topology?workspace_id=company-123",
     );
   });
 
@@ -124,15 +124,15 @@ describe("topology hooks", () => {
 
     expect(api.get).toHaveBeenNthCalledWith(
       1,
-      "/topology?company_id=company-123",
+      "/topology?workspace_id=company-123",
     );
     expect(api.get).toHaveBeenNthCalledWith(
       2,
-      "/topology/latest?company_id=company-123",
+      "/topology/latest?workspace_id=company-123",
     );
     expect(api.get).toHaveBeenNthCalledWith(
       3,
-      "/infrastructure/topology?company_id=company-123",
+      "/infrastructure/topology?workspace_id=company-123",
     );
   });
 

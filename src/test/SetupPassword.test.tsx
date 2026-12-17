@@ -40,7 +40,7 @@ describe("SetupPassword", () => {
         email: "owner@acme.test",
         name: "Owner",
         role: "owner",
-        company_id: "c-1",
+        workspace_id: "c-1",
       },
     });
 
@@ -82,7 +82,7 @@ describe("SetupPassword", () => {
         email: "viewer@acme.test",
         name: "Viewer",
         role: "viewer",
-        company_id: "c-1",
+        workspace_id: "c-1",
       },
     });
 

@@ -33,7 +33,7 @@ const mockLogs = {
     {
       id: "1",
       user_id: "u-1",
-      company_id: "c-1",
+      workspace_id: "c-1",
       action: "START_SCAN",
       target_type: "SCAN",
       target_id: "s-1",
@@ -44,7 +44,7 @@ const mockLogs = {
     {
       id: "2",
       user_id: "u-1",
-      company_id: "c-1",
+      workspace_id: "c-1",
       action: "CREATE_COMPANY",
       target_type: "COMPANY",
       target_id: "c-2",

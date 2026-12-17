@@ -20,7 +20,7 @@ describe("useWorkspaces", () => {
       id: "u-1",
       email: "ada@example.com",
       name: "Ada",
-      company_id: "ws-a",
+      workspace_id: "ws-a",
       role: "owner",
     } as any);
     Object.defineProperty(window, "location", {
@@ -101,7 +101,7 @@ describe("useWorkspaces", () => {
         id: "u-1",
         email: "ada@example.com",
         name: "Ada",
-        company_id: "ws-b",
+        workspace_id: "ws-b",
         role: "viewer",
       },
     });
@@ -115,7 +115,7 @@ describe("useWorkspaces", () => {
 
     expect(api.post).toHaveBeenCalledWith("/workspaces/ws-b/select");
     expect(useAuthStore.getState().accessToken).toBe("new-token");
-    expect(useAuthStore.getState().user?.company_id).toBe("ws-b");
+    expect(useAuthStore.getState().user?.workspace_id).toBe("ws-b");
     expect(window.location.assign).toHaveBeenCalledWith("/");
   });
 });

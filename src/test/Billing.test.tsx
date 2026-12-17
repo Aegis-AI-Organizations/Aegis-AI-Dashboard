@@ -64,7 +64,7 @@ describe("Billing Page", () => {
 
   it("renders the billing information for client roles", () => {
     (useAuthStore as any).mockReturnValue({
-      user: { role: "operator", company_id: "test-co" },
+      user: { role: "operator", workspace_id: "test-co" },
     });
     render(
       <MemoryRouter>
@@ -130,7 +130,7 @@ describe("Billing Page", () => {
     });
 
     (useAuthStore as any).mockReturnValue({
-      user: { role: "operator", company_id: "test-co" },
+      user: { role: "operator", workspace_id: "test-co" },
     });
     render(
       <MemoryRouter>

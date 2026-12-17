@@ -37,7 +37,7 @@ describe("WorkspaceSwitcher", () => {
       id: "u-1",
       email: "ada@example.com",
       name: "Ada",
-      company_id: "ws-a",
+      workspace_id: "ws-a",
       company_name: "Perso",
       role: "owner",
     } as any);

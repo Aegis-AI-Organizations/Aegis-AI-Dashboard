@@ -75,7 +75,7 @@ vi.mock("../hooks/useCompanies", () => ({
 }));
 
 vi.mock("../hooks/useTopology", () => ({
-  useTopology: (companyId?: string) => topologyState(companyId),
+  useTopology: (workspaceId?: string) => topologyState(workspaceId),
   getNodeMatcher: (node: any) =>
     [
       node.id,
@@ -127,7 +127,7 @@ describe("Topology page", () => {
         id: "u-1",
         email: "admin@aegis.ai",
         name: "Admin",
-        company_id: "company-1",
+        workspace_id: "company-1",
         role: "admin",
       },
     });
@@ -149,7 +149,7 @@ describe("Topology page", () => {
 
   it("renders topology nodes and marks matching nodes as vulnerable", async () => {
     render(
-      <MemoryRouter initialEntries={["/topology?company_id=company-2"]}>
+      <MemoryRouter initialEntries={["/topology?workspace_id=company-2"]}>
         <Topology />
       </MemoryRouter>,
     );

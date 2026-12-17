@@ -77,7 +77,7 @@ describe("Register Page", () => {
         id: "u-1",
         email: "ada@example.com",
         name: "Ada Lovelace",
-        company_id: "ws-1",
+        workspace_id: "ws-1",
         role: "owner",
       },
     });
@@ -110,7 +110,7 @@ describe("Register Page", () => {
     await waitFor(() => {
       expect(useAuthStore.getState().accessToken).toBe("new-access-token");
     });
-    expect(useAuthStore.getState().user?.company_id).toBe("ws-1");
+    expect(useAuthStore.getState().user?.workspace_id).toBe("ws-1");
     expect(mockNavigate).toHaveBeenCalledWith("/", { replace: true });
   });
 

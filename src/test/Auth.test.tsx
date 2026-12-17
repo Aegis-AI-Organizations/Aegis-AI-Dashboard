@@ -39,7 +39,7 @@ describe("Authentication Infrastructure", () => {
       id: "1",
       email: "test@aegis.ai",
       name: "Test User",
-      company_id: "corp1",
+      workspace_id: "corp1",
       role: "admin",
     };
     const mockToken = "fake-jwt-token";

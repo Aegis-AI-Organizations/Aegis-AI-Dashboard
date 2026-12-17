@@ -96,7 +96,7 @@ describe("Agents Page", () => {
         agents: [
           {
             id: "agent-1",
-            company_id: "company-1",
+            workspace_id: "company-1",
             name: "Production Agent",
             status: "RUNNING",
             last_seen: null,
@@ -161,13 +161,13 @@ describe("Agents Page", () => {
           ],
         });
       }
-      if (url === "/agents?company_id=company-1") {
+      if (url === "/agents?workspace_id=company-1") {
         return Promise.resolve({
           data: {
             agents: [
               {
                 id: "agent-1",
-                company_id: "company-1",
+                workspace_id: "company-1",
                 name: "Production Agent",
                 status: "RUNNING",
                 last_seen: null,
@@ -222,7 +222,7 @@ describe("Agents Page", () => {
           ],
         });
       }
-      if (url.startsWith("/agents?company_id=")) {
+      if (url.startsWith("/agents?workspace_id=")) {
         return Promise.resolve({ data: { agents: [] } });
       }
       return Promise.reject(new Error("Not mocked"));
@@ -239,7 +239,7 @@ describe("Agents Page", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: /Client Two/i }));
     await waitFor(() => {
-      expect(api.get).toHaveBeenCalledWith("/agents?company_id=company-2");
+      expect(api.get).toHaveBeenCalledWith("/agents?workspace_id=company-2");
     });
 
     fireEvent.change(
@@ -255,7 +255,7 @@ describe("Agents Page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Actualiser" }));
     await waitFor(() => {
-      expect(api.get).toHaveBeenCalledWith("/agents?company_id=company-2");
+      expect(api.get).toHaveBeenCalledWith("/agents?workspace_id=company-2");
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Régénérer client/i }));
