@@ -253,10 +253,10 @@ export const Topology: React.FC = () => {
   const { user } = useAuthStore();
   const isInternalViewer = ["superadmin", "admin"].includes(user?.role || "");
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCompanyId = searchParams.get("company_id")?.trim() || "";
+  const initialCompanyId = searchParams.get("workspace_id")?.trim() || "";
   const [companySearch, setCompanySearch] = useState("");
   const [selectedCompanyId, setSelectedCompanyId] = useState(
-    initialCompanyId || user?.company_id || "",
+    initialCompanyId || user?.workspace_id || "",
   );
   const {
     companies,
@@ -304,7 +304,7 @@ export const Topology: React.FC = () => {
     return [selectedCompany, ...companies];
   }, [companies, selectedCompany]);
   const effectiveCompanyId = isInternalViewer
-    ? selectedCompanyId || user?.company_id || undefined
+    ? selectedCompanyId || user?.workspace_id || undefined
     : undefined;
   const { nodes, edges, isLoading, error } = useTopology(effectiveCompanyId);
   const lastVulnerability = useTopologySSE();
@@ -321,7 +321,7 @@ export const Topology: React.FC = () => {
     }
 
     if (!isInternalViewer) {
-      setSelectedCompanyId(user.company_id);
+      setSelectedCompanyId(user.workspace_id);
       return;
     }
 
@@ -331,7 +331,7 @@ export const Topology: React.FC = () => {
     }
 
     if (!selectedCompanyId) {
-      setSelectedCompanyId(user.company_id);
+      setSelectedCompanyId(user.workspace_id);
     }
   }, [initialCompanyId, isInternalViewer, selectedCompanyId, user]);
 
@@ -341,8 +341,8 @@ export const Topology: React.FC = () => {
     }
 
     const nextParams = new URLSearchParams(searchParams);
-    nextParams.set("company_id", selectedCompanyId);
-    if (searchParams.get("company_id") !== selectedCompanyId) {
+    nextParams.set("workspace_id", selectedCompanyId);
+    if (searchParams.get("workspace_id") !== selectedCompanyId) {
       setSearchParams(nextParams, { replace: true });
     }
   }, [isInternalViewer, searchParams, selectedCompanyId, setSearchParams]);
