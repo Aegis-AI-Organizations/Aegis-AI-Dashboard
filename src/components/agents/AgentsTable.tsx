@@ -4,7 +4,7 @@ import { Badge, Table, text } from "../ui/kit";
 
 export type Agent = {
   id: string;
-  company_id: string;
+  workspace_id: string;
   name: string;
   status: string;
   last_seen: string | null;

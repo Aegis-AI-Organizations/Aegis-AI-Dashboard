@@ -155,12 +155,12 @@ export const Agents: React.FC = () => {
     [],
   );
 
-  const fetchClientAgents = useCallback(async (companyId: string) => {
+  const fetchClientAgents = useCallback(async (workspaceId: string) => {
     setClientAgentsLoading(true);
     setClientAgentsError(null);
     try {
       const { data } = await api.get<{ agents: Agent[] }>(
-        `/agents?company_id=${encodeURIComponent(companyId)}`,
+        `/agents?workspace_id=${encodeURIComponent(workspaceId)}`,
       );
       setClientAgents(data.agents || []);
     } catch (error: unknown) {
