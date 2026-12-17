@@ -1,20 +1,20 @@
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AlertCircle } from "lucide-react";
+import { AuthShell } from "../components/AuthShell";
 import {
-  Shield,
-  User as UserIcon,
-  Mail,
-  Lock,
-  Loader2,
-  AlertCircle,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+  Button,
+  Dot,
+  Field,
+  Input,
+  Note,
+  PasswordInput,
+  text,
+} from "../components/ui/kit";
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
 import { getPasswordError } from "../utils/validation";
-import { css } from "../styled-system/css";
-import { flex } from "../styled-system/patterns";
+import { css } from "styled-system/css";
 
 export const Register: React.FC = () => {
   const [name, setName] = useState("");
@@ -28,6 +28,13 @@ export const Register: React.FC = () => {
   const setAuth = useAuthStore((s) => s.setAuth);
 
   const passwordError = useMemo(() => getPasswordError(password), [password]);
+
+  const passwordRules = [
+    { label: "8+ symb.", valid: password.length >= 8 },
+    { label: "Majuscule", valid: /[A-Z]/.test(password) },
+    { label: "Chiffre", valid: /[0-9]/.test(password) },
+    { label: "Spécial", valid: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,428 +72,114 @@ export const Register: React.FC = () => {
   };
 
   return (
-    <div
-      className={flex({
-        minH: "100vh",
-        align: "center",
-        justify: "center",
-        bg: "#050810",
-        px: "4",
-      })}
-    >
-      <div
-        className={css({
-          maxW: "md",
-          w: "full",
-          animation: "fadeIn 0.5s ease-in-out",
-        })}
-      >
-        <div className={css({ textAlign: "center", mb: "8" })}>
-          <div
-            className={flex({
-              display: "inline-flex",
-              align: "center",
-              justify: "center",
-              w: "16",
-              h: "16",
-              borderRadius: "2xl",
-              bg: "cyan.500/10",
-              border: "1px solid",
-              borderColor: "cyan.500/20",
-              mb: "4",
-              boxShadow: "0 0 15px rgba(34,211,238,0.1)",
-            })}
-          >
-            <Shield className={css({ w: "8", h: "8", color: "cyan.400" })} />
-          </div>
-          <h1
+    <AuthShell
+      title="Créez votre espace"
+      description="Un compte Aegis AI vous donne votre propre espace de travail, prêt à l'emploi."
+      footer={
+        <p>
+          Déjà un compte ?{" "}
+          <Link
+            to="/login"
             className={css({
-              fontSize: "3xl",
-              fontWeight: "bold",
-              color: "white",
-              mb: "2",
-              letterSpacing: "tight",
-            })}
-          >
-            AEGIS AI
-          </h1>
-          <p
-            className={css({
-              color: "gray.500",
-              fontSize: "sm",
-              fontWeight: "medium",
-            })}
-          >
-            Créez votre espace personnel
-          </p>
-        </div>
-
-        <div
-          className={css({
-            bg: "#0B0D13",
-            border: "1px solid",
-            borderColor: "gray.800",
-            borderRadius: "2xl",
-            p: "8",
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-            position: "relative",
-            overflow: "hidden",
-          })}
-        >
-          <div
-            className={css({
-              position: "absolute",
-              top: "0",
-              left: "0",
-              w: "1",
-              h: "full",
-              bg: "cyan.500/40",
-            })}
-          />
-
-          <h2
-            className={css({
-              fontSize: "xl",
+              color: "fg",
               fontWeight: "semibold",
-              color: "white",
-              mb: "6",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
             })}
           >
-            Inscription
-          </h2>
-
-          {error && (
-            <div
-              className={flex({
-                mb: "6",
-                p: "3",
-                borderRadius: "lg",
-                bg: "red.500/10",
-                border: "1px solid",
-                borderColor: "red.500/20",
-                align: "center",
-                gap: "3",
-              })}
-            >
-              <AlertCircle
-                className={css({
-                  w: "4",
-                  h: "4",
-                  color: "red.400",
-                  flexShrink: 0,
-                })}
-              />
-              <p
-                className={css({
-                  fontSize: "sm",
-                  color: "red.200",
-                  fontWeight: "medium",
-                })}
-              >
-                {error}
-              </p>
-            </div>
-          )}
-
-          <form
-            onSubmit={handleSubmit}
-            className={css({ "& > * + *": { mt: "4" } })}
+            Se connecter
+          </Link>
+        </p>
+      }
+    >
+      <form
+        onSubmit={handleSubmit}
+        className={css({ display: "grid", gap: "4" })}
+      >
+        {error && (
+          <Note tone="danger" icon={AlertCircle}>
+            {error}
+          </Note>
+        )}
+        <Field label="Nom" htmlFor="name">
+          <Input
+            id="name"
+            type="text"
+            required
+            autoComplete="name"
+            placeholder="Ada Lovelace"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <Field label="Email" htmlFor="email">
+          <Input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="ada@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </Field>
+        <Field label="Mot de passe" htmlFor="password">
+          <PasswordInput
+            id="password"
+            required
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            show={showPassword}
+            onToggleShow={() => setShowPassword(!showPassword)}
+          />
+        </Field>
+        <div className={css({ display: "grid", gap: "2" })}>
+          <h3 className={text.help}>Exigences de sécurité</h3>
+          <ul
+            className={css({
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "8px 20px",
+              listStyle: "none",
+              m: "0",
+              p: "0",
+            })}
           >
-            <div className={css({ "& > * + *": { mt: "1.5" } })}>
-              <label
+            {passwordRules.map((rule) => (
+              <li
+                key={rule.label}
                 className={css({
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "2",
                   fontSize: "xs",
-                  fontWeight: "semibold",
-                  color: "gray.400",
-                  textTransform: "uppercase",
-                  letterSpacing: "wider",
-                  ml: "1",
                 })}
-                htmlFor="name"
               >
-                Nom
-              </label>
-              <div className={`group ${css({ position: "relative" })}`}>
-                <div
-                  className={flex({
-                    position: "absolute",
-                    insetY: "0",
-                    left: "0",
-                    pl: "3",
-                    align: "center",
-                    pointerEvents: "none",
-                  })}
-                >
-                  <UserIcon
-                    className={css({
-                      w: "4",
-                      h: "4",
-                      color: "gray.600",
-                      _groupFocusWithin: { color: "cyan.400" },
-                      transition: "colors",
-                    })}
-                  />
-                </div>
-                <input
-                  id="name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className={css({
-                    w: "full",
-                    bg: "#13151A",
-                    border: "1px solid",
-                    borderColor: "gray.800",
-                    color: "white",
-                    fontSize: "sm",
-                    borderRadius: "xl",
-                    pl: "10",
-                    pr: "4",
-                    py: "3",
-                    _focus: {
-                      outline: "none",
-                      borderColor: "cyan.500",
-                      ring: "1px",
-                      ringColor: "cyan.500",
-                    },
-                    transition: "all",
-                    _placeholder: { color: "gray.600" },
-                  })}
-                  placeholder="Ada Lovelace"
-                />
-              </div>
-            </div>
-
-            <div className={css({ "& > * + *": { mt: "1.5" } })}>
-              <label
-                className={css({
-                  fontSize: "xs",
-                  fontWeight: "semibold",
-                  color: "gray.400",
-                  textTransform: "uppercase",
-                  letterSpacing: "wider",
-                  ml: "1",
-                })}
-                htmlFor="email"
-              >
-                Email
-              </label>
-              <div className={`group ${css({ position: "relative" })}`}>
-                <div
-                  className={flex({
-                    position: "absolute",
-                    insetY: "0",
-                    left: "0",
-                    pl: "3",
-                    align: "center",
-                    pointerEvents: "none",
-                  })}
-                >
-                  <Mail
-                    className={css({
-                      w: "4",
-                      h: "4",
-                      color: "gray.600",
-                      _groupFocusWithin: { color: "cyan.400" },
-                      transition: "colors",
-                    })}
-                  />
-                </div>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={css({
-                    w: "full",
-                    bg: "#13151A",
-                    border: "1px solid",
-                    borderColor: "gray.800",
-                    color: "white",
-                    fontSize: "sm",
-                    borderRadius: "xl",
-                    pl: "10",
-                    pr: "4",
-                    py: "3",
-                    _focus: {
-                      outline: "none",
-                      borderColor: "cyan.500",
-                      ring: "1px",
-                      ringColor: "cyan.500",
-                    },
-                    transition: "all",
-                    _placeholder: { color: "gray.600" },
-                  })}
-                  placeholder="ada@example.com"
-                />
-              </div>
-            </div>
-
-            <div className={css({ "& > * + *": { mt: "1.5" } })}>
-              <label
-                className={css({
-                  fontSize: "xs",
-                  fontWeight: "semibold",
-                  color: "gray.400",
-                  textTransform: "uppercase",
-                  letterSpacing: "wider",
-                  ml: "1",
-                })}
-                htmlFor="password"
-              >
-                Mot de passe
-              </label>
-              <div className={`group ${css({ position: "relative" })}`}>
-                <div
-                  className={flex({
-                    position: "absolute",
-                    insetY: "0",
-                    left: "0",
-                    pl: "3",
-                    align: "center",
-                    pointerEvents: "none",
-                  })}
-                >
-                  <Lock
-                    className={css({
-                      w: "4",
-                      h: "4",
-                      color: "gray.600",
-                      _groupFocusWithin: { color: "cyan.400" },
-                      transition: "colors",
-                    })}
-                  />
-                </div>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className={css({
-                    w: "full",
-                    bg: "#13151A",
-                    border: "1px solid",
-                    borderColor: "gray.800",
-                    color: "white",
-                    fontSize: "sm",
-                    borderRadius: "xl",
-                    pl: "10",
-                    pr: "12",
-                    py: "3",
-                    _focus: {
-                      outline: "none",
-                      borderColor: "cyan.500",
-                      ring: "1px",
-                      ringColor: "cyan.500",
-                    },
-                    transition: "all",
-                    _placeholder: { color: "gray.600" },
-                  })}
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className={flex({
-                    position: "absolute",
-                    insetY: "0",
-                    right: "0",
-                    pr: "3",
-                    align: "center",
-                    color: "gray.500",
-                    _hover: { color: "cyan.400" },
-                    transition: "colors",
-                  })}
-                  aria-label={
-                    showPassword
-                      ? "Masquer le mot de passe"
-                      : "Afficher le mot de passe"
+                <Dot tone={rule.valid ? "success" : "off"} />
+                <span
+                  className={
+                    rule.valid
+                      ? css({ color: "successInk" })
+                      : css({ color: "muted" })
                   }
                 >
-                  {showPassword ? (
-                    <EyeOff className={css({ w: "4", h: "4" })} />
-                  ) : (
-                    <Eye className={css({ w: "4", h: "4" })} />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className={flex({
-                w: "full",
-                bg: "cyan.600",
-                _hover: { bg: "cyan.500" },
-                _disabled: { opacity: "0.5", cursor: "not-allowed" },
-                color: "white",
-                fontWeight: "bold",
-                py: "3",
-                px: "4",
-                borderRadius: "xl",
-                transition: "all",
-                boxShadow: "0 10px 15px -3px rgba(8, 145, 178, 0.2)",
-                align: "center",
-                justify: "center",
-                gap: "2",
-                mt: "4",
-              })}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2
-                    className={css({
-                      w: "4",
-                      h: "4",
-                      animation: "spin 1s linear infinite",
-                    })}
-                  />
-                  Création en cours...
-                </>
-              ) : (
-                "Créer mon compte"
-              )}
-            </button>
-          </form>
-
-          <p
-            className={css({
-              mt: "6",
-              textAlign: "center",
-              fontSize: "sm",
-              color: "gray.500",
-            })}
-          >
-            Déjà un compte ?{" "}
-            <Link
-              to="/login"
-              className={css({
-                color: "cyan.400",
-                fontWeight: "semibold",
-                _hover: { textDecoration: "underline" },
-              })}
-            >
-              Se connecter
-            </Link>
-          </p>
+                  {rule.label}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <p
-          className={css({
-            mt: "8",
-            textAlign: "center",
-            fontSize: "xs",
-            color: "gray.600",
-            fontWeight: "medium",
-          })}
+        <Button
+          type="submit"
+          variant="primary"
+          block
+          loading={isLoading}
+          className={css({ mt: "1" })}
         >
-          &copy; 2026 Aegis AI. Tous droits réservés.
-        </p>
-      </div>
-    </div>
+          {isLoading ? "Création en cours..." : "Créer mon compte"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 };

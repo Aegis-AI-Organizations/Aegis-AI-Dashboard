@@ -1,5 +1,6 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { useNavigate } from "react-router-dom";
 import { WorkspaceSwitcher } from "../components/layout/WorkspaceSwitcher";
 import { useAuthStore } from "../store/AuthStore";
 import { useWorkspaces } from "../hooks/useWorkspaces";
@@ -8,7 +9,13 @@ vi.mock("../hooks/useWorkspaces", () => ({
   useWorkspaces: vi.fn(),
 }));
 
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router-dom")>();
+  return { ...actual, useNavigate: vi.fn() };
+});
+
 const mockedUseWorkspaces = vi.mocked(useWorkspaces);
+const mockedUseNavigate = vi.mocked(useNavigate);
 
 const workspaces = [
   {
@@ -29,7 +36,7 @@ const workspaces = [
 
 describe("WorkspaceSwitcher", () => {
   const switchWorkspace = vi.fn();
-  const createWorkspace = vi.fn();
+  const navigate = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,9 +52,9 @@ describe("WorkspaceSwitcher", () => {
       workspaces,
       isLoading: false,
       refetch: vi.fn(),
-      createWorkspace,
       switchWorkspace,
     } as any);
+    mockedUseNavigate.mockReturnValue(navigate);
   });
 
   it("shows the active workspace name on the trigger button", () => {
@@ -55,13 +62,33 @@ describe("WorkspaceSwitcher", () => {
     expect(screen.getByRole("button", { name: /Perso/ })).toBeInTheDocument();
   });
 
-  it("opens a dropdown listing every workspace with its visibility and role", () => {
+  it("opens a dropdown listing every workspace and marks the active one", () => {
     render(<WorkspaceSwitcher />);
     fireEvent.click(screen.getByRole("button", { name: /Perso/ }));
 
     expect(screen.getByText("Équipe")).toBeInTheDocument();
-    expect(screen.getByText("Privé")).toBeInTheDocument();
-    expect(screen.getByText("Partagé")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("menuitem", { name: /Perso/ })).getByLabelText(
+        "Espace actif",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("menuitem", { name: /Équipe/ }),
+      ).queryByLabelText("Espace actif"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("filters the workspace list with the search field", () => {
+    render(<WorkspaceSwitcher />);
+    fireEvent.click(screen.getByRole("button", { name: /Perso/ }));
+
+    fireEvent.change(screen.getByLabelText("Rechercher un espace"), {
+      target: { value: "équ" },
+    });
+
+    expect(screen.getByText("Équipe")).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Perso/ })).not.toBeInTheDocument();
   });
 
   it("switches workspace when a non-active entry is clicked", async () => {
@@ -74,26 +101,23 @@ describe("WorkspaceSwitcher", () => {
     });
   });
 
-  it("opens the creation modal and submits a new workspace", async () => {
-    createWorkspace.mockResolvedValueOnce({
-      id: "ws-c",
-      name: "Nouveau",
-      visibility: "private",
-      role: "owner",
-      active: false,
-    });
-
+  it("navigates to the workspace management page", () => {
     render(<WorkspaceSwitcher />);
     fireEvent.click(screen.getByRole("button", { name: /Perso/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Nouvel espace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gérer les espaces" }));
 
-    fireEvent.change(screen.getByLabelText("Nom de l'espace"), {
-      target: { value: "Nouveau" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Créer" }));
+    expect(navigate).toHaveBeenCalledWith("/company-settings");
+  });
 
-    await waitFor(() => {
-      expect(createWorkspace).toHaveBeenCalledWith("Nouveau", "private");
+  it("does not offer workspace management to non-owners", () => {
+    useAuthStore.getState().setAuth("token", {
+      ...useAuthStore.getState().user!,
+      role: "admin",
     });
+    render(<WorkspaceSwitcher />);
+    fireEvent.click(screen.getByRole("button", { name: /Perso/ }));
+
+    expect(screen.queryByRole("button", { name: "Gérer les espaces" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Équipe/ })).toBeInTheDocument();
   });
 });

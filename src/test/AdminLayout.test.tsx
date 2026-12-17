@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { AdminLayout } from "../components/layout/AdminLayout";
+import { useAuthStore } from "../store/AuthStore";
 
 describe("AdminLayout", () => {
   it("renders shell navigation and nested content", () => {
@@ -36,7 +37,11 @@ describe("AdminLayout", () => {
     expect(logo).toHaveAttribute("src", "/logo.png");
   });
 
-  it("performs logout from Topbar", async () => {
+  it("performs logout from the sidebar user menu", async () => {
+    useAuthStore
+      .getState()
+      .setAuth("token", { role: "owner", name: "Ada Lovelace" } as any);
+
     render(
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
@@ -48,9 +53,8 @@ describe("AdminLayout", () => {
       </MemoryRouter>,
     );
 
-    const topbar = screen.getByRole("banner");
-    const logoutButton = topbar.querySelector('button[title="Déconnexion"]');
-    fireEvent.click(logoutButton!);
+    fireEvent.click(screen.getByRole("button", { name: /Ada Lovelace/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Déconnexion" }));
 
     expect(screen.getByText("Se déconnecter")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Se déconnecter"));

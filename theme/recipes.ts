@@ -114,14 +114,15 @@ const badge = defineRecipe({
   staticCss: ["*"],
 });
 
-/** The only card style: same border, radius and background everywhere. */
+/** The only card style: a thin outer edge so the block doesn't look like it
+ * appears out of nowhere, but no internal divider lines. */
 const card = defineRecipe({
   className: "card",
   base: {
     bg: "panel",
     border: "1px solid {colors.line}",
     borderRadius: "md",
-    boxShadow: inset,
+    boxShadow: `${inset}, 0 12px 30px -16px oklch(0% 0 0 / 0.55)`,
     minW: "0",
     overflow: "hidden",
   },

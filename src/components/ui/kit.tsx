@@ -191,7 +191,6 @@ export const CardHeader: React.FC<{
       minH: "52px",
       px: "4",
       py: "2.5",
-      borderBottom: "1px solid {colors.line}",
     })}
   >
     <div className={css({ mr: "auto", minW: 0 })}>
@@ -219,7 +218,6 @@ export const CardFooter: React.FC<React.ComponentProps<"div">> = ({
         gap: "2",
         px: "4",
         py: "2.5",
-        borderTop: "1px solid {colors.line}",
         fontSize: "12.5px",
         color: "muted",
       }),

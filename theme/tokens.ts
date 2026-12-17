@@ -5,7 +5,7 @@ export const colors = defineSemanticTokens.colors({
   bg: { value: "oklch(7% 0.025 255)" }, // page
   panel: { value: "oklch(10% 0.027 256)" }, // cards, dialogs, drawers
   surface: { value: "oklch(13% 0.03 258)" },
-  surface2: { value: "oklch(16.5% 0.03 258)" }, // active items, avatars
+  surface2: { value: "oklch(16.5% 0 0)" }, // active items, avatars
   fg: { value: "oklch(94% 0.008 250)" },
   fg2: { value: "oklch(80% 0.014 252)" },
   muted: { value: "oklch(64% 0.02 255)" },

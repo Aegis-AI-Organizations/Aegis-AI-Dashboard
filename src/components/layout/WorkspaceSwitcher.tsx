@@ -1,20 +1,24 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronDown, Globe, Lock, Plus } from "lucide-react";
-import { css, cx } from "styled-system/css";
+import { useNavigate } from "react-router-dom";
+import { Building2, Check, ChevronDown, Globe, Lock, Search } from "lucide-react";
+import { css } from "styled-system/css";
 import { flex } from "styled-system/patterns";
 import { useAuthStore } from "../../store/AuthStore";
 import { useWorkspaces } from "../../hooks/useWorkspaces";
-import { CreateWorkspaceModal } from "./CreateWorkspaceModal";
 
 export const WorkspaceSwitcher: React.FC = () => {
   const user = useAuthStore((s) => s.user);
-  const { workspaces, createWorkspace, switchWorkspace } = useWorkspaces();
+  const { workspaces, switchWorkspace } = useWorkspaces();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [filter, setFilter] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setFilter("");
+    filterRef.current?.focus();
     const handleClickOutside = (event: MouseEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
         setIsOpen(false);
@@ -26,6 +30,9 @@ export const WorkspaceSwitcher: React.FC = () => {
 
   const activeName =
     workspaces.find((w) => w.active)?.name || user?.company_name || "Espace";
+  const visibleWorkspaces = workspaces.filter((w) =>
+    w.name.toLowerCase().includes(filter.toLowerCase()),
+  );
 
   return (
     <div ref={containerRef} className={css({ position: "relative" })}>
@@ -33,24 +40,22 @@ export const WorkspaceSwitcher: React.FC = () => {
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         className={flex({
+          w: "full",
           align: "center",
+          justify: "space-between",
           gap: "2",
-          px: "3",
-          py: "1.5",
-          borderRadius: "lg",
-          bg: "whiteAlpha.50",
-          border: "1px solid",
-          borderColor: "whiteAlpha.100",
-          color: "white",
+          h: "32px",
+          px: "2.5",
+          borderRadius: "sm",
+          color: "fg",
           fontSize: "sm",
-          fontWeight: "medium",
-          _hover: { bg: "whiteAlpha.100" },
+          fontWeight: "500",
+          _hover: { bg: "tint" },
           transition: "colors",
-          maxW: "48",
         })}
       >
         <span className={css({ truncate: true })}>{activeName}</span>
-        <ChevronDown className={css({ w: "4", h: "4", color: "gray.400" })} />
+        <ChevronDown className={css({ w: "4", h: "4", color: "muted", flexShrink: 0 })} />
       </button>
 
       {isOpen && (
@@ -58,21 +63,62 @@ export const WorkspaceSwitcher: React.FC = () => {
           role="menu"
           className={css({
             position: "absolute",
-            top: "calc(100% + 8px)",
-            right: "0",
-            w: "64",
-            bg: "bg.card",
-            border: "1px solid",
-            borderColor: "whiteAlpha.100",
-            borderRadius: "xl",
-            boxShadow: "2xl",
+            top: "calc(100% + 6px)",
+            left: "0",
+            w: "full",
+            bg: "panel",
+            border: "1px solid {colors.line2}",
+            borderRadius: "lg",
+            boxShadow: "0 40px 100px -20px oklch(0% 0 0 / 0.85)",
             overflow: "hidden",
             zIndex: "50",
             animation: "fadeIn 0.15s ease-out",
           })}
         >
+          <div
+            className={flex({
+              align: "center",
+              gap: "2",
+              px: "3.5",
+              borderBottom: "1px solid {colors.line}",
+            })}
+          >
+            <Search
+              className={css({ w: "3.5", h: "3.5", color: "faint", flexShrink: 0 })}
+            />
+            <input
+              ref={filterRef}
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+              placeholder="Rechercher un espace…"
+              aria-label="Rechercher un espace"
+              className={css({
+                flex: 1,
+                minW: "0",
+                bg: "transparent",
+                py: "2.5",
+                fontSize: "sm",
+                color: "fg",
+                outline: "none",
+                _placeholder: { color: "faint" },
+              })}
+            />
+          </div>
           <div className={css({ maxH: "64", overflowY: "auto" })}>
-            {workspaces.map((workspace) => (
+            {visibleWorkspaces.length === 0 && (
+              <p
+                className={css({
+                  px: "4",
+                  py: "4",
+                  fontSize: "sm",
+                  color: "faint",
+                  textAlign: "center",
+                })}
+              >
+                Aucun espace ne correspond à « {filter} ».
+              </p>
+            )}
+            {visibleWorkspaces.map((workspace) => (
               <button
                 key={workspace.id}
                 type="button"
@@ -89,9 +135,9 @@ export const WorkspaceSwitcher: React.FC = () => {
                   justify: "space-between",
                   gap: "3",
                   px: "4",
-                  py: "3",
-                  bg: workspace.active ? "cyan.500/10" : "transparent",
-                  _hover: { bg: "whiteAlpha.50" },
+                  py: "2.5",
+                  bg: workspace.active ? "surface2" : "transparent",
+                  _hover: { bg: "tint" },
                   textAlign: "left",
                 })}
               >
@@ -99,75 +145,77 @@ export const WorkspaceSwitcher: React.FC = () => {
                   className={flex({
                     align: "center",
                     gap: "2",
-                    color: "white",
+                    minW: "0",
+                    color: "fg",
                     fontSize: "sm",
-                    fontWeight: "medium",
-                    truncate: true,
+                    fontWeight: "500",
                   })}
                 >
                   {workspace.visibility === "private" ? (
                     <Lock
-                      className={css({ w: "3.5", h: "3.5", color: "gray.400" })}
+                      className={css({
+                        w: "3.5",
+                        h: "3.5",
+                        color: "muted",
+                        flexShrink: 0,
+                      })}
                     />
                   ) : (
                     <Globe
-                      className={css({ w: "3.5", h: "3.5", color: "gray.400" })}
+                      className={css({
+                        w: "3.5",
+                        h: "3.5",
+                        color: "muted",
+                        flexShrink: 0,
+                      })}
                     />
                   )}
-                  {workspace.name}
+                  <span className={css({ truncate: true, minW: "0" })}>
+                    {workspace.name}
+                  </span>
                 </span>
-                <span
-                  className={cx(
-                    css({
-                      fontSize: "10px",
-                      fontWeight: "bold",
-                      px: "2",
-                      py: "0.5",
-                      borderRadius: "md",
-                      flexShrink: "0",
-                    }),
-                    workspace.visibility === "private"
-                      ? css({ bg: "gray.500/10", color: "gray.400" })
-                      : css({ bg: "emerald.500/10", color: "emerald.400" }),
-                  )}
-                >
-                  {workspace.visibility === "private" ? "Privé" : "Partagé"}
-                </span>
+                {workspace.active && (
+                  <Check
+                    role="img"
+                    aria-label="Espace actif"
+                    className={css({
+                      w: "4",
+                      h: "4",
+                      color: "accentInk",
+                      flexShrink: 0,
+                    })}
+                  />
+                )}
               </button>
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setIsOpen(false);
-              setIsCreateOpen(true);
-            }}
-            className={flex({
-              w: "full",
-              align: "center",
-              gap: "2",
-              px: "4",
-              py: "3",
-              borderTop: "1px solid",
-              borderColor: "whiteAlpha.100",
-              color: "cyan.400",
-              fontSize: "sm",
-              fontWeight: "medium",
-              _hover: { bg: "whiteAlpha.50" },
-            })}
-          >
-            <Plus className={css({ w: "4", h: "4" })} />
-            Nouvel espace
-          </button>
+          {user?.role === "owner" && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                navigate("/company-settings");
+              }}
+              className={flex({
+                w: "full",
+                align: "center",
+                gap: "2",
+                px: "4",
+                py: "3",
+                borderTop: "1px solid {colors.line}",
+                color: "accentInk",
+                fontSize: "sm",
+                fontWeight: "500",
+                _hover: { bg: "tint" },
+              })}
+            >
+              <Building2 className={css({ w: "4", h: "4" })} />
+              Gérer les espaces
+            </button>
+          )}
         </div>
       )}
-
-      <CreateWorkspaceModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreate={createWorkspace}
-      />
     </div>
   );
 };

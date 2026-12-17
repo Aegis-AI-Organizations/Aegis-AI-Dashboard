@@ -75,9 +75,36 @@ describe("CompanySettings", () => {
     expect(api.get).toHaveBeenCalledWith("/companies/me");
   });
 
+  it("creates a workspace from company settings", async () => {
+    const createWorkspace = vi.fn().mockResolvedValue({});
+    mockWorkspaces([privateWorkspace], { createWorkspace });
+    render(<CompanySettings />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Nouvel espace" }));
+    fireEvent.change(screen.getByLabelText("Nom de l'espace"), {
+      target: { value: " Équipe Produit " },
+    });
+    fireEvent.change(screen.getByLabelText("Visibilité"), {
+      target: { value: "shared" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Créer" }));
+
+    await waitFor(() =>
+      expect(createWorkspace).toHaveBeenCalledWith("Équipe Produit", "shared"),
+    );
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Nom de l'espace")).not.toBeInTheDocument(),
+    );
+  });
+
   it("saves editable company fields", async () => {
     vi.mocked(api.put).mockResolvedValueOnce({
-      data: { ...company, name: "Tenant Updated" },
+      data: {
+        ...company,
+        name: "Tenant Updated",
+        org_size: "ORGANIZATION_SIZE_51_200",
+        org_type: "ORGANIZATION_TYPE_FINANCIAL_SERVICES",
+      },
     });
 
     render(<CompanySettings />);
@@ -85,6 +112,8 @@ describe("CompanySettings", () => {
     fireEvent.change(await screen.findByLabelText("Nom de l'entreprise"), {
       target: { value: "Tenant Updated" },
     });
+    expect(screen.getByLabelText("Taille")).toHaveValue("ORGANIZATION_SIZE_11_50");
+    expect(screen.getByLabelText("Secteur")).toHaveValue("ORGANIZATION_TYPE_SOFTWARE_DEVELOPMENT");
     fireEvent.change(screen.getByLabelText("Taille"), {
       target: { value: "ORGANIZATION_SIZE_51_200" },
     });
@@ -127,6 +156,11 @@ describe("CompanySettings", () => {
     render(<CompanySettings />);
 
     expect(await screen.findByText("Privé")).toBeInTheDocument();
+    const workspaceCard = screen.getByRole("heading", { name: "Espace de travail" }).closest("section");
+    expect(workspaceCard).not.toBe(screen.getByRole("heading", { name: "Informations" }).closest("section"));
+    expect(workspaceCard).toContainElement(
+      screen.getByRole("button", { name: "Rendre l'espace partagé" }),
+    );
     fireEvent.click(
       screen.getByRole("button", { name: "Rendre l'espace partagé" }),
     );

@@ -1,16 +1,19 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { Search } from "lucide-react";
 import { css } from "styled-system/css";
+import { flex } from "styled-system/patterns";
 import { navItemsFor } from "../../constants/navigation";
 import { useAuthStore } from "../../store/AuthStore";
-import { getRoleLabel } from "../../utils/roleLabels";
 import { Logo } from "../ui/kit";
-import { ProfileCircle } from "../ui/ProfileCircle";
+import { UserMenu } from "./UserMenu";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 /** Navigation, shared by the desktop sidebar and the mobile menu. */
-export const SidebarContent: React.FC<{ onNavigate?: () => void }> = ({
-  onNavigate,
-}) => {
+export const SidebarContent: React.FC<{
+  onNavigate?: () => void;
+  onOpenSearch?: () => void;
+}> = ({ onNavigate, onOpenSearch }) => {
   const user = useAuthStore((s) => s.user);
   return (
     <>
@@ -37,6 +40,44 @@ export const SidebarContent: React.FC<{ onNavigate?: () => void }> = ({
           AEGIS AI
         </span>
       </div>
+      <div className={css({ mb: "2" })}>
+        <WorkspaceSwitcher />
+      </div>
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        className={flex({
+          align: "center",
+          gap: "2",
+          w: "full",
+          h: "32px",
+          px: "2.5",
+          mb: "3",
+          borderRadius: "sm",
+          bg: "tint",
+          border: "1px solid {colors.line2}",
+          color: "muted",
+          fontSize: "12.5px",
+          _hover: { bg: "tint2" },
+          flexShrink: 0,
+        })}
+      >
+        <Search size={14} />
+        <span className={css({ flex: 1, textAlign: "left" })}>
+          Recherche rapide…
+        </span>
+        <kbd
+          className={css({
+            fontFamily: "mono",
+            fontSize: "10.5px",
+            border: "1px solid {colors.line2}",
+            borderRadius: "4px",
+            px: "5px",
+          })}
+        >
+          ⌘K
+        </kbd>
+      </button>
       <nav
         aria-label="Navigation principale"
         className={css({ display: "grid", gap: "2px" })}
@@ -73,45 +114,14 @@ export const SidebarContent: React.FC<{ onNavigate?: () => void }> = ({
           </NavLink>
         ))}
       </nav>
-      {user?.name && (
-        <div
-          className={css({
-            mt: "auto",
-            pt: "3",
-            px: "2",
-            display: "flex",
-            alignItems: "center",
-            gap: "2.5",
-          })}
-        >
-          <ProfileCircle size="sm" />
-          <div className={css({ minW: 0 })}>
-            <p
-              className={css({
-                fontSize: "12.5px",
-                fontWeight: "500",
-                truncate: true,
-              })}
-            >
-              {user.name}
-            </p>
-            <p
-              className={css({
-                fontSize: "2xs",
-                color: "muted",
-                truncate: true,
-              })}
-            >
-              {getRoleLabel(user.role)}
-            </p>
-          </div>
-        </div>
-      )}
+      <UserMenu onNavigate={onNavigate} />
     </>
   );
 };
 
-export const Sidebar: React.FC = () => (
+export const Sidebar: React.FC<{ onOpenSearch?: () => void }> = ({
+  onOpenSearch,
+}) => (
   <aside
     className={css({
       display: { base: "none", md: "flex" },
@@ -126,6 +136,6 @@ export const Sidebar: React.FC = () => (
       borderRight: "1px solid {colors.line}",
     })}
   >
-    <SidebarContent />
+    <SidebarContent onOpenSearch={onOpenSearch} />
   </aside>
 );

@@ -4,10 +4,11 @@ import { css } from "styled-system/css";
 import { SidebarContent } from "./Sidebar";
 
 /** Same navigation as the sidebar, in a panel sliding over the page. */
-export const MobileNav: React.FC<{ open: boolean; onClose: () => void }> = ({
-  open,
-  onClose,
-}) => {
+export const MobileNav: React.FC<{
+  open: boolean;
+  onClose: () => void;
+  onOpenSearch?: () => void;
+}> = ({ open, onClose, onOpenSearch }) => {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -47,7 +48,13 @@ export const MobileNav: React.FC<{ open: boolean; onClose: () => void }> = ({
           borderRight: "1px solid {colors.line2}",
         })}
       >
-        <SidebarContent onNavigate={onClose} />
+        <SidebarContent
+          onNavigate={onClose}
+          onOpenSearch={() => {
+            onClose();
+            onOpenSearch?.();
+          }}
+        />
       </div>
     </div>,
     document.body,

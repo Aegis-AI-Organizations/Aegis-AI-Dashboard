@@ -1,18 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { Topbar } from "../components/layout/Topbar";
+import { AdminLayout } from "../components/layout/AdminLayout";
 import { useAuthStore } from "../store/AuthStore";
 
-const renderTopbar = (role = "superadmin") => {
+const renderLayout = (role = "superadmin") => {
   useAuthStore.getState().setAuth("token", { role } as any);
   return render(
     <MemoryRouter initialEntries={["/"]}>
-      <Topbar />
       <Routes>
-        <Route path="/" element={<div>home-page</div>} />
-        <Route path="/topology" element={<div>topology-page</div>} />
-        <Route path="/audit" element={<div>audit-page</div>} />
+        <Route element={<AdminLayout />}>
+          <Route path="/" element={<div>home-page</div>} />
+          <Route path="/topology" element={<div>topology-page</div>} />
+          <Route path="/audit" element={<div>audit-page</div>} />
+        </Route>
       </Routes>
     </MemoryRouter>,
   );
@@ -20,7 +21,7 @@ const renderTopbar = (role = "superadmin") => {
 
 describe("CommandPalette", () => {
   it("opens with Ctrl+K and navigates with the keyboard", () => {
-    renderTopbar();
+    renderLayout();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const input = screen.getByRole("combobox", { name: "Rechercher une page" });
     fireEvent.change(input, { target: { value: "topo" } });
@@ -31,8 +32,8 @@ describe("CommandPalette", () => {
   });
 
   it("ignores accents when searching", () => {
-    renderTopbar();
-    fireEvent.click(screen.getByRole("button", { name: /Aller à une page/ }));
+    renderLayout();
+    fireEvent.click(screen.getByRole("button", { name: /Recherche rapide/ }));
     fireEvent.change(screen.getByRole("combobox"), {
       target: { value: "journal d'audit" },
     });
@@ -41,7 +42,7 @@ describe("CommandPalette", () => {
   });
 
   it("only lists pages the role can open", () => {
-    renderTopbar("viewer");
+    renderLayout("viewer");
     fireEvent.keyDown(window, { key: "k", metaKey: true });
     expect(
       screen.queryByRole("option", { name: "Facturation" }),
@@ -52,7 +53,7 @@ describe("CommandPalette", () => {
   });
 
   it("closes with Escape and shows an empty state", () => {
-    renderTopbar();
+    renderLayout();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const input = screen.getByRole("combobox");
     fireEvent.change(input, { target: { value: "zzz" } });
@@ -62,7 +63,7 @@ describe("CommandPalette", () => {
   });
 
   it("no longer shows a notification bell", () => {
-    renderTopbar();
+    renderLayout();
     expect(screen.queryByRole("button", { name: /notification/i })).toBeNull();
   });
 });
