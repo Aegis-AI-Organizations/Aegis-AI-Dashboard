@@ -3,7 +3,7 @@ import { api } from "../api/Axios";
 import { useAuthStore } from "../store/AuthStore";
 
 export interface Balance {
-  company_id: string;
+  workspace_id: string;
   balance: number;
 }
 
