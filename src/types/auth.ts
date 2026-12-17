@@ -15,7 +15,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  company_id: string;
+  workspace_id: string;
   company_name?: string;
   role: UserRole;
   avatar_url?: string;
