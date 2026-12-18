@@ -1,8 +1,11 @@
 export interface CreateScanRequest {
   target_image?: string;
-  scope?: "topology";
+  scope?: "topology" | "custom_image";
   target_node_ids?: string[];
   target_label?: string;
+  registry_host?: string;
+  registry_username?: string;
+  registry_password?: string;
 }
 
 export interface CreateScanResponse {
