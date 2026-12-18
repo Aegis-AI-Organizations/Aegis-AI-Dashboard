@@ -76,7 +76,11 @@ export const CompanySettings: React.FC = () => {
     text: string;
   } | null>(null);
 
-  const { workspaces, refetch: refetchWorkspaces, createWorkspace } = useWorkspaces();
+  const {
+    workspaces,
+    refetch: refetchWorkspaces,
+    createWorkspace,
+  } = useWorkspaces();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const activeWorkspace = workspaces.find((w) => w.active);
   const isShared = activeWorkspace?.visibility === "shared";
@@ -295,7 +299,9 @@ export const CompanySettings: React.FC = () => {
                     >
                       <option value="">Non renseignée</option>
                       {orgSizeOptions.map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
                       ))}
                     </Select>
                   </Field>
@@ -307,7 +313,9 @@ export const CompanySettings: React.FC = () => {
                     >
                       <option value="">Non renseigné</option>
                       {orgTypeOptions.map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
                       ))}
                     </Select>
                   </Field>
@@ -325,13 +333,17 @@ export const CompanySettings: React.FC = () => {
                     {message.text}
                   </span>
                 )}
-                <Button type="submit" variant="primary" loading={saving} className={css({ ml: "auto" })}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={saving}
+                  className={css({ ml: "auto" })}
+                >
                   Sauvegarder
                 </Button>
               </CardFooter>
             </form>
           )}
-
         </Card>
         <Card>
           <CardHeader title="Synthèse" />
@@ -379,7 +391,9 @@ export const CompanySettings: React.FC = () => {
               onClick={handleToggleVisibility}
               className={css({ justifySelf: "start" })}
             >
-              {isShared ? "Repasser en espace privé" : "Rendre l'espace partagé"}
+              {isShared
+                ? "Repasser en espace privé"
+                : "Rendre l'espace partagé"}
             </Button>
             {isShared && (
               <>
@@ -407,7 +421,9 @@ export const CompanySettings: React.FC = () => {
                       onChange={(e) => setInviteRole(e.target.value)}
                     >
                       {memberRoleOptions.map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
                       ))}
                     </Select>
                   </Field>
@@ -428,7 +444,10 @@ export const CompanySettings: React.FC = () => {
                 {invitationLink && (
                   <span
                     role="status"
-                    className={css({ color: "successInk", wordBreak: "break-all" })}
+                    className={css({
+                      color: "successInk",
+                      wordBreak: "break-all",
+                    })}
                   >
                     Lien d'invitation : {invitationLink}
                   </span>
@@ -448,11 +467,16 @@ export const CompanySettings: React.FC = () => {
                               aria-label={`Rôle de ${member.email}`}
                               value={member.role}
                               onChange={(e) =>
-                                handleUpdateMemberRole(member.user_id, e.target.value)
+                                handleUpdateMemberRole(
+                                  member.user_id,
+                                  e.target.value,
+                                )
                               }
                             >
                               {memberRoleOptions.map(([value, label]) => (
-                                <option key={value} value={value}>{label}</option>
+                                <option key={value} value={value}>
+                                  {label}
+                                </option>
                               ))}
                             </Select>
                           )}
