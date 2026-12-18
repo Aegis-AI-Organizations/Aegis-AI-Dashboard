@@ -93,7 +93,9 @@ describe("CompanySettings", () => {
       expect(createWorkspace).toHaveBeenCalledWith("Équipe Produit", "shared"),
     );
     await waitFor(() =>
-      expect(screen.queryByLabelText("Nom de l'espace")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByLabelText("Nom de l'espace"),
+      ).not.toBeInTheDocument(),
     );
   });
 
@@ -112,8 +114,12 @@ describe("CompanySettings", () => {
     fireEvent.change(await screen.findByLabelText("Nom de l'entreprise"), {
       target: { value: "Tenant Updated" },
     });
-    expect(screen.getByLabelText("Taille")).toHaveValue("ORGANIZATION_SIZE_11_50");
-    expect(screen.getByLabelText("Secteur")).toHaveValue("ORGANIZATION_TYPE_SOFTWARE_DEVELOPMENT");
+    expect(screen.getByLabelText("Taille")).toHaveValue(
+      "ORGANIZATION_SIZE_11_50",
+    );
+    expect(screen.getByLabelText("Secteur")).toHaveValue(
+      "ORGANIZATION_TYPE_SOFTWARE_DEVELOPMENT",
+    );
     fireEvent.change(screen.getByLabelText("Taille"), {
       target: { value: "ORGANIZATION_SIZE_51_200" },
     });
@@ -156,8 +162,12 @@ describe("CompanySettings", () => {
     render(<CompanySettings />);
 
     expect(await screen.findByText("Privé")).toBeInTheDocument();
-    const workspaceCard = screen.getByRole("heading", { name: "Espace de travail" }).closest("section");
-    expect(workspaceCard).not.toBe(screen.getByRole("heading", { name: "Informations" }).closest("section"));
+    const workspaceCard = screen
+      .getByRole("heading", { name: "Espace de travail" })
+      .closest("section");
+    expect(workspaceCard).not.toBe(
+      screen.getByRole("heading", { name: "Informations" }).closest("section"),
+    );
     expect(workspaceCard).toContainElement(
       screen.getByRole("button", { name: "Rendre l'espace partagé" }),
     );

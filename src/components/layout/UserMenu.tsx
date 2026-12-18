@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, BookOpen, LogOut, MoreHorizontal, User } from "lucide-react";
+import {
+  Building2,
+  BookOpen,
+  LogOut,
+  MoreHorizontal,
+  User,
+} from "lucide-react";
 import { css, cx } from "styled-system/css";
 import { flex } from "styled-system/patterns";
 import { config } from "../../config";
@@ -182,7 +188,9 @@ export const UserMenu: React.FC<{ onNavigate?: () => void }> = ({
           >
             {user.name}
           </p>
-          <p className={css({ fontSize: "2xs", color: "muted", truncate: true })}>
+          <p
+            className={css({ fontSize: "2xs", color: "muted", truncate: true })}
+          >
             {getRoleLabel(user.role)}
           </p>
         </div>

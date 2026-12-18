@@ -114,6 +114,87 @@ describe("LaunchpadForm", () => {
     expect(screen.getByText("Topologie détectée")).toBeInTheDocument();
   });
 
+  it("shows an image input and no port input in custom-image mode", () => {
+    render(<LaunchpadForm />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /image personnalisée/i }),
+    );
+    expect(
+      screen.getByRole("textbox", { name: /référence de l'image/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/port/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Topologie détectée")).not.toBeInTheDocument();
+  });
+
+  it("submits the custom image without registry by default", async () => {
+    createScan.mockClear();
+    createScan.mockResolvedValueOnce({ scan_id: "abc", status: "PENDING" });
+    render(<LaunchpadForm />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /image personnalisée/i }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: /référence de l'image/i }),
+      { target: { value: "gitea/gitea:1.22" } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Lancer le scan" }));
+    await waitFor(() =>
+      expect(createScan).toHaveBeenCalledWith({
+        customImage: { image: "gitea/gitea:1.22" },
+      }),
+    );
+  });
+
+  it("submits optional private registry credentials", async () => {
+    createScan.mockClear();
+    createScan.mockResolvedValueOnce({ scan_id: "abc", status: "PENDING" });
+    render(<LaunchpadForm />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /image personnalisée/i }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: /référence de l'image/i }),
+      { target: { value: "reg.example.com/team/app:1" } },
+    );
+    fireEvent.click(screen.getByRole("button", { name: /registre privé/i }));
+    fireEvent.change(
+      screen.getByRole("textbox", { name: /hôte du registre/i }),
+      {
+        target: { value: "reg.example.com" },
+      },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: /utilisateur du registre/i }),
+      { target: { value: "bob" } },
+    );
+    fireEvent.change(screen.getByLabelText(/mot de passe du registre/i), {
+      target: { value: "s3cret" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Lancer le scan" }));
+    await waitFor(() =>
+      expect(createScan).toHaveBeenCalledWith({
+        customImage: {
+          image: "reg.example.com/team/app:1",
+          registry: {
+            host: "reg.example.com",
+            username: "bob",
+            password: "s3cret",
+          },
+        },
+      }),
+    );
+  });
+
+  it("disables submit in custom mode until an image is entered", () => {
+    render(<LaunchpadForm />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /image personnalisée/i }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Lancer le scan" }),
+    ).toBeDisabled();
+  });
+
   it("displays error message", () => {
     mockError = "Validation failed";
     render(<LaunchpadForm />);

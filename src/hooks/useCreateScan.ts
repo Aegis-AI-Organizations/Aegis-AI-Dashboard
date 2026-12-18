@@ -5,6 +5,10 @@ import type { CreateScanRequest, CreateScanResponse } from "../types/scan";
 interface CreateTopologyScanOptions {
   targetNodeIds?: string[];
   targetLabel?: string;
+  customImage?: {
+    image: string;
+    registry?: { host: string; username: string; password: string };
+  };
 }
 
 export const useCreateScan = () => {
@@ -14,6 +18,7 @@ export const useCreateScan = () => {
   const createScan = async ({
     targetNodeIds = [],
     targetLabel,
+    customImage,
   }: CreateTopologyScanOptions = {}): Promise<CreateScanResponse | null> => {
     setIsLoading(true);
     setError(null);
@@ -21,18 +26,32 @@ export const useCreateScan = () => {
     const uniqueTargetIds = [...new Set(targetNodeIds.map((id) => id.trim()))]
       .filter(Boolean)
       .sort();
-    const payload: CreateScanRequest = {
-      scope: "topology",
-      target_image: uniqueTargetIds.length
-        ? `topology:${uniqueTargetIds.join(",")}`
-        : "topology:all",
-      target_node_ids: uniqueTargetIds,
-      target_label:
-        targetLabel ||
-        (uniqueTargetIds.length
-          ? `${uniqueTargetIds.length} cible(s) sélectionnée(s)`
-          : "Topologie complète"),
-    };
+    const payload: CreateScanRequest = customImage
+      ? {
+          scope: "custom_image",
+          target_image: customImage.image.trim(),
+          target_node_ids: [],
+          target_label: customImage.image.trim(),
+          ...(customImage.registry?.host
+            ? {
+                registry_host: customImage.registry.host,
+                registry_username: customImage.registry.username,
+                registry_password: customImage.registry.password,
+              }
+            : {}),
+        }
+      : {
+          scope: "topology",
+          target_image: uniqueTargetIds.length
+            ? `topology:${uniqueTargetIds.join(",")}`
+            : "topology:all",
+          target_node_ids: uniqueTargetIds,
+          target_label:
+            targetLabel ||
+            (uniqueTargetIds.length
+              ? `${uniqueTargetIds.length} cible(s) sélectionnée(s)`
+              : "Topologie complète"),
+        };
 
     try {
       const response = await api.post<CreateScanResponse>("/scans", payload);
