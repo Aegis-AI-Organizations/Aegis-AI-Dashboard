@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ForgotPassword } from "../pages/ForgotPassword";
@@ -21,7 +27,9 @@ describe("ForgotPassword", () => {
     );
     expect(screen.getByLabelText("Adresse e-mail")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Envoyer le lien de réinitialisation" }),
+      screen.getByRole("button", {
+        name: "Envoyer le lien de réinitialisation",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -41,7 +49,9 @@ describe("ForgotPassword", () => {
     });
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: "Envoyer le lien de réinitialisation" }),
+        screen.getByRole("button", {
+          name: "Envoyer le lien de réinitialisation",
+        }),
       );
     });
 
@@ -71,7 +81,9 @@ describe("ForgotPassword", () => {
     });
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: "Envoyer le lien de réinitialisation" }),
+        screen.getByRole("button", {
+          name: "Envoyer le lien de réinitialisation",
+        }),
       );
     });
 

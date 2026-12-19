@@ -31,8 +31,8 @@ export const ForgotPassword: React.FC = () => {
       {submitted ? (
         <div className={css({ display: "grid", gap: "4" })}>
           <Note tone="info">
-            Si un compte existe avec cette adresse, un email de réinitialisation a
-            été envoyé.
+            Si un compte existe avec cette adresse, un email de réinitialisation
+            a été envoyé.
           </Note>
           <Link
             to="/login"
