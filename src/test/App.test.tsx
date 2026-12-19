@@ -33,6 +33,12 @@ vi.mock("../pages/Billing", () => ({
 vi.mock("../pages/Login", () => ({
   Login: () => <div>login-page</div>,
 }));
+vi.mock("../pages/ForgotPassword", () => ({
+  ForgotPassword: () => <div>forgot-password-page</div>,
+}));
+vi.mock("../pages/ResetPassword", () => ({
+  ResetPassword: () => <div>reset-password-page</div>,
+}));
 vi.mock("../pages/SetupPassword", () => ({
   SetupPassword: () => <div>setup-password-page</div>,
 }));
@@ -126,6 +132,24 @@ describe("App routes", () => {
     expect(
       await screen.findByText("company-settings-page"),
     ).toBeInTheDocument();
+  });
+
+  it("renders forgot-password as a public route", async () => {
+    render(
+      <MemoryRouter initialEntries={["/forgot-password"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("forgot-password-page")).toBeInTheDocument();
+  });
+
+  it("renders reset-password as a public route", async () => {
+    render(
+      <MemoryRouter initialEntries={["/reset-password?token=abc"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("reset-password-page")).toBeInTheDocument();
   });
 
   it("renders setup-password as a public route", async () => {

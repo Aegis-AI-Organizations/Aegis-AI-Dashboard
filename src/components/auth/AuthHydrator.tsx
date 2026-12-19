@@ -25,7 +25,9 @@ export const AuthHydrator: React.FC<AuthHydratorProps> = ({ children }) => {
     if (
       location.pathname === "/login" ||
       location.pathname === "/register" ||
-      location.pathname === "/setup-password"
+      location.pathname === "/setup-password" ||
+      location.pathname === "/forgot-password" ||
+      location.pathname === "/reset-password"
     ) {
       setHydrating(false);
       return;
