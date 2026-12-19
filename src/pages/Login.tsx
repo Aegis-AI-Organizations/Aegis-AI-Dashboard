@@ -110,6 +110,23 @@ export const Login: React.FC = () => {
             onToggleShow={() => setShowPassword(!showPassword)}
           />
         </Field>
+        <p
+          className={css({
+            textAlign: "right",
+            fontSize: "sm",
+          })}
+        >
+          <Link
+            to="/forgot-password"
+            className={css({
+              color: "fg2",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            })}
+          >
+            Mot de passe oublié ?
+          </Link>
+        </p>
         <Button
           type="submit"
           variant="primary"
