@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { AlertCircle, KeyRound } from "lucide-react";
 import { AuthShell } from "../components/AuthShell";
 import { Button, Field, Note, PasswordInput } from "../components/ui/kit";
@@ -148,6 +148,21 @@ export const ResetPassword: React.FC = () => {
         >
           Réinitialiser le mot de passe
         </Button>
+        {(error || !resetToken) && (
+          <Link
+            to="/forgot-password"
+            className={css({
+              mt: "2",
+              textAlign: "center",
+              fontSize: "sm",
+              color: "fg2",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            })}
+          >
+            Demander un nouveau lien
+          </Link>
+        )}
       </form>
     </AuthShell>
   );

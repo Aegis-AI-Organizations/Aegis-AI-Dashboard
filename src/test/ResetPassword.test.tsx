@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ResetPassword } from "../pages/ResetPassword";
 import { api } from "../api/Axios";
@@ -23,6 +23,9 @@ describe("ResetPassword", () => {
     expect(
       screen.getByText("Lien de réinitialisation invalide ou incomplet."),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Demander un nouveau lien" }),
+    ).toHaveAttribute("href", "/forgot-password");
   });
 
   it("resets the password and redirects to login", async () => {
@@ -30,7 +33,10 @@ describe("ResetPassword", () => {
 
     render(
       <MemoryRouter initialEntries={["/reset-password?token=reset_valid"]}>
-        <ResetPassword />
+        <Routes>
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/login" element={<div>login-page</div>} />
+        </Routes>
       </MemoryRouter>,
     );
 
@@ -54,6 +60,9 @@ describe("ResetPassword", () => {
       token: "reset_valid",
       password: "NewStrongPassword123!",
     });
+
+    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    expect(screen.getByText("login-page")).toBeInTheDocument();
   });
 
   it("shows an error when the reset token is rejected", async () => {
@@ -78,6 +87,10 @@ describe("ResetPassword", () => {
     await waitFor(() => {
       expect(screen.getByText("Lien invalide ou expiré.")).toBeInTheDocument();
     });
+
+    expect(
+      screen.getByRole("link", { name: "Demander un nouveau lien" }),
+    ).toHaveAttribute("href", "/forgot-password");
   });
 
   it("rejects mismatched password confirmation before calling the API", () => {
