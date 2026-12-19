@@ -95,7 +95,10 @@ export const AdminLayout: React.FC = () => {
         onClose={() => setMenuOpen(false)}
         onOpenSearch={openSearch}
       />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+      />
     </div>
   );
 };

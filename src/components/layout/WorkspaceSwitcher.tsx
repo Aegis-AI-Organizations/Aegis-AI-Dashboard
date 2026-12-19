@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, Check, ChevronDown, Globe, Lock, Search } from "lucide-react";
+import {
+  Building2,
+  Check,
+  ChevronDown,
+  Globe,
+  Lock,
+  Search,
+} from "lucide-react";
 import { css } from "styled-system/css";
 import { flex } from "styled-system/patterns";
 import { useAuthStore } from "../../store/AuthStore";
@@ -55,7 +62,9 @@ export const WorkspaceSwitcher: React.FC = () => {
         })}
       >
         <span className={css({ truncate: true })}>{activeName}</span>
-        <ChevronDown className={css({ w: "4", h: "4", color: "muted", flexShrink: 0 })} />
+        <ChevronDown
+          className={css({ w: "4", h: "4", color: "muted", flexShrink: 0 })}
+        />
       </button>
 
       {isOpen && (
@@ -84,7 +93,12 @@ export const WorkspaceSwitcher: React.FC = () => {
             })}
           >
             <Search
-              className={css({ w: "3.5", h: "3.5", color: "faint", flexShrink: 0 })}
+              className={css({
+                w: "3.5",
+                h: "3.5",
+                color: "faint",
+                flexShrink: 0,
+              })}
             />
             <input
               ref={filterRef}

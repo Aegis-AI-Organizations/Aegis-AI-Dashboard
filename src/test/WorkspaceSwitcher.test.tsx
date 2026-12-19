@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useNavigate } from "react-router-dom";
 import { WorkspaceSwitcher } from "../components/layout/WorkspaceSwitcher";
@@ -73,9 +79,9 @@ describe("WorkspaceSwitcher", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      within(
-        screen.getByRole("menuitem", { name: /Équipe/ }),
-      ).queryByLabelText("Espace actif"),
+      within(screen.getByRole("menuitem", { name: /Équipe/ })).queryByLabelText(
+        "Espace actif",
+      ),
     ).not.toBeInTheDocument();
   });
 
@@ -88,7 +94,9 @@ describe("WorkspaceSwitcher", () => {
     });
 
     expect(screen.getByText("Équipe")).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: /Perso/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: /Perso/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("switches workspace when a non-active entry is clicked", async () => {
@@ -117,7 +125,11 @@ describe("WorkspaceSwitcher", () => {
     render(<WorkspaceSwitcher />);
     fireEvent.click(screen.getByRole("button", { name: /Perso/ }));
 
-    expect(screen.queryByRole("button", { name: "Gérer les espaces" })).not.toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /Équipe/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Gérer les espaces" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: /Équipe/ }),
+    ).toBeInTheDocument();
   });
 });
