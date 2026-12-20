@@ -153,7 +153,6 @@ export const ResetPassword: React.FC = () => {
             to="/forgot-password"
             className={css({
               mt: "2",
-              textAlign: "center",
               fontSize: "sm",
               color: "fg2",
               textDecoration: "underline",

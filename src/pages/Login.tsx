@@ -112,7 +112,6 @@ export const Login: React.FC = () => {
         </Field>
         <p
           className={css({
-            textAlign: "right",
             fontSize: "sm",
           })}
         >

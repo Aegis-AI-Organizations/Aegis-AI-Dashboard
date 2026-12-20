@@ -37,7 +37,6 @@ export const ForgotPassword: React.FC = () => {
           <Link
             to="/login"
             className={css({
-              textAlign: "center",
               fontSize: "sm",
               color: "fg2",
               textDecoration: "underline",
@@ -70,7 +69,6 @@ export const ForgotPassword: React.FC = () => {
             to="/login"
             className={css({
               mt: "2",
-              textAlign: "center",
               fontSize: "sm",
               color: "fg2",
               textDecoration: "underline",
