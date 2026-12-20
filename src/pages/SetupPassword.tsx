@@ -5,9 +5,11 @@ import { AuthShell } from "../components/AuthShell";
 import {
   Button,
   CodeBlock,
+  Dot,
   Field,
   Note,
   PasswordInput,
+  text,
 } from "../components/ui/kit";
 import { api } from "../api/Axios";
 import { useAuthStore } from "../store/AuthStore";
@@ -29,6 +31,12 @@ export const SetupPassword: React.FC = () => {
   const setAuth = useAuthStore((s) => s.setAuth);
 
   const passwordError = useMemo(() => getPasswordError(password), [password]);
+  const passwordRules = [
+    { label: "8+ symb.", valid: password.length >= 8 },
+    { label: "Majuscule", valid: /[A-Z]/.test(password) },
+    { label: "Chiffre", valid: /[0-9]/.test(password) },
+    { label: "Spécial", valid: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
+  ];
   const canSubmit = Boolean(
     invitationToken &&
       password &&
@@ -153,6 +161,42 @@ export const SetupPassword: React.FC = () => {
             onToggleShow={toggleShow}
           />
         </Field>
+        <div className={css({ display: "grid", gap: "2" })}>
+          <h3 className={text.help}>Exigences de sécurité</h3>
+          <ul
+            className={css({
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "8px 20px",
+              listStyle: "none",
+              m: "0",
+              p: "0",
+            })}
+          >
+            {passwordRules.map((rule) => (
+              <li
+                key={rule.label}
+                className={css({
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "2",
+                  fontSize: "xs",
+                })}
+              >
+                <Dot tone={rule.valid ? "success" : "off"} />
+                <span
+                  className={
+                    rule.valid
+                      ? css({ color: "successInk" })
+                      : css({ color: "muted" })
+                  }
+                >
+                  {rule.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
         <Field
           label="Confirmer le mot de passe"
           htmlFor="confirm-password"
