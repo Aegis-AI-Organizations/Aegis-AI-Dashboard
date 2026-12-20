@@ -65,7 +65,7 @@ export const Login: React.FC = () => {
         <p>
           Difficulté d'accès ? Contactez votre administrateur ou{" "}
           <a
-            href="mailto:help@aegis-ai.com"
+            href="mailto:help@aegis-ai.fr"
             className={css({
               color: "fg2",
               textDecoration: "underline",
@@ -73,7 +73,7 @@ export const Login: React.FC = () => {
               _hover: { color: "fg" },
             })}
           >
-            help@aegis-ai.com
+            help@aegis-ai.fr
           </a>
           .
         </p>
