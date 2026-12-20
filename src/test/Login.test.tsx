@@ -150,8 +150,8 @@ describe("Login Page", () => {
         <Login />
       </MemoryRouter>,
     );
-    const link = screen.getByText("help@aegis-ai.fr");
-    expect(link).toHaveAttribute("href", "mailto:help@aegis-ai.fr");
+    const link = screen.getByText("contact@aegis-ai.fr");
+    expect(link).toHaveAttribute("href", "mailto:contact@aegis-ai.fr");
   });
   it("should have a link to the forgot-password page", () => {
     render(
