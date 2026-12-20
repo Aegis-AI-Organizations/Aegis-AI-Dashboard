@@ -29,7 +29,7 @@ export const ForgotPassword: React.FC = () => {
       description="Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation."
     >
       {submitted ? (
-        <div className={css({ display: "grid", gap: "4" })}>
+        <div className={css({ display: "grid", gap: "7" })}>
           <Note tone="info">
             Si un compte existe avec cette adresse, un email de réinitialisation
             a été envoyé.
