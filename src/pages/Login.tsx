@@ -139,7 +139,6 @@ export const Login: React.FC = () => {
         <p
           className={css({
             mt: "2",
-            textAlign: "center",
             fontSize: "sm",
             color: "fg2",
           })}
