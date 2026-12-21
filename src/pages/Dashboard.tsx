@@ -182,7 +182,7 @@ export const Dashboard: React.FC = () => {
         open={showTrailer}
         onClose={closeTrailer}
         title="Bienvenue sur Aegis AI"
-        size="lg"
+        size="full"
         closeLabel="Passer"
       >
         <video
@@ -191,7 +191,12 @@ export const Dashboard: React.FC = () => {
           muted
           controls
           onEnded={closeTrailer}
-          className={css({ w: "full", borderRadius: "md" })}
+          className={css({
+            w: "full",
+            h: "full",
+            objectFit: "cover",
+            bg: "black",
+          })}
         />
       </Dialog>
 

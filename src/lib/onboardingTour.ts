@@ -1,5 +1,6 @@
 import { driver, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
+import "./onboardingTour.css";
 import type { UserRole } from "../types/auth";
 
 const AGENT_MANAGEMENT_ROLES: UserRole[] = ["superadmin", "admin", "owner"];

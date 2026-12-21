@@ -422,7 +422,7 @@ describe("Dashboard page", () => {
         </MemoryRouter>,
       );
 
-      expect(screen.getByText("Bienvenue sur Aegis AI")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Passer" })).toBeInTheDocument();
       expect(document.querySelector("video")).not.toBeNull();
       expect(navigate).toHaveBeenCalledTimes(1);
       expect(navigate).toHaveBeenCalledWith(".", { replace: true });
@@ -433,9 +433,7 @@ describe("Dashboard page", () => {
       // No Escape held, so no keyup can race the tour: it starts immediately.
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
       expect(startOnboardingTour).toHaveBeenCalledWith("admin");
-      expect(
-        screen.queryByText("Bienvenue sur Aegis AI"),
-      ).not.toBeInTheDocument();
+      expect(document.querySelector("video")).toBeNull();
     });
 
     it("waits for the Escape keyup before starting the tour, exactly once", () => {
@@ -474,9 +472,7 @@ describe("Dashboard page", () => {
         </MemoryRouter>,
       );
 
-      expect(
-        screen.queryByText("Bienvenue sur Aegis AI"),
-      ).not.toBeInTheDocument();
+      expect(document.querySelector("video")).toBeNull();
       expect(navigate).not.toHaveBeenCalledWith(".", { replace: true });
       expect(startOnboardingTour).not.toHaveBeenCalled();
     });
