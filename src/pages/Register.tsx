@@ -57,7 +57,7 @@ export const Register: React.FC = () => {
       });
 
       setAuth(data.access_token, meResponse.data);
-      navigate("/", { replace: true });
+      navigate("/", { replace: true, state: { justRegistered: true } });
     } catch (err: any) {
       if (err.response?.status === 409) {
         setError("Cet email est déjà utilisé.");
