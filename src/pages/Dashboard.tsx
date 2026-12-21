@@ -70,10 +70,21 @@ export const Dashboard: React.FC = () => {
 
   const closeTrailer = () => {
     setShowTrailer(false);
-    // Defer so the tour (and its window keyup listener) starts after the
-    // Escape keyup that closed the dialog, which would otherwise destroy it.
+    // The tour's window keyup listener must not see the keyup of the Escape
+    // that closed the dialog (it would cancel the tour). Wait for the next
+    // keyup however long the key is held; the timeout covers close paths with
+    // no keyup (click on "Passer", video onEnded).
     const role = user?.role ?? "viewer";
-    setTimeout(() => startOnboardingTour(role), 0);
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      window.removeEventListener("keyup", start);
+      window.clearTimeout(fallback);
+      startOnboardingTour(role);
+    };
+    window.addEventListener("keyup", start, { once: true });
+    const fallback = window.setTimeout(start, 150);
   };
 
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(

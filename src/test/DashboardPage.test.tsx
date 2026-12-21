@@ -433,7 +433,8 @@ describe("Dashboard page", () => {
 
       // Deferred so the Escape keyup can't cancel the freshly started tour.
       expect(startOnboardingTour).not.toHaveBeenCalled();
-      vi.runAllTimers();
+      // No keyup follows a click, so the 150ms fallback starts the tour.
+      vi.advanceTimersByTime(150);
       vi.useRealTimers();
 
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
@@ -441,6 +442,33 @@ describe("Dashboard page", () => {
       expect(
         screen.queryByText("Bienvenue sur Aegis AI"),
       ).not.toBeInTheDocument();
+    });
+
+    it("waits for the Escape keyup before starting the tour, exactly once", () => {
+      render(
+        <MemoryRouter
+          initialEntries={[{ pathname: "/", state: { justRegistered: true } }]}
+        >
+          <Dashboard />
+        </MemoryRouter>,
+      );
+
+      vi.useFakeTimers();
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(startOnboardingTour).not.toHaveBeenCalled();
+
+      // Nothing starts before the keyup, and the old 0ms defer is gone.
+      vi.advanceTimersByTime(149);
+      expect(startOnboardingTour).not.toHaveBeenCalled();
+
+      fireEvent.keyUp(window, { key: "Escape" });
+      expect(startOnboardingTour).toHaveBeenCalledTimes(1);
+      expect(startOnboardingTour).toHaveBeenCalledWith("admin");
+
+      // The fallback timer must not start a second tour.
+      vi.runAllTimers();
+      vi.useRealTimers();
+      expect(startOnboardingTour).toHaveBeenCalledTimes(1);
     });
 
     it("never shows the trailer nor starts the tour without the state", () => {
