@@ -6,12 +6,14 @@ import {
   Compass,
   LogOut,
   MoreHorizontal,
+  Sparkles,
   User,
 } from "lucide-react";
 import { css, cx } from "styled-system/css";
 import { flex } from "styled-system/patterns";
 import { config } from "../../config";
 import { useAuthStore } from "../../store/AuthStore";
+import { useOnboardingStore } from "../../store/OnboardingStore";
 import { startOnboardingTour } from "../../lib/onboardingTour";
 import { getRoleLabel } from "../../utils/roleLabels";
 import { ProfileCircle } from "../ui/ProfileCircle";
@@ -135,6 +137,18 @@ export const UserMenu: React.FC<{ onNavigate?: () => void }> = ({
               <BookOpen className={iconClass} />
               Documentation
             </a>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
+                useOnboardingStore.getState().openIntro();
+              }}
+              className={itemClass}
+            >
+              <Sparkles className={iconClass} />
+              Revoir l&apos;introduction
+            </button>
             <button
               type="button"
               role="menuitem"

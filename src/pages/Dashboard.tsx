@@ -13,6 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { config } from "../config";
 import { startOnboardingTour } from "../lib/onboardingTour";
 import { useAuthStore } from "../store/AuthStore";
+import { useOnboardingStore } from "../store/OnboardingStore";
 import { formatScanTargetName } from "../utils/scanDisplay";
 
 import { css } from "styled-system/css";
@@ -68,9 +69,10 @@ export const Dashboard: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Tracks whether Escape is physically held, so closing the trailer with it
-  // can wait for its keyup. Capture phase: runs before the Dialog's own
-  // window keydown handler, so the ref is set by the time it closes.
+  // Tracks whether Escape is physically held, so starting the tour after the
+  // trailer → intro sequence can wait for its keyup. Capture phase: runs
+  // before the Dialog's own window keydown handler, so the ref is set by the
+  // time any dialog in the sequence closes.
   const escapeHeldRef = useRef(false);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -90,20 +92,26 @@ export const Dashboard: React.FC = () => {
   const closeTrailer = () => {
     setShowTrailer(false);
     const role = user?.role ?? "viewer";
-    if (escapeHeldRef.current) {
-      // The tour's window keyup listener must not see the keyup of the Escape
-      // that closed the dialog (it would cancel the tour): start only once it
-      // has been dispatched, however long the key is held.
-      const onKeyUp = (e: KeyboardEvent) => {
-        if (e.key !== "Escape") return;
-        window.removeEventListener("keyup", onKeyUp);
+    // The trailer hands off to the intro screen, not the tour directly: it
+    // is the intro's closing (skip, finish, or Escape) that must start the
+    // tour, so the escape-keyup guard is attached to that handoff instead.
+    useOnboardingStore.getState().openIntro(() => {
+      if (escapeHeldRef.current) {
+        // The tour's window keyup listener must not see the keyup of the
+        // Escape that closed the dialog (it would cancel the tour): start
+        // only once it has been dispatched, however long the key is held.
+        const onKeyUp = (e: KeyboardEvent) => {
+          if (e.key !== "Escape") return;
+          window.removeEventListener("keyup", onKeyUp);
+          startOnboardingTour(role);
+        };
+        window.addEventListener("keyup", onKeyUp);
+      } else {
+        // Click on "Passer" / "Commencer la visite guidée": no pending
+        // keyup to race against.
         startOnboardingTour(role);
-      };
-      window.addEventListener("keyup", onKeyUp);
-    } else {
-      // Click on "Passer" / video onEnded: no pending keyup to race against.
-      startOnboardingTour(role);
-    }
+      }
+    });
   };
 
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(

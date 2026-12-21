@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { css } from "styled-system/css";
 import { Button, Logo } from "../ui/kit";
+import { OnboardingIntro } from "../onboarding/OnboardingIntro";
 import { CommandPalette } from "./CommandPalette";
 import { MobileNav } from "./MobileNav";
 import { Sidebar } from "./Sidebar";
@@ -99,6 +100,7 @@ export const AdminLayout: React.FC = () => {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
       />
+      <OnboardingIntro />
     </div>
   );
 };

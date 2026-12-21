@@ -7,6 +7,11 @@ vi.mock("../lib/onboardingTour", () => ({
   startOnboardingTour: (...args: unknown[]) => startOnboardingTour(...args),
 }));
 
+const openIntro = vi.fn();
+vi.mock("../store/OnboardingStore", () => ({
+  useOnboardingStore: { getState: () => ({ openIntro }) },
+}));
+
 const mockUser = { name: "Alice", role: "admin" };
 vi.mock("../store/AuthStore", () => ({
   useAuthStore: (selector: (s: unknown) => unknown) =>
@@ -44,6 +49,32 @@ describe("UserMenu - visite guidée", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Visite guidée" }));
     expect(startOnboardingTour).toHaveBeenCalledTimes(1);
     expect(startOnboardingTour).toHaveBeenCalledWith("admin");
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("UserMenu - revoir l'introduction", () => {
+  beforeEach(() => openIntro.mockClear());
+
+  it("places 'Revoir l'introduction' between Documentation and Visite guidée", () => {
+    openMenu();
+    const items = screen.getAllByRole("menuitem");
+    const labels = items.map((i) => i.textContent?.trim());
+    const doc = labels.indexOf("Documentation");
+    const intro = labels.indexOf("Revoir l'introduction");
+    const tour = labels.indexOf("Visite guidée");
+    expect(intro).toBeGreaterThan(-1);
+    expect(doc).toBeLessThan(intro);
+    expect(intro).toBeLessThan(tour);
+  });
+
+  it("opens the intro standalone (no chained callback) and closes the menu", () => {
+    openMenu();
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Revoir l'introduction" }),
+    );
+    expect(openIntro).toHaveBeenCalledTimes(1);
+    expect(openIntro).toHaveBeenCalledWith();
     expect(screen.queryByRole("menu")).toBeNull();
   });
 });

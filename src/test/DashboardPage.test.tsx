@@ -24,6 +24,11 @@ vi.mock("../lib/onboardingTour", () => ({
   startOnboardingTour: (...args: unknown[]) => startOnboardingTour(...args),
 }));
 
+const openIntro = vi.fn();
+vi.mock("../store/OnboardingStore", () => ({
+  useOnboardingStore: { getState: () => ({ openIntro }) },
+}));
+
 vi.mock("../hooks/useScans", () => ({
   useScans: () => useScans(),
 }));
@@ -405,6 +410,7 @@ describe("Dashboard page", () => {
     beforeEach(() => {
       navigate.mockClear();
       startOnboardingTour.mockClear();
+      openIntro.mockClear();
       useScans.mockReturnValue({
         scans: [],
         isLoading: false,
@@ -413,7 +419,7 @@ describe("Dashboard page", () => {
       });
     });
 
-    it("shows the trailer, clears the state, and starts the tour on close", () => {
+    it("shows the trailer, clears the state, and opens the intro on close", () => {
       render(
         <MemoryRouter
           initialEntries={[{ pathname: "/", state: { justRegistered: true } }]}
@@ -426,14 +432,22 @@ describe("Dashboard page", () => {
       expect(document.querySelector("video")).not.toBeNull();
       expect(navigate).toHaveBeenCalledTimes(1);
       expect(navigate).toHaveBeenCalledWith(".", { replace: true });
-      expect(startOnboardingTour).not.toHaveBeenCalled();
+      expect(openIntro).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByRole("button", { name: "Passer" }));
 
-      // No Escape held, so no keyup can race the tour: it starts immediately.
+      // The trailer hands off to the intro, not the tour directly.
+      expect(document.querySelector("video")).toBeNull();
+      expect(openIntro).toHaveBeenCalledTimes(1);
+      expect(startOnboardingTour).not.toHaveBeenCalled();
+
+      // The intro (rendered elsewhere, in AdminLayout) closing in turn runs
+      // the callback the trailer handed it. No Escape held here, so no
+      // keyup can race the tour: it starts immediately.
+      const onIntroClose = openIntro.mock.calls[0][0];
+      onIntroClose();
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
       expect(startOnboardingTour).toHaveBeenCalledWith("admin");
-      expect(document.querySelector("video")).toBeNull();
     });
 
     it("waits for the Escape keyup before starting the tour, exactly once", () => {
@@ -447,6 +461,14 @@ describe("Dashboard page", () => {
 
       vi.useFakeTimers();
       fireEvent.keyDown(window, { key: "Escape" });
+      // Escape closed the trailer and handed off to the intro; that part
+      // isn't itself delayed.
+      expect(openIntro).toHaveBeenCalledTimes(1);
+
+      // The intro also closes while the same physical Escape press is
+      // still held down.
+      const onIntroClose = openIntro.mock.calls[0][0];
+      onIntroClose();
       expect(startOnboardingTour).not.toHaveBeenCalled();
 
       // However long the key is held, no timer starts the tour.
@@ -465,7 +487,7 @@ describe("Dashboard page", () => {
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
     });
 
-    it("never shows the trailer nor starts the tour without the state", () => {
+    it("never shows the trailer, opens no intro, and starts no tour without the state", () => {
       render(
         <MemoryRouter>
           <Dashboard />
@@ -474,6 +496,7 @@ describe("Dashboard page", () => {
 
       expect(document.querySelector("video")).toBeNull();
       expect(navigate).not.toHaveBeenCalledWith(".", { replace: true });
+      expect(openIntro).not.toHaveBeenCalled();
       expect(startOnboardingTour).not.toHaveBeenCalled();
     });
   });
