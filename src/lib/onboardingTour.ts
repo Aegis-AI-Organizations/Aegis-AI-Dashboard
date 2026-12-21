@@ -102,6 +102,12 @@ export const startOnboardingTour = (
     doneBtnText: "Terminer",
     progressText: "{{current}} sur {{total}}",
     closeBtnLabel: "Fermer",
+    // Matches the design tokens (theme/tokens.ts): radii.sm for the
+    // spotlight corners, the scrim color/opacity for the dimmed backdrop.
+    stageRadius: 9,
+    stagePadding: 6,
+    overlayColor: "oklch(5% 0.02 255)",
+    overlayOpacity: 0.65,
     steps: resolved.map((r) => r.step),
   });
 

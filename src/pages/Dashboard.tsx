@@ -189,7 +189,7 @@ export const Dashboard: React.FC = () => {
           src="/onboarding-trailer.mp4"
           autoPlay
           muted
-          controls
+          playsInline
           onEnded={closeTrailer}
           className={css({
             w: "full",
