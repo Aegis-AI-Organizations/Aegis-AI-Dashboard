@@ -19,6 +19,11 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
+const startOnboardingTour = vi.fn();
+vi.mock("../lib/onboardingTour", () => ({
+  startOnboardingTour: (...args: unknown[]) => startOnboardingTour(...args),
+}));
+
 vi.mock("../hooks/useScans", () => ({
   useScans: () => useScans(),
 }));
@@ -258,5 +263,56 @@ describe("Dashboard page", () => {
     );
 
     expect(screen.queryByText("launchpad-form")).not.toBeInTheDocument();
+  });
+
+  describe("post-registration trailer", () => {
+    beforeEach(() => {
+      navigate.mockClear();
+      startOnboardingTour.mockClear();
+      useScans.mockReturnValue({
+        scans: [],
+        isLoading: false,
+        error: null,
+        refetch: vi.fn(),
+      });
+    });
+
+    it("shows the trailer, clears the state, and starts the tour on close", () => {
+      render(
+        <MemoryRouter
+          initialEntries={[{ pathname: "/", state: { justRegistered: true } }]}
+        >
+          <Dashboard />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByText("Bienvenue sur Aegis AI")).toBeInTheDocument();
+      expect(document.querySelector("video")).not.toBeNull();
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledWith(".", { replace: true });
+      expect(startOnboardingTour).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole("button", { name: "Passer" }));
+
+      expect(startOnboardingTour).toHaveBeenCalledTimes(1);
+      expect(startOnboardingTour).toHaveBeenCalledWith("admin");
+      expect(
+        screen.queryByText("Bienvenue sur Aegis AI"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("never shows the trailer nor starts the tour without the state", () => {
+      render(
+        <MemoryRouter>
+          <Dashboard />
+        </MemoryRouter>,
+      );
+
+      expect(
+        screen.queryByText("Bienvenue sur Aegis AI"),
+      ).not.toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalledWith(".", { replace: true });
+      expect(startOnboardingTour).not.toHaveBeenCalled();
+    });
   });
 });

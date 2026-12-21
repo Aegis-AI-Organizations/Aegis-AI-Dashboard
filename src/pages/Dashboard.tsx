@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { LaunchpadForm } from "../components/LaunchpadForm";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useScans } from "../hooks/useScans";
@@ -8,9 +8,10 @@ import {
   RadioTower,
   ShieldAlert,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { config } from "../config";
+import { startOnboardingTour } from "../lib/onboardingTour";
 import { useAuthStore } from "../store/AuthStore";
 import { formatScanTargetName } from "../utils/scanDisplay";
 
@@ -21,6 +22,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  Dialog,
   Dot,
   EmptyState,
   Kpi,
@@ -51,6 +53,25 @@ export const Dashboard: React.FC = () => {
   } = useAgentStatus();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const location = useLocation();
+  const [showTrailer, setShowTrailer] = useState(false);
+
+  // Read the post-registration flag once on mount, then clear the history
+  // state so a refresh never replays the trailer.
+  useEffect(() => {
+    if (
+      (location.state as { justRegistered?: boolean } | null)?.justRegistered
+    ) {
+      setShowTrailer(true);
+      navigate(".", { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const closeTrailer = () => {
+    setShowTrailer(false);
+    startOnboardingTour(user?.role ?? "viewer");
+  };
 
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(
     user?.role || "",
@@ -69,6 +90,23 @@ export const Dashboard: React.FC = () => {
 
   return (
     <Page>
+      <Dialog
+        open={showTrailer}
+        onClose={closeTrailer}
+        title="Bienvenue sur Aegis AI"
+        size="lg"
+        closeLabel="Passer"
+      >
+        <video
+          src="/onboarding-trailer.mp4"
+          autoPlay
+          muted
+          controls
+          onEnded={closeTrailer}
+          className={css({ w: "full", borderRadius: "md" })}
+        />
+      </Dialog>
+
       <PageHeader
         title="Tableau de bord"
         description="Vue d'ensemble de votre sécurité et de vos pentests."
