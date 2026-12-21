@@ -48,7 +48,8 @@ export const buildTourSteps = (role: UserRole): DriveStep[] => {
       element: "[data-tour='recent-scans']",
       popover: {
         title: "Vos derniers pentests",
-        description: "Retrouvez l'historique et les résultats de vos scans ici.",
+        description:
+          "Retrouvez l'historique et les résultats de vos scans ici.",
       },
     },
     {
@@ -64,14 +65,48 @@ export const buildTourSteps = (role: UserRole): DriveStep[] => {
   return steps;
 };
 
-export const startOnboardingTour = (role: UserRole) => {
+/**
+ * First match of `selector` that is actually rendered. Hidden copies (e.g. the
+ * desktop sidebar below the md breakpoint) are mounted but display:none, so
+ * they have no client rects and are skipped.
+ */
+export const findVisibleElement = (selector: string): Element | null => {
+  for (const el of document.querySelectorAll(selector)) {
+    if (el.getClientRects().length > 0) return el;
+  }
+  return null;
+};
+
+const stepKey = (step: DriveStep): string | undefined =>
+  typeof step.element === "string"
+    ? /data-tour='([^']+)'/.exec(step.element)?.[1]
+    : undefined;
+
+export const startOnboardingTour = (
+  role: UserRole,
+  options?: { startAt?: string },
+) => {
+  const resolved: Array<{ key: string | undefined; step: DriveStep }> = [];
+  for (const step of buildTourSteps(role)) {
+    if (typeof step.element !== "string") continue;
+    const el = findVisibleElement(step.element);
+    if (el)
+      resolved.push({ key: stepKey(step), step: { ...step, element: el } });
+  }
+
   const driverObj = driver({
     showProgress: true,
-    steps: buildTourSteps(role).filter(
-      (step) =>
-        typeof step.element === "string" &&
-        document.querySelector(step.element) !== null,
-    ),
+    nextBtnText: "Suivant",
+    prevBtnText: "Précédent",
+    doneBtnText: "Terminer",
+    progressText: "{{current}} sur {{total}}",
+    closeBtnLabel: "Fermer",
+    steps: resolved.map((r) => r.step),
   });
-  driverObj.drive();
+
+  const startIndex = options?.startAt
+    ? resolved.findIndex((r) => r.key === options.startAt)
+    : -1;
+  if (startIndex >= 0) driverObj.drive(startIndex);
+  else driverObj.drive();
 };

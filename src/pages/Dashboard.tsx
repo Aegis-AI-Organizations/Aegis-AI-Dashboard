@@ -70,7 +70,10 @@ export const Dashboard: React.FC = () => {
 
   const closeTrailer = () => {
     setShowTrailer(false);
-    startOnboardingTour(user?.role ?? "viewer");
+    // Defer so the tour (and its window keyup listener) starts after the
+    // Escape keyup that closed the dialog, which would otherwise destroy it.
+    const role = user?.role ?? "viewer";
+    setTimeout(() => startOnboardingTour(role), 0);
   };
 
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(
@@ -106,15 +109,24 @@ export const Dashboard: React.FC = () => {
       key: "first-scan",
       label: "Lancer un premier scan",
       done: scans.length > 0,
-      action: (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => startOnboardingTour(user?.role ?? "viewer")}
-        >
-          Voir comment faire
-        </Button>
-      ),
+      action:
+        agentSummary.total_agents === 0 ? (
+          <span className={css({ fontSize: "xs", color: "muted" })}>
+            Nécessite un agent connecté
+          </span>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              startOnboardingTour(user?.role ?? "viewer", {
+                startAt: "new-scan",
+              })
+            }
+          >
+            Voir comment faire
+          </Button>
+        ),
     },
   ].filter(Boolean) as Array<{
     key: string;
@@ -123,6 +135,8 @@ export const Dashboard: React.FC = () => {
     action: React.ReactNode;
   }>;
 
+  const checklistReady =
+    !isLoading && !isAgentStatusLoading && !error && !agentStatusError;
   const visibleChecklistItems = checklistItems.filter((item) => !item.done);
 
   // Take the top 3 most recent scans
@@ -242,36 +256,38 @@ export const Dashboard: React.FC = () => {
         )}
       </section>
 
-      {checklistItems.length > 0 && visibleChecklistItems.length > 0 && (
-        <Card>
-          <CardHeader
-            title="Pour bien démarrer"
-            sub="Quelques étapes pour profiter pleinement d'Aegis AI."
-          />
-          <CardBody>
-            <div className={css({ display: "grid", gap: "3" })}>
-              {checklistItems.map((item) => (
-                <div
-                  key={item.key}
-                  className={css({
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "3",
-                    opacity: item.done ? 0.5 : 1,
-                  })}
-                >
-                  <span className={withDot}>
-                    <Dot tone={item.done ? "success" : "off"} />
-                    <span>{item.label}</span>
-                  </span>
-                  {!item.done && item.action}
-                </div>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-      )}
+      {checklistReady &&
+        checklistItems.length > 0 &&
+        visibleChecklistItems.length > 0 && (
+          <Card>
+            <CardHeader
+              title="Pour bien démarrer"
+              sub="Quelques étapes pour profiter pleinement d'Aegis AI."
+            />
+            <CardBody>
+              <div className={css({ display: "grid", gap: "3" })}>
+                {checklistItems.map((item) => (
+                  <div
+                    key={item.key}
+                    className={css({
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "3",
+                      opacity: item.done ? 0.5 : 1,
+                    })}
+                  >
+                    <span className={withDot}>
+                      <Dot tone={item.done ? "success" : "off"} />
+                      <span>{item.label}</span>
+                    </span>
+                    {!item.done && item.action}
+                  </div>
+                ))}
+              </div>
+            </CardBody>
+          </Card>
+        )}
 
       <div
         className={css({

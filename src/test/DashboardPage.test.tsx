@@ -306,12 +306,10 @@ describe("Dashboard page", () => {
     it("shows both unchecked items for an admin with nothing done", () => {
       setup("admin", 0, []);
       expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
-      expect(
-        screen.getByText("Lancer un premier scan"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getAllByText("Déployer un agent").length,
-      ).toBeGreaterThan(0);
+      expect(screen.getByText("Lancer un premier scan")).toBeInTheDocument();
+      expect(screen.getAllByText("Déployer un agent").length).toBeGreaterThan(
+        0,
+      );
     });
 
     it("hides the card when everything is done", () => {
@@ -329,6 +327,68 @@ describe("Dashboard page", () => {
       expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
       expect(screen.getByText("Lancer un premier scan")).toBeInTheDocument();
       expect(screen.queryByText("Déployer un agent")).not.toBeInTheDocument();
+    });
+
+    it("starts the tour at the new-scan step from the scan item", () => {
+      startOnboardingTour.mockClear();
+      setup("operateur", 1, []);
+      fireEvent.click(
+        screen.getByRole("button", { name: "Voir comment faire" }),
+      );
+      expect(startOnboardingTour).toHaveBeenCalledWith("operateur", {
+        startAt: "new-scan",
+      });
+    });
+
+    it("shows a hint instead of a button when no agent is connected", () => {
+      setup("operateur", 0, []);
+      expect(
+        screen.getByText("Nécessite un agent connecté"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Voir comment faire" }),
+      ).not.toBeInTheDocument();
+    });
+
+    const renderWith = (
+      agents: Record<string, unknown>,
+      scansState: Record<string, unknown>,
+    ) => {
+      mockAuthState = { user: { id: "1", role: "admin" } };
+      useAgentStatus.mockReturnValue({
+        summary: {
+          total_agents: 0,
+          active_agents: 0,
+          inactive_agents: 0,
+          last_seen: null,
+        },
+        isLoading: false,
+        error: null,
+        refetch: vi.fn(),
+        ...agents,
+      });
+      useScans.mockReturnValue({
+        scans: [],
+        isLoading: false,
+        error: null,
+        refetch: vi.fn(),
+        ...scansState,
+      });
+      render(
+        <MemoryRouter>
+          <Dashboard />
+        </MemoryRouter>,
+      );
+    };
+
+    it.each([
+      ["scans loading", {}, { isLoading: true }],
+      ["agents loading", { isLoading: true }, {}],
+      ["scans error", {}, { error: new Error("x") }],
+      ["agents error", { error: new Error("x") }, {}],
+    ])("does not render the checklist while %s", (_n, agents, scansState) => {
+      renderWith(agents, scansState);
+      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
     });
 
     it("links the deploy action to the agent install docs", () => {
@@ -368,7 +428,13 @@ describe("Dashboard page", () => {
       expect(navigate).toHaveBeenCalledWith(".", { replace: true });
       expect(startOnboardingTour).not.toHaveBeenCalled();
 
+      vi.useFakeTimers();
       fireEvent.click(screen.getByRole("button", { name: "Passer" }));
+
+      // Deferred so the Escape keyup can't cancel the freshly started tour.
+      expect(startOnboardingTour).not.toHaveBeenCalled();
+      vi.runAllTimers();
+      vi.useRealTimers();
 
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
       expect(startOnboardingTour).toHaveBeenCalledWith("admin");
