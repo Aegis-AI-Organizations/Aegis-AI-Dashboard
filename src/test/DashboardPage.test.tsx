@@ -265,6 +265,82 @@ describe("Dashboard page", () => {
     expect(screen.queryByText("launchpad-form")).not.toBeInTheDocument();
   });
 
+  describe("getting-started checklist", () => {
+    const setup = (
+      role: string,
+      totalAgents: number,
+      scans: Array<Record<string, unknown>>,
+    ) => {
+      mockAuthState = { user: { id: "1", role } };
+      useAgentStatus.mockReturnValue({
+        summary: {
+          total_agents: totalAgents,
+          active_agents: totalAgents,
+          inactive_agents: 0,
+          last_seen: null,
+        },
+        isLoading: false,
+        error: null,
+        refetch: vi.fn(),
+      });
+      useScans.mockReturnValue({
+        scans,
+        isLoading: false,
+        error: null,
+        refetch: vi.fn(),
+      });
+      render(
+        <MemoryRouter>
+          <Dashboard />
+        </MemoryRouter>,
+      );
+    };
+    const aScan = {
+      id: "scan-1",
+      temporal_workflow_id: "wf-1",
+      target_image: "nginx:latest",
+      status: "RUNNING",
+      started_at: "2025-01-01T00:00:00.000Z",
+    };
+
+    it("shows both unchecked items for an admin with nothing done", () => {
+      setup("admin", 0, []);
+      expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
+      expect(
+        screen.getByText("Lancer un premier scan"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByText("Déployer un agent").length,
+      ).toBeGreaterThan(0);
+    });
+
+    it("hides the card when everything is done", () => {
+      setup("admin", 2, [aScan]);
+      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
+    });
+
+    it("hides the card for a viewer", () => {
+      setup("viewer", 0, []);
+      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
+    });
+
+    it("shows only the scan item for an operateur with no scans", () => {
+      setup("operateur", 1, []);
+      expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
+      expect(screen.getByText("Lancer un premier scan")).toBeInTheDocument();
+      expect(screen.queryByText("Déployer un agent")).not.toBeInTheDocument();
+    });
+
+    it("links the deploy action to the agent install docs", () => {
+      setup("admin", 0, []);
+      const link = screen.getByRole("link", { name: /^Déployer un agent/ });
+      expect(link).toHaveAttribute(
+        "href",
+        "https://aegis-ai-organizations.github.io/Aegis-AI-Documentation/docs/Agent/install-infrastructure",
+      );
+    });
+  });
+
   describe("post-registration trailer", () => {
     beforeEach(() => {
       navigate.mockClear();

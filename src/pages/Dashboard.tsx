@@ -81,6 +81,50 @@ export const Dashboard: React.FC = () => {
     "",
   )}/docs/Agent/install-infrastructure`;
 
+  const canManageAgents = ["superadmin", "admin", "owner"].includes(
+    user?.role || "",
+  );
+
+  const checklistItems = [
+    canManageAgents && {
+      key: "deploy-agent",
+      label: "Déployer un agent",
+      done: agentSummary.total_agents > 0,
+      action: (
+        <a
+          href={agentInstallDocsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={button({ variant: "secondary", size: "sm" })}
+        >
+          Déployer un agent
+          <ExternalLink aria-hidden="true" />
+        </a>
+      ),
+    },
+    canScan && {
+      key: "first-scan",
+      label: "Lancer un premier scan",
+      done: scans.length > 0,
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => startOnboardingTour(user?.role ?? "viewer")}
+        >
+          Voir comment faire
+        </Button>
+      ),
+    },
+  ].filter(Boolean) as Array<{
+    key: string;
+    label: string;
+    done: boolean;
+    action: React.ReactNode;
+  }>;
+
+  const visibleChecklistItems = checklistItems.filter((item) => !item.done);
+
   // Take the top 3 most recent scans
   const recentScans = scans.slice(0, 3);
 
@@ -197,6 +241,37 @@ export const Dashboard: React.FC = () => {
           </div>
         )}
       </section>
+
+      {checklistItems.length > 0 && visibleChecklistItems.length > 0 && (
+        <Card>
+          <CardHeader
+            title="Pour bien démarrer"
+            sub="Quelques étapes pour profiter pleinement d'Aegis AI."
+          />
+          <CardBody>
+            <div className={css({ display: "grid", gap: "3" })}>
+              {checklistItems.map((item) => (
+                <div
+                  key={item.key}
+                  className={css({
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "3",
+                    opacity: item.done ? 0.5 : 1,
+                  })}
+                >
+                  <span className={withDot}>
+                    <Dot tone={item.done ? "success" : "off"} />
+                    <span>{item.label}</span>
+                  </span>
+                  {!item.done && item.action}
+                </div>
+              ))}
+            </div>
+          </CardBody>
+        </Card>
+      )}
 
       <div
         className={css({
