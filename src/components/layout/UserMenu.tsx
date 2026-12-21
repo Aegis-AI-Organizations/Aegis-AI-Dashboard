@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Building2,
   BookOpen,
+  Compass,
   LogOut,
   MoreHorizontal,
   User,
@@ -11,6 +12,7 @@ import { css, cx } from "styled-system/css";
 import { flex } from "styled-system/patterns";
 import { config } from "../../config";
 import { useAuthStore } from "../../store/AuthStore";
+import { startOnboardingTour } from "../../lib/onboardingTour";
 import { getRoleLabel } from "../../utils/roleLabels";
 import { ProfileCircle } from "../ui/ProfileCircle";
 import { ConfirmationModal } from "../ui/ConfirmationModal";
@@ -133,6 +135,18 @@ export const UserMenu: React.FC<{ onNavigate?: () => void }> = ({
               <BookOpen className={iconClass} />
               Documentation
             </a>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
+                startOnboardingTour(user.role);
+              }}
+              className={itemClass}
+            >
+              <Compass className={iconClass} />
+              Visite guidée
+            </button>
           </div>
 
           <div
