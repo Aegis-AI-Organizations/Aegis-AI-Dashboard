@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { LaunchpadForm } from "../components/LaunchpadForm";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useScans } from "../hooks/useScans";
@@ -68,23 +68,42 @@ export const Dashboard: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Tracks whether Escape is physically held, so closing the trailer with it
+  // can wait for its keyup. Capture phase: runs before the Dialog's own
+  // window keydown handler, so the ref is set by the time it closes.
+  const escapeHeldRef = useRef(false);
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") escapeHeldRef.current = true;
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === "Escape") escapeHeldRef.current = false;
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+    };
+  }, []);
+
   const closeTrailer = () => {
     setShowTrailer(false);
-    // The tour's window keyup listener must not see the keyup of the Escape
-    // that closed the dialog (it would cancel the tour). Wait for the next
-    // keyup however long the key is held; the timeout covers close paths with
-    // no keyup (click on "Passer", video onEnded).
     const role = user?.role ?? "viewer";
-    let started = false;
-    const start = () => {
-      if (started) return;
-      started = true;
-      window.removeEventListener("keyup", start);
-      window.clearTimeout(fallback);
+    if (escapeHeldRef.current) {
+      // The tour's window keyup listener must not see the keyup of the Escape
+      // that closed the dialog (it would cancel the tour): start only once it
+      // has been dispatched, however long the key is held.
+      const onKeyUp = (e: KeyboardEvent) => {
+        if (e.key !== "Escape") return;
+        window.removeEventListener("keyup", onKeyUp);
+        startOnboardingTour(role);
+      };
+      window.addEventListener("keyup", onKeyUp);
+    } else {
+      // Click on "Passer" / video onEnded: no pending keyup to race against.
       startOnboardingTour(role);
-    };
-    window.addEventListener("keyup", start, { once: true });
-    const fallback = window.setTimeout(start, 150);
+    }
   };
 
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(

@@ -428,15 +428,9 @@ describe("Dashboard page", () => {
       expect(navigate).toHaveBeenCalledWith(".", { replace: true });
       expect(startOnboardingTour).not.toHaveBeenCalled();
 
-      vi.useFakeTimers();
       fireEvent.click(screen.getByRole("button", { name: "Passer" }));
 
-      // Deferred so the Escape keyup can't cancel the freshly started tour.
-      expect(startOnboardingTour).not.toHaveBeenCalled();
-      // No keyup follows a click, so the 150ms fallback starts the tour.
-      vi.advanceTimersByTime(150);
-      vi.useRealTimers();
-
+      // No Escape held, so no keyup can race the tour: it starts immediately.
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
       expect(startOnboardingTour).toHaveBeenCalledWith("admin");
       expect(
@@ -457,17 +451,19 @@ describe("Dashboard page", () => {
       fireEvent.keyDown(window, { key: "Escape" });
       expect(startOnboardingTour).not.toHaveBeenCalled();
 
-      // Nothing starts before the keyup, and the old 0ms defer is gone.
-      vi.advanceTimersByTime(149);
+      // However long the key is held, no timer starts the tour.
+      vi.advanceTimersByTime(500);
+      vi.runAllTimers();
       expect(startOnboardingTour).not.toHaveBeenCalled();
 
       fireEvent.keyUp(window, { key: "Escape" });
+      vi.useRealTimers();
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
       expect(startOnboardingTour).toHaveBeenCalledWith("admin");
 
-      // The fallback timer must not start a second tour.
-      vi.runAllTimers();
-      vi.useRealTimers();
+      // A later keyup must not start a second tour.
+      fireEvent.keyDown(window, { key: "Escape" });
+      fireEvent.keyUp(window, { key: "Escape" });
       expect(startOnboardingTour).toHaveBeenCalledTimes(1);
     });
 
