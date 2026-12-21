@@ -172,7 +172,7 @@ export const Dashboard: React.FC = () => {
         })}
       >
         {canScan && !isAgentStatusLoading && agentSummary.total_agents > 0 && (
-          <Card>
+          <Card data-tour="new-scan">
             <CardHeader
               title="Nouvelle analyse"
               sub="Choisissez les composants à tester, ou lancez sur toute la topologie."
@@ -183,7 +183,7 @@ export const Dashboard: React.FC = () => {
           </Card>
         )}
 
-        <Card>
+        <Card data-tour="recent-scans">
           <CardHeader title="Derniers pentests">
             <Button
               variant="ghost"

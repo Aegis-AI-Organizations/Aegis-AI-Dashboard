@@ -159,6 +159,7 @@ export const UserMenu: React.FC<{ onNavigate?: () => void }> = ({
 
       <button
         type="button"
+        data-tour="user-menu"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((v) => !v)}

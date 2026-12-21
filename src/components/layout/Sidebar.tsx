@@ -45,6 +45,7 @@ export const SidebarContent: React.FC<{
       </div>
       <button
         type="button"
+        data-tour="search"
         onClick={onOpenSearch}
         className={flex({
           align: "center",
@@ -85,6 +86,7 @@ export const SidebarContent: React.FC<{
         {navItemsFor(user?.role).map((item) => (
           <NavLink
             key={item.path}
+            {...(item.path === "/agents" ? { "data-tour": "nav-agents" } : {})}
             to={item.path}
             end={item.path === "/"}
             onClick={onNavigate}
