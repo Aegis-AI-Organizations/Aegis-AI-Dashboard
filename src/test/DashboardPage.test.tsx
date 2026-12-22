@@ -309,13 +309,16 @@ describe("Dashboard page", () => {
       started_at: "2025-01-01T00:00:00.000Z",
     };
 
-    it("shows both unchecked items for an admin with nothing done", () => {
+    it("hides the card while no agent is connected (the empty state above already covers it)", () => {
       setup("admin", 0, []);
+      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
+    });
+
+    it("shows the scan item for an admin once an agent exists", () => {
+      setup("admin", 1, []);
       expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
       expect(screen.getByText("Lancer un premier scan")).toBeInTheDocument();
-      expect(screen.getAllByText("Déployer un agent").length).toBeGreaterThan(
-        0,
-      );
+      expect(screen.queryByText("Déployer un agent")).not.toBeInTheDocument();
     });
 
     it("hides the card when everything is done", () => {
@@ -344,16 +347,6 @@ describe("Dashboard page", () => {
       expect(startOnboardingTour).toHaveBeenCalledWith("operateur", {
         startAt: "new-scan",
       });
-    });
-
-    it("shows a hint instead of a button when no agent is connected", () => {
-      setup("operateur", 0, []);
-      expect(
-        screen.getByText("Nécessite un agent connecté"),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: "Voir comment faire" }),
-      ).not.toBeInTheDocument();
     });
 
     const renderWith = (
@@ -395,15 +388,6 @@ describe("Dashboard page", () => {
     ])("does not render the checklist while %s", (_n, agents, scansState) => {
       renderWith(agents, scansState);
       expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
-    });
-
-    it("links the deploy action to the agent install docs", () => {
-      setup("admin", 0, []);
-      const link = screen.getByRole("link", { name: /^Déployer un agent/ });
-      expect(link).toHaveAttribute(
-        "href",
-        "https://aegis-ai-organizations.github.io/Aegis-AI-Documentation/docs/Agent/install-infrastructure",
-      );
     });
   });
 

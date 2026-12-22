@@ -79,49 +79,27 @@ export const Dashboard: React.FC = () => {
     "",
   )}/docs/Agent/install-infrastructure`;
 
-  const canManageAgents = ["superadmin", "admin", "owner"].includes(
-    user?.role || "",
-  );
-
+  // Deploying an agent already has its own CTA in the empty state above,
+  // so the checklist (gated on an agent existing, see below) only ever
+  // needs to cover what comes after that.
   const checklistItems = [
-    canManageAgents && {
-      key: "deploy-agent",
-      label: "Déployer un agent",
-      done: agentSummary.total_agents > 0,
-      action: (
-        <a
-          href={agentInstallDocsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={button({ variant: "secondary", size: "sm" })}
-        >
-          Déployer un agent
-          <ExternalLink aria-hidden="true" />
-        </a>
-      ),
-    },
     canScan && {
       key: "first-scan",
       label: "Lancer un premier scan",
       done: scans.length > 0,
-      action:
-        agentSummary.total_agents === 0 ? (
-          <span className={css({ fontSize: "xs", color: "muted" })}>
-            Nécessite un agent connecté
-          </span>
-        ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() =>
-              startOnboardingTour(user?.role ?? "viewer", {
-                startAt: "new-scan",
-              })
-            }
-          >
-            Voir comment faire
-          </Button>
-        ),
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() =>
+            startOnboardingTour(user?.role ?? "viewer", {
+              startAt: "new-scan",
+            })
+          }
+        >
+          Voir comment faire
+        </Button>
+      ),
     },
   ].filter(Boolean) as Array<{
     key: string;
@@ -235,7 +213,11 @@ export const Dashboard: React.FC = () => {
         )}
       </section>
 
+      {/* The "deploy an agent" empty state above already carries that CTA,
+          so the checklist only adds value once an agent exists (for the
+          remaining steps, e.g. "Lancer un premier scan"). */}
       {checklistReady &&
+        agentSummary.total_agents > 0 &&
         checklistItems.length > 0 &&
         visibleChecklistItems.length > 0 && (
           <Card>
@@ -253,6 +235,7 @@ export const Dashboard: React.FC = () => {
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: "3",
+                      maxW: "560px",
                       opacity: item.done ? 0.5 : 1,
                     })}
                   >
