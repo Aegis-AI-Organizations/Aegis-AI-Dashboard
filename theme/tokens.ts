@@ -65,4 +65,7 @@ export const animations = defineTokens.animations({
   drawerIn: { value: "drawerIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)" },
   shimmer: { value: "shimmer 1.6s linear infinite" },
   live: { value: "live 2s cubic-bezier(0.16, 1, 0.3, 1) infinite" },
+  slideFadeIn: { value: "slideFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)" },
+  growWidth: { value: "growWidth 5000ms linear forwards" },
+  glow: { value: "glow 10s ease-in-out infinite" },
 });
