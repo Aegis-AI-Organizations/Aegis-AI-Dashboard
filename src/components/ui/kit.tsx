@@ -674,7 +674,11 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
           zIndex: "100",
           display: "flex",
           bg: "scrim",
-          animation: "fadeIn",
+          // size:"full" panels are already fully opaque and cover the
+          // viewport, so fading this backdrop in just lets the page behind
+          // flash through for a moment as it (and the panel's own popIn)
+          // animate from transparent — skip it for a seamless takeover.
+          animation: kind === "dialog" && size === "full" ? "none" : "fadeIn",
         }),
         kind === "dialog"
           ? css({
@@ -708,7 +712,10 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
             color: "fg",
           }),
           kind === "dialog"
-            ? css({ maxH: "calc(100dvh - 32px)", animation: "popIn" })
+            ? css({
+                maxH: "calc(100dvh - 32px)",
+                animation: size === "full" ? "none" : "popIn",
+              })
             : css({ h: "full", animation: "drawerIn" }),
           kind === "dialog" && size === "sm" && css({ maxW: "460px" }),
           kind === "dialog" && size === "md" && css({ maxW: "600px" }),
