@@ -2,22 +2,15 @@ import React, { useEffect } from "react";
 import { LaunchpadForm } from "../components/LaunchpadForm";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useScans } from "../hooks/useScans";
-import {
-  ChevronRight,
-  ExternalLink,
-  RadioTower,
-  ShieldAlert,
-} from "lucide-react";
+import { ChevronRight, RadioTower, ShieldAlert } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { config } from "../config";
 import { startOnboardingTour } from "../lib/onboardingTour";
 import { useAuthStore } from "../store/AuthStore";
 import { useOnboardingStore } from "../store/OnboardingStore";
 import { formatScanTargetName } from "../utils/scanDisplay";
 
 import { css } from "styled-system/css";
-import { button } from "styled-system/recipes";
 import {
   Button,
   Card,
@@ -74,10 +67,12 @@ export const Dashboard: React.FC = () => {
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(
     user?.role || "",
   );
-  const agentInstallDocsUrl = `${config.docsBaseUrl.replace(
-    /\/$/,
-    "",
-  )}/docs/Agent/install-infrastructure`;
+  // Mirrors the isOwner / canManageClientAgents split on the /agents page:
+  // only these roles have anything to see there, so only they get the
+  // "État des agents" card and its "Déployer son premier agent" link.
+  const canManageAgents = ["owner", "admin", "superadmin"].includes(
+    user?.role || "",
+  );
 
   // Deploying an agent already has its own CTA in the empty state above,
   // so the checklist (gated on an agent existing, see below) only ever
@@ -127,91 +122,93 @@ export const Dashboard: React.FC = () => {
         description="Vue d'ensemble de votre sécurité et de vos pentests."
       />
 
-      <section
-        aria-label="État des agents"
-        className={css({ display: "grid", gap: "3" })}
-      >
-        <h2 className={text.card}>État des agents</h2>
-        {isAgentStatusLoading ? (
-          <Card>
-            <SkeletonRows rows={2} label="Chargement des agents..." />
-          </Card>
-        ) : agentStatusError ? (
-          <Note tone="danger">
-            Impossible de charger l&apos;état des agents.
-          </Note>
-        ) : agentSummary.total_agents === 0 ? (
-          <Card>
-            <EmptyState
-              icon={RadioTower}
-              title="Aucun agent connecté"
-              actions={
-                <a
-                  href={agentInstallDocsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={button({ variant: "secondary" })}
-                >
-                  Déployer son premier agent
-                  <ExternalLink aria-hidden="true" />
-                </a>
-              }
+      {canManageAgents && (
+        <section
+          aria-label="État des agents"
+          className={css({ display: "grid", gap: "3" })}
+        >
+          <h2 className={text.card}>État des agents</h2>
+          {isAgentStatusLoading ? (
+            <Card>
+              <SkeletonRows rows={2} label="Chargement des agents..." />
+            </Card>
+          ) : agentStatusError ? (
+            <Note tone="danger">
+              Impossible de charger l&apos;état des agents.
+            </Note>
+          ) : agentSummary.total_agents === 0 ? (
+            <Card>
+              <EmptyState
+                icon={RadioTower}
+                title="Aucun agent connecté"
+                actions={
+                  <Button
+                    variant="secondary"
+                    onClick={() => navigate("/agents")}
+                  >
+                    Déployer son premier agent
+                  </Button>
+                }
+              >
+                Installez un agent sur votre infrastructure pour découvrir ce
+                qui peut être testé.
+              </EmptyState>
+            </Card>
+          ) : (
+            <div
+              className={css({
+                display: "grid",
+                gap: "4",
+                gridTemplateColumns: {
+                  base: "repeat(2, minmax(0, 1fr))",
+                  lg: "repeat(4, minmax(0, 1fr))",
+                },
+              })}
             >
-              Installez un agent sur votre infrastructure pour découvrir ce qui
-              peut être testé.
-            </EmptyState>
-          </Card>
-        ) : (
-          <div
-            className={css({
-              display: "grid",
-              gap: "4",
-              gridTemplateColumns: {
-                base: "repeat(2, minmax(0, 1fr))",
-                lg: "repeat(4, minmax(0, 1fr))",
-              },
-            })}
-          >
-            <Kpi label="Agents déployés" value={agentSummary.total_agents} />
-            <Kpi
-              label={
-                <span className={withDot}>
-                  <Dot live={agentSummary.active_agents > 0} />
-                  <span>Actifs</span>
-                </span>
-              }
-              value={agentSummary.active_agents}
-            />
-            <Kpi
-              label={
-                <span className={withDot}>
-                  <Dot
-                    tone={agentSummary.inactive_agents > 0 ? "warn" : "off"}
-                  />
-                  <span>Inactifs</span>
-                </span>
-              }
-              value={agentSummary.inactive_agents}
-            />
-            <Kpi
-              label="Dernière remontée"
-              value={
-                <span
-                  className={css({
-                    display: "block",
-                    fontSize: { base: "md", md: "xl" },
-                    letterSpacing: "normal",
-                    lineHeight: "30px",
-                    whiteSpace: "nowrap",
-                  })}
-                >
-                  {formatDate(agentSummary.last_seen, "Aucune remontée")}
-                </span>
-              }
-            />
-          </div>
-        )}
-      </section>
+              <Kpi
+                label="Agents déployés"
+                value={agentSummary.total_agents}
+              />
+              <Kpi
+                label={
+                  <span className={withDot}>
+                    <Dot live={agentSummary.active_agents > 0} />
+                    <span>Actifs</span>
+                  </span>
+                }
+                value={agentSummary.active_agents}
+              />
+              <Kpi
+                label={
+                  <span className={withDot}>
+                    <Dot
+                      tone={agentSummary.inactive_agents > 0 ? "warn" : "off"}
+                    />
+                    <span>Inactifs</span>
+                  </span>
+                }
+                value={agentSummary.inactive_agents}
+              />
+              <Kpi
+                label="Dernière remontée"
+                value={
+                  <span
+                    className={css({
+                      display: "block",
+                      fontSize: { base: "md", md: "xl" },
+                      letterSpacing: "normal",
+                      lineHeight: "30px",
+                      whiteSpace: "nowrap",
+                    })}
+                  >
+                    {formatDate(agentSummary.last_seen, "Aucune remontée")}
+                  </span>
+                }
+              />
+            </div>
+          )}
+        </section>
+      )}
 
       {/* The "deploy an agent" empty state above already carries that CTA,
           so the checklist only adds value once an agent exists (for the

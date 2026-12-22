@@ -146,16 +146,36 @@ describe("Dashboard page", () => {
       </MemoryRouter>,
     );
 
-    const deploymentLink = screen.getByRole("link", {
-      name: /Déployer son premier agent/i,
+    expect(screen.getByText("Aucun agent connecté")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Déployer son premier agent/i }),
+    );
+    expect(navigate).toHaveBeenCalledWith("/agents");
+  });
+
+  it("hides the agent status card entirely for roles that can't manage agents", () => {
+    mockAuthState = { user: { id: "1", role: "operateur" } };
+    useScans.mockReturnValue({
+      scans: [],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
     });
 
-    expect(screen.getByText("Aucun agent connecté")).toBeInTheDocument();
-    expect(deploymentLink).toHaveAttribute(
-      "href",
-      "https://aegis-ai-organizations.github.io/Aegis-AI-Documentation/docs/Agent/install-infrastructure",
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>,
     );
-    expect(deploymentLink).toHaveAttribute("target", "_blank");
+
+    expect(screen.queryByText("État des agents")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Aucun agent connecté"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Déployer son premier agent/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("hides the new-analysis card when zero agents are connected", () => {
