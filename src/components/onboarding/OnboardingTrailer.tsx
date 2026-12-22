@@ -25,11 +25,13 @@ export const OnboardingTrailer: React.FC = () => {
         muted
         playsInline
         onEnded={closeTrailer}
+        onClick={closeTrailer}
         className={css({
           w: "full",
           h: "full",
           objectFit: "cover",
           bg: "black",
+          cursor: "pointer",
         })}
       />
     </Dialog>
