@@ -8,8 +8,9 @@ vi.mock("../lib/onboardingTour", () => ({
 }));
 
 const openIntro = vi.fn();
+const openTrailer = vi.fn();
 vi.mock("../store/OnboardingStore", () => ({
-  useOnboardingStore: { getState: () => ({ openIntro }) },
+  useOnboardingStore: { getState: () => ({ openIntro, openTrailer }) },
 }));
 
 const mockUser = { name: "Alice", role: "admin" };
@@ -68,13 +69,20 @@ describe("UserMenu - revoir l'introduction", () => {
     expect(intro).toBeLessThan(tour);
   });
 
-  it("opens the intro standalone (no chained callback) and closes the menu", () => {
+  it("opens the trailer, which chains into the standalone intro, and closes the menu", () => {
     openMenu();
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Revoir l'introduction" }),
     );
+    expect(openTrailer).toHaveBeenCalledTimes(1);
+    expect(openIntro).not.toHaveBeenCalled();
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    // The trailer closing hands off to the intro standalone (no tour
+    // chained afterward).
+    const onTrailerClose = openTrailer.mock.calls[0][0];
+    onTrailerClose();
     expect(openIntro).toHaveBeenCalledTimes(1);
     expect(openIntro).toHaveBeenCalledWith();
-    expect(screen.queryByRole("menu")).toBeNull();
   });
 });

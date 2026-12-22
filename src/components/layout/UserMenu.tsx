@@ -142,7 +142,9 @@ export const UserMenu: React.FC<{ onNavigate?: () => void }> = ({
               role="menuitem"
               onClick={() => {
                 setIsOpen(false);
-                useOnboardingStore.getState().openIntro();
+                useOnboardingStore
+                  .getState()
+                  .openTrailer(() => useOnboardingStore.getState().openIntro());
               }}
               className={itemClass}
             >

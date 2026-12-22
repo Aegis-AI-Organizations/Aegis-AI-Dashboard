@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { LaunchpadForm } from "../components/LaunchpadForm";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useScans } from "../hooks/useScans";
@@ -23,7 +23,6 @@ import {
   Card,
   CardBody,
   CardHeader,
-  Dialog,
   Dot,
   EmptyState,
   Kpi,
@@ -55,7 +54,6 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const location = useLocation();
-  const [showTrailer, setShowTrailer] = useState(false);
 
   // Read the post-registration flag once on mount, then clear the history
   // state so a refresh never replays the trailer.
@@ -63,7 +61,7 @@ export const Dashboard: React.FC = () => {
     if (
       (location.state as { justRegistered?: boolean } | null)?.justRegistered
     ) {
-      setShowTrailer(true);
+      useOnboardingStore.getState().openTrailer(() => startIntroThenTour());
       navigate(".", { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,12 +87,11 @@ export const Dashboard: React.FC = () => {
     };
   }, []);
 
-  const closeTrailer = () => {
-    setShowTrailer(false);
+  // The trailer hands off to the intro screen, not the tour directly: it is
+  // the intro's closing (skip, finish, or Escape) that must start the tour,
+  // so the escape-keyup guard is attached to that handoff instead.
+  const startIntroThenTour = () => {
     const role = user?.role ?? "viewer";
-    // The trailer hands off to the intro screen, not the tour directly: it
-    // is the intro's closing (skip, finish, or Escape) that must start the
-    // tour, so the escape-keyup guard is attached to that handoff instead.
     useOnboardingStore.getState().openIntro(() => {
       if (escapeHeldRef.current) {
         // The tour's window keyup listener must not see the keyup of the
@@ -186,27 +183,6 @@ export const Dashboard: React.FC = () => {
 
   return (
     <Page>
-      <Dialog
-        open={showTrailer}
-        onClose={closeTrailer}
-        title="Bienvenue sur Aegis AI"
-        size="full"
-        closeLabel="Passer"
-      >
-        <video
-          src="/onboarding-trailer.mp4"
-          autoPlay
-          muted
-          playsInline
-          onEnded={closeTrailer}
-          className={css({
-            w: "full",
-            h: "full",
-            objectFit: "cover",
-            bg: "black",
-          })}
-        />
-      </Dialog>
 
       <PageHeader
         title="Tableau de bord"
