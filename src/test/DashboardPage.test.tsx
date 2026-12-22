@@ -421,7 +421,7 @@ describe("Dashboard page", () => {
       });
     });
 
-    it("opens the trailer, clears the state, and chains intro then tour on close", () => {
+    it("opens the trailer, clears the state, and hands off to the intro on close", () => {
       render(
         <MemoryRouter
           initialEntries={[{ pathname: "/", state: { justRegistered: true } }]}
@@ -437,59 +437,14 @@ describe("Dashboard page", () => {
       expect(navigate).toHaveBeenCalledWith(".", { replace: true });
       expect(openIntro).not.toHaveBeenCalled();
 
-      // The trailer hands off to the intro, not the tour directly.
+      // The trailer hands off to the intro, with nothing chained further:
+      // the guided tour is only ever started by the intro's own primary
+      // button (see OnboardingIntro.test.tsx), never implicitly from here.
       const onTrailerClose = openTrailer.mock.calls[0][0];
       onTrailerClose();
       expect(openIntro).toHaveBeenCalledTimes(1);
+      expect(openIntro).toHaveBeenCalledWith();
       expect(startOnboardingTour).not.toHaveBeenCalled();
-
-      // The intro (rendered elsewhere, in AdminLayout) closing in turn runs
-      // the callback the trailer handed it. No Escape held here, so no
-      // keyup can race the tour: it starts immediately.
-      const onIntroClose = openIntro.mock.calls[0][0];
-      onIntroClose();
-      expect(startOnboardingTour).toHaveBeenCalledTimes(1);
-      expect(startOnboardingTour).toHaveBeenCalledWith("admin");
-    });
-
-    it("waits for the Escape keyup before starting the tour, exactly once", () => {
-      render(
-        <MemoryRouter
-          initialEntries={[{ pathname: "/", state: { justRegistered: true } }]}
-        >
-          <Dashboard />
-        </MemoryRouter>,
-      );
-
-      const onTrailerClose = openTrailer.mock.calls[0][0];
-      onTrailerClose();
-
-      vi.useFakeTimers();
-      fireEvent.keyDown(window, { key: "Escape" });
-      // Escape closed the intro and handed off to the tour; that part
-      // isn't itself delayed.
-      expect(openIntro).toHaveBeenCalledTimes(1);
-
-      // The intro also closes while the same physical Escape press is
-      // still held down.
-      const onIntroClose = openIntro.mock.calls[0][0];
-      onIntroClose();
-      expect(startOnboardingTour).not.toHaveBeenCalled();
-
-      // However long the key is held, no timer starts the tour.
-      vi.advanceTimersByTime(500);
-      vi.runAllTimers();
-      expect(startOnboardingTour).not.toHaveBeenCalled();
-
-      fireEvent.keyUp(window, { key: "Escape" });
-      vi.useRealTimers();
-      expect(startOnboardingTour).toHaveBeenCalledTimes(1);
-      expect(startOnboardingTour).toHaveBeenCalledWith("admin");
-
-      // A later keyup must not start a second tour.
-      fireEvent.keyDown(window, { key: "Escape" });
-      fireEvent.keyUp(window, { key: "Escape" });
-      expect(startOnboardingTour).toHaveBeenCalledTimes(1);
     });
 
     it("never opens the trailer, no intro, and starts no tour without the state", () => {

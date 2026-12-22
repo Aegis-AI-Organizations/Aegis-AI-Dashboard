@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import { LaunchpadForm } from "../components/LaunchpadForm";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useScans } from "../hooks/useScans";
@@ -56,60 +56,20 @@ export const Dashboard: React.FC = () => {
   const location = useLocation();
 
   // Read the post-registration flag once on mount, then clear the history
-  // state so a refresh never replays the trailer.
+  // state so a refresh never replays the trailer. The tour itself is only
+  // ever started by the intro's own "Commencer la visite guidée" button, not
+  // by this handoff, so there is nothing further to chain here.
   useEffect(() => {
     if (
       (location.state as { justRegistered?: boolean } | null)?.justRegistered
     ) {
-      useOnboardingStore.getState().openTrailer(() => startIntroThenTour());
+      useOnboardingStore
+        .getState()
+        .openTrailer(() => useOnboardingStore.getState().openIntro());
       navigate(".", { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Tracks whether Escape is physically held, so starting the tour after the
-  // trailer → intro sequence can wait for its keyup. Capture phase: runs
-  // before the Dialog's own window keydown handler, so the ref is set by the
-  // time any dialog in the sequence closes.
-  const escapeHeldRef = useRef(false);
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") escapeHeldRef.current = true;
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key === "Escape") escapeHeldRef.current = false;
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    window.addEventListener("keyup", onKeyUp, true);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown, true);
-      window.removeEventListener("keyup", onKeyUp, true);
-    };
-  }, []);
-
-  // The trailer hands off to the intro screen, not the tour directly: it is
-  // the intro's closing (skip, finish, or Escape) that must start the tour,
-  // so the escape-keyup guard is attached to that handoff instead.
-  const startIntroThenTour = () => {
-    const role = user?.role ?? "viewer";
-    useOnboardingStore.getState().openIntro(() => {
-      if (escapeHeldRef.current) {
-        // The tour's window keyup listener must not see the keyup of the
-        // Escape that closed the dialog (it would cancel the tour): start
-        // only once it has been dispatched, however long the key is held.
-        const onKeyUp = (e: KeyboardEvent) => {
-          if (e.key !== "Escape") return;
-          window.removeEventListener("keyup", onKeyUp);
-          startOnboardingTour(role);
-        };
-        window.addEventListener("keyup", onKeyUp);
-      } else {
-        // Click on "Passer" / "Commencer la visite guidée": no pending
-        // keyup to race against.
-        startOnboardingTour(role);
-      }
-    });
-  };
 
   const canScan = ["admin", "superadmin", "owner", "operateur"].includes(
     user?.role || "",

@@ -1,11 +1,25 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const startOnboardingTour = vi.fn();
+vi.mock("../lib/onboardingTour", () => ({
+  startOnboardingTour: (...args: unknown[]) => startOnboardingTour(...args),
+}));
+
+let mockUser: { role: string } | null = { role: "admin" };
+vi.mock("../store/AuthStore", () => ({
+  useAuthStore: (selector: (s: unknown) => unknown) =>
+    selector({ user: mockUser }),
+}));
+
 import { OnboardingIntro } from "../components/onboarding/OnboardingIntro";
 import { useOnboardingStore } from "../store/OnboardingStore";
 
 describe("OnboardingIntro", () => {
   beforeEach(() => {
-    useOnboardingStore.setState({ introOpen: false, onIntroClose: null });
+    useOnboardingStore.setState({ introOpen: false });
+    startOnboardingTour.mockClear();
+    mockUser = { role: "admin" };
   });
 
   afterEach(() => {
@@ -83,10 +97,9 @@ describe("OnboardingIntro", () => {
     expect(screen.getAllByText("Vulnérabilités").length).toBeGreaterThan(0);
   });
 
-  it("shows a CTA on the last slide that closes the intro and runs the chained callback", () => {
-    const onIntroClose = vi.fn();
+  it("the primary CTA on the last slide always starts the guided tour and closes the intro", () => {
     render(<OnboardingIntro />);
-    act(() => useOnboardingStore.getState().openIntro(onIntroClose));
+    act(() => useOnboardingStore.getState().openIntro());
 
     fireEvent.click(
       screen.getByRole("button", { name: "Aller à l'étape 4 sur 4" }),
@@ -95,16 +108,32 @@ describe("OnboardingIntro", () => {
       screen.getByRole("button", { name: "Commencer la visite guidée" }),
     );
 
-    expect(onIntroClose).toHaveBeenCalledTimes(1);
+    expect(startOnboardingTour).toHaveBeenCalledTimes(1);
+    expect(startOnboardingTour).toHaveBeenCalledWith("admin");
     expect(screen.queryByText("Votre équipe")).not.toBeInTheDocument();
   });
 
-  it("can be skipped early via the floating button, still running the chained callback", () => {
-    const onIntroClose = vi.fn();
+  it("the secondary button on the last slide dismisses without starting the tour", () => {
     render(<OnboardingIntro />);
-    act(() => useOnboardingStore.getState().openIntro(onIntroClose));
+    act(() => useOnboardingStore.getState().openIntro());
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Aller à l'étape 4 sur 4" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Explorer par moi-même" }),
+    );
+
+    expect(startOnboardingTour).not.toHaveBeenCalled();
+    expect(screen.queryByText("Votre équipe")).not.toBeInTheDocument();
+  });
+
+  it("can be skipped early via the floating 'Passer' button, without starting the tour", () => {
+    render(<OnboardingIntro />);
+    act(() => useOnboardingStore.getState().openIntro());
 
     fireEvent.click(screen.getByRole("button", { name: "Passer" }));
-    expect(onIntroClose).toHaveBeenCalledTimes(1);
+    expect(startOnboardingTour).not.toHaveBeenCalled();
+    expect(screen.queryByText("Bienvenue sur Aegis AI")).not.toBeInTheDocument();
   });
 });

@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { css, cx } from "styled-system/css";
 import { Button, Card, CardBody, CardHeader, Dialog, Logo } from "../ui/kit";
+import { startOnboardingTour } from "../../lib/onboardingTour";
+import { useAuthStore } from "../../store/AuthStore";
 import { useOnboardingStore } from "../../store/OnboardingStore";
 
 type Feature = { title: string; description: string };
@@ -229,7 +231,12 @@ const FeatureList: React.FC<{ features: Feature[] }> = ({ features }) => (
   </div>
 );
 
-const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+const IntroCarousel: React.FC<{
+  /** Dismiss with no guided tour: top-bar "Passer" and the last slide's secondary button. */
+  onSkip: () => void;
+  /** Last slide's primary button only: always starts the guided tour, regardless of how the intro was opened. */
+  onStartTour: () => void;
+}> = ({ onSkip, onStartTour }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const isLast = index === SLIDES.length - 1;
@@ -303,7 +310,7 @@ const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
             {paused ? <Play size={12} /> : <Pause size={12} />}
             {paused ? "Lecture" : "Pause"}
           </button>
-          <Button variant="secondary" size="sm" onClick={onFinish}>
+          <Button variant="secondary" size="sm" onClick={onSkip}>
             Passer
           </Button>
         </div>
@@ -445,13 +452,22 @@ const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
             </nav>
 
             {isLast && (
-              <Button
-                variant="primary"
-                onClick={onFinish}
-                className={css({ justifySelf: "start", mt: "1", animation: "slideFadeIn" })}
+              <div
+                className={css({
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "3",
+                  mt: "1",
+                  animation: "slideFadeIn",
+                })}
               >
-                Commencer la visite guidée
-              </Button>
+                <Button variant="primary" onClick={onStartTour}>
+                  Commencer la visite guidée
+                </Button>
+                <Button variant="secondary" onClick={onSkip}>
+                  Explorer par moi-même
+                </Button>
+              </div>
             )}
           </div>
 
@@ -472,10 +488,21 @@ const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
 /**
  * Mounted once (AdminLayout) so both the post-trailer sequence and the
  * "Revoir l'introduction" menu entry share the same full-screen overlay.
+ *
+ * The guided tour is only ever started from here, by the last slide's
+ * primary button: dismissing the intro any other way (top-bar "Passer",
+ * the secondary "Explorer par moi-même", or Escape) never starts it, no
+ * matter how the intro itself was opened.
  */
 export const OnboardingIntro: React.FC = () => {
   const introOpen = useOnboardingStore((s) => s.introOpen);
   const closeIntro = useOnboardingStore((s) => s.closeIntro);
+  const role = useAuthStore((s) => s.user?.role ?? "viewer");
+
+  const handleStartTour = () => {
+    closeIntro();
+    startOnboardingTour(role);
+  };
 
   return (
     <Dialog
@@ -485,7 +512,7 @@ export const OnboardingIntro: React.FC = () => {
       size="full"
       hideCloseButton
     >
-      <IntroCarousel onFinish={closeIntro} />
+      <IntroCarousel onSkip={closeIntro} onStartTour={handleStartTour} />
     </Dialog>
   );
 };
