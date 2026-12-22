@@ -2,7 +2,10 @@ import React, { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import {
   CheckCircle2,
+  Database,
+  Globe,
   LayoutDashboard,
+  Lock,
   Pause,
   Play,
   Radar,
@@ -10,7 +13,10 @@ import {
   Users,
 } from "lucide-react";
 import { css, cx } from "styled-system/css";
-import { Button, Card, CardBody, CardHeader, Dialog, Logo } from "../ui/kit";
+import { Badge, Button, Card, CardBody, CardHeader, Dialog, Dot, Logo } from "../ui/kit";
+import { ProfileCircle } from "../ui/ProfileCircle";
+import { RoleBadge } from "../ui/RoleBadge";
+import { SeverityBadge } from "../ui/SeverityBadge";
 import { startOnboardingTour } from "../../lib/onboardingTour";
 import { useAuthStore } from "../../store/AuthStore";
 import { useOnboardingStore } from "../../store/OnboardingStore";
@@ -26,6 +32,250 @@ type Slide = {
   navSub: string;
   panelTitle: string;
   features: Feature[];
+  /** A small mock preview of the real screen, shown above the feature list. */
+  Visual: ComponentType;
+};
+
+/** Shared frame for every slide's preview: a strip of fake product UI,
+ * visually distinct from the caption below it so it reads as a screenshot. */
+const PreviewFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div
+    className={css({
+      p: "5",
+      bg: "surface",
+      borderBottom: "1px solid {colors.line}",
+    })}
+  >
+    {children}
+  </div>
+);
+
+const nodeBoxClass = css({
+  display: "flex",
+  alignItems: "center",
+  gap: "2",
+  px: "3",
+  py: "2",
+  borderRadius: "sm",
+  bg: "surface2",
+  border: "1px solid {colors.line2}",
+  fontSize: "xs",
+  fontWeight: "600",
+  color: "fg",
+});
+
+const DashboardPreview: React.FC = () => (
+  <PreviewFrame>
+    <div
+      className={css({
+        display: "grid",
+        gridTemplateColumns: "repeat(3, 1fr)",
+        gap: "2",
+        mb: "4",
+      })}
+    >
+      {[
+        { label: "Agents actifs", value: "3" },
+        { label: "Scans ce mois", value: "12" },
+        { label: "Vulnérabilités", value: "7" },
+      ].map((kpi) => (
+        <div
+          key={kpi.label}
+          className={css({
+            display: "grid",
+            gap: "1",
+            bg: "surface2",
+            borderRadius: "sm",
+            p: "2.5",
+          })}
+        >
+          <span
+            className={css({
+              fontFamily: "display",
+              fontSize: "xl",
+              fontWeight: "600",
+              color: "fg",
+            })}
+          >
+            {kpi.value}
+          </span>
+          <span className={css({ fontSize: "2xs", color: "faint" })}>{kpi.label}</span>
+        </div>
+      ))}
+    </div>
+    <div className={css({ display: "grid", gap: "2.5" })}>
+      {[
+        { name: "api.aegis-corp.com", tone: "danger" as const, badge: "Critique", badgeTone: "critical" as const },
+        { name: "web-app.internal", tone: "success" as const, badge: "Résolu", badgeTone: "success" as const },
+      ].map((row) => (
+        <div
+          key={row.name}
+          className={css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "2" })}
+        >
+          <span className={css({ display: "flex", alignItems: "center", gap: "2", fontSize: "xs", color: "fg2" })}>
+            <Dot tone={row.tone} live={row.tone === "success"} />
+            {row.name}
+          </span>
+          <Badge tone={row.badgeTone}>{row.badge}</Badge>
+        </div>
+      ))}
+    </div>
+  </PreviewFrame>
+);
+
+const AgentMapPreview: React.FC = () => {
+  const targets = [
+    { icon: Globe, label: "Site web" },
+    { icon: Database, label: "Base de données" },
+    { icon: Lock, label: "API interne" },
+  ];
+  return (
+    <PreviewFrame>
+      <div className={css({ display: "grid", justifyItems: "center" })}>
+        <div className={nodeBoxClass}>
+          <Server size={15} />
+          <span>Agent</span>
+        </div>
+        <div className={css({ position: "relative", w: "full", h: "26px" })} aria-hidden="true">
+          <span
+            className={css({
+              position: "absolute",
+              left: "50%",
+              top: "0",
+              w: "2px",
+              h: "12px",
+              bg: "line2",
+              transform: "translateX(-50%)",
+            })}
+          />
+          <span
+            className={css({
+              position: "absolute",
+              top: "12px",
+              left: "16.6667%",
+              right: "16.6667%",
+              h: "2px",
+              bg: "line2",
+            })}
+          />
+          {/* Three literal css() calls, not a .map() over values: Panda's
+              static extraction only generates a utility class per literal
+              left% it sees written out, so a dynamic value here (e.g. one
+              computed in a loop) silently renders with no left offset. */}
+          <span
+            className={css({
+              position: "absolute",
+              top: "12px",
+              left: "16.6667%",
+              w: "2px",
+              h: "14px",
+              bg: "line2",
+              transform: "translateX(-50%)",
+            })}
+          />
+          <span
+            className={css({
+              position: "absolute",
+              top: "12px",
+              left: "50%",
+              w: "2px",
+              h: "14px",
+              bg: "line2",
+              transform: "translateX(-50%)",
+            })}
+          />
+          <span
+            className={css({
+              position: "absolute",
+              top: "12px",
+              left: "83.3333%",
+              w: "2px",
+              h: "14px",
+              bg: "line2",
+              transform: "translateX(-50%)",
+            })}
+          />
+        </div>
+        <div className={css({ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", w: "full" })}>
+          {targets.map(({ icon: Icon, label }) => (
+            <div key={label} className={css({ display: "grid", justifyItems: "center", gap: "1.5" })}>
+              <div
+                className={css({
+                  position: "relative",
+                  display: "grid",
+                  placeItems: "center",
+                  w: "9",
+                  h: "9",
+                  borderRadius: "sm",
+                  bg: "surface2",
+                  border: "1px solid {colors.line2}",
+                  color: "muted",
+                })}
+              >
+                <Icon size={14} />
+                <span className={css({ position: "absolute", top: "-2px", right: "-2px" })}>
+                  <Dot tone="success" live />
+                </span>
+              </div>
+              <span className={css({ fontSize: "2xs", color: "faint", textAlign: "center" })}>{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </PreviewFrame>
+  );
+};
+
+const VulnerabilityPreview: React.FC = () => {
+  const rows = [
+    { label: "Injection SQL", severity: "CRITICAL" },
+    { label: "XSS stocké", severity: "HIGH" },
+    { label: "Port 22 exposé", severity: "MEDIUM" },
+    { label: "Certificat TLS expiré", severity: "LOW" },
+  ];
+  return (
+    <PreviewFrame>
+      <div className={css({ display: "grid", gap: "2.5" })}>
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className={css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "3" })}
+          >
+            <span className={css({ fontSize: "xs", color: "fg2" })}>{row.label}</span>
+            <SeverityBadge severity={row.severity} />
+          </div>
+        ))}
+      </div>
+    </PreviewFrame>
+  );
+};
+
+const TeamPreview: React.FC = () => {
+  const members = [
+    { name: "Marie Dubois", role: "owner" },
+    { name: "Hugo Lefèvre", role: "operateur" },
+    { name: "Sofia Martins", role: "viewer" },
+  ];
+  return (
+    <PreviewFrame>
+      <div className={css({ display: "flex", alignItems: "center", mb: "4" })}>
+        {members.map((m, i) => (
+          <ProfileCircle
+            key={m.name}
+            name={m.name}
+            size="md"
+            className={css({ ml: i === 0 ? "0" : "-2.5", boxShadow: "0 0 0 2px {colors.surface}" })}
+          />
+        ))}
+        <span className={css({ ml: "3", fontSize: "xs", color: "faint" })}>+2 autres</span>
+      </div>
+      <div className={css({ display: "flex", flexWrap: "wrap", gap: "2" })}>
+        {members.map((m) => (
+          <RoleBadge key={m.role} role={m.role} />
+        ))}
+      </div>
+    </PreviewFrame>
+  );
 };
 
 const SLIDES: Slide[] = [
@@ -38,6 +288,7 @@ const SLIDES: Slide[] = [
     navLabel: "Bienvenue sur Aegis AI",
     navSub: "Une vue d'ensemble de votre sécurité",
     panelTitle: "Ce que vous allez retrouver",
+    Visual: DashboardPreview,
     features: [
       {
         title: "Une vue d'ensemble unique",
@@ -63,6 +314,7 @@ const SLIDES: Slide[] = [
     navLabel: "Vos agents",
     navSub: "Installés sur votre infrastructure",
     panelTitle: "Ce que fait un agent",
+    Visual: AgentMapPreview,
     features: [
       {
         title: "Installation en une commande",
@@ -88,6 +340,7 @@ const SLIDES: Slide[] = [
     navLabel: "Vulnérabilités",
     navSub: "Classées par criticité",
     panelTitle: "Comment ça fonctionne",
+    Visual: VulnerabilityPreview,
     features: [
       {
         title: "Scan en un clic",
@@ -114,6 +367,7 @@ const SLIDES: Slide[] = [
     navLabel: "Votre équipe",
     navSub: "Organisée par workspace",
     panelTitle: "Travailler à plusieurs",
+    Visual: TeamPreview,
     features: [
       {
         title: "Invitation par email",
@@ -473,6 +727,7 @@ const IntroCarousel: React.FC<{
 
           <div key={`panel-${index}`} className={css({ animation: "slideFadeIn" })}>
             <Card className={css({ maxW: "440px", mx: "auto" })}>
+              <slide.Visual />
               <CardHeader title={slide.panelTitle} />
               <CardBody>
                 <FeatureList features={slide.features} />
