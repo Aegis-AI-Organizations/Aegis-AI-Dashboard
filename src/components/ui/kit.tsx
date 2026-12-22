@@ -640,6 +640,8 @@ interface OverlayProps {
   /** Dialog: sm 460px, md 600px, lg 820px, full 100vw/100dvh. Drawer: sm/md 580px, lg 760px. */
   size?: "sm" | "md" | "lg" | "full";
   closeLabel?: string;
+  /** size:"full" only: suppress the built-in floating close button, for callers that render their own close action inline in a custom layout instead. */
+  hideCloseButton?: boolean;
   /** false: a click outside does not close it and Escape is ignored (one-time secrets). */
   dismissible?: boolean;
 }
@@ -654,6 +656,7 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
   footer,
   size = "sm",
   closeLabel = "Fermer",
+  hideCloseButton = false,
   dismissible = true,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -730,22 +733,24 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
             <h2 id={`${id}-title`} className={css({ srOnly: true })}>
               {title}
             </h2>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={onClose}
-              className={css({
-                position: "absolute",
-                top: "4",
-                right: "4",
-                zIndex: "1",
-                bg: "oklch(0% 0 0 / 0.5)",
-                backdropFilter: "blur(8px)",
-                borderColor: "oklch(100% 0 0 / 0.2)",
-              })}
-            >
-              {closeLabel}
-            </Button>
+            {!hideCloseButton && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onClose}
+                className={css({
+                  position: "absolute",
+                  top: "4",
+                  right: "4",
+                  zIndex: "1",
+                  bg: "oklch(0% 0 0 / 0.5)",
+                  backdropFilter: "blur(8px)",
+                  borderColor: "oklch(100% 0 0 / 0.2)",
+                })}
+              >
+                {closeLabel}
+              </Button>
+            )}
           </>
         ) : (
           <div

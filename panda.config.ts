@@ -41,10 +41,6 @@ export default defineConfig({
           from: { width: "0%" },
           to: { width: "100%" },
         },
-        glow: {
-          "0%, 100%": { transform: "translate(0, 0) scale(1)" },
-          "50%": { transform: "translate(-3%, 2%) scale(1.08)" },
-        },
       },
     },
   },

@@ -1,25 +1,19 @@
 import React, { useEffect, useState } from "react";
 import type { ComponentType } from "react";
-import { LayoutDashboard, Pause, Play, Radar, Server, Users } from "lucide-react";
+import {
+  CheckCircle2,
+  LayoutDashboard,
+  Pause,
+  Play,
+  Radar,
+  Server,
+  Users,
+} from "lucide-react";
 import { css, cx } from "styled-system/css";
-import { Badge, Button, Dialog, Dot, Kpi, Logo, text } from "../ui/kit";
+import { Button, Card, CardBody, CardHeader, Dialog, Logo } from "../ui/kit";
 import { useOnboardingStore } from "../../store/OnboardingStore";
 
-const panelRow = (key: string, children: React.ReactNode) => (
-  <div
-    key={key}
-    className={css({
-      display: "flex",
-      alignItems: "center",
-      gap: "2.5",
-      py: "2.5",
-      borderBottom: "1px solid {colors.line}",
-      _last: { borderBottom: "none" },
-    })}
-  >
-    {children}
-  </div>
-);
+type Feature = { title: string; description: string };
 
 type Slide = {
   icon: ComponentType<{ size?: number }>;
@@ -29,9 +23,7 @@ type Slide = {
   navLabel: string;
   navSub: string;
   panelTitle: string;
-  panelCaption: string;
-  panelFooter: string;
-  panel: React.ReactNode;
+  features: Feature[];
 };
 
 const SLIDES: Slide[] = [
@@ -43,23 +35,22 @@ const SLIDES: Slide[] = [
       "Aegis AI centralise vos agents, vos scans et vos vulnérabilités dans un seul tableau de bord.",
     navLabel: "Bienvenue sur Aegis AI",
     navSub: "Une vue d'ensemble de votre sécurité",
-    panelTitle: "Vue d'ensemble",
-    panelCaption: "SE REMPLIT AU FIL DE VOTRE UTILISATION",
-    panelFooter: "Aucune donnée pour l'instant",
-    panel: (
-      <div
-        className={css({
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "2.5",
-        })}
-      >
-        <Kpi label="Agents" value="0" />
-        <Kpi label="Scans" value="0" />
-        <Kpi label="Vulnérabilités" value="0" />
-        <Kpi label="Membres" value="1" />
-      </div>
-    ),
+    panelTitle: "Ce que vous allez retrouver",
+    features: [
+      {
+        title: "Une vue d'ensemble unique",
+        description:
+          "Agents, scans et vulnérabilités réunis sur un seul tableau de bord.",
+      },
+      {
+        title: "Priorisé par criticité",
+        description: "Repérez immédiatement ce qui compte avant le reste.",
+      },
+      {
+        title: "Organisé par workspace",
+        description: "Séparez vos équipes, vos clients ou vos environnements.",
+      },
+    ],
   },
   {
     icon: Server,
@@ -69,49 +60,22 @@ const SLIDES: Slide[] = [
       "Un agent léger cartographie votre infrastructure et détecte ce qui peut être testé.",
     navLabel: "Vos agents",
     navSub: "Installés sur votre infrastructure",
-    panelTitle: "Agents",
-    panelCaption: "APPARAISSENT DÈS LEUR INSTALLATION",
-    panelFooter: "Aucun agent installé",
-    panel: (
-      <div>
-        {panelRow(
-          "agent-prod",
-          <>
-            <Dot tone="off" />
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              agent-prod-01
-            </span>
-            <span className={css({ fontSize: "xs", color: "faint" })}>
-              En attente
-            </span>
-          </>,
-        )}
-        {panelRow(
-          "agent-staging",
-          <>
-            <Dot tone="off" />
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              agent-staging
-            </span>
-            <span className={css({ fontSize: "xs", color: "faint" })}>
-              En attente
-            </span>
-          </>,
-        )}
-        {panelRow(
-          "agent-vpc",
-          <>
-            <Dot tone="off" />
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              agent-vpc-eu
-            </span>
-            <span className={css({ fontSize: "xs", color: "faint" })}>
-              En attente
-            </span>
-          </>,
-        )}
-      </div>
-    ),
+    panelTitle: "Ce que fait un agent",
+    features: [
+      {
+        title: "Installation en une commande",
+        description:
+          "Un script à exécuter sur la machine à surveiller, sans configuration réseau complexe.",
+      },
+      {
+        title: "Cartographie automatique",
+        description: "Détecte les services exposés et ce qui peut être testé.",
+      },
+      {
+        title: "Supervision en direct",
+        description: "Suivez l'état de chaque agent depuis le tableau de bord.",
+      },
+    ],
   },
   {
     icon: Radar,
@@ -121,40 +85,23 @@ const SLIDES: Slide[] = [
       "Analysez vos composants et suivez les vulnérabilités détectées, avec leur criticité, en temps réel.",
     navLabel: "Vulnérabilités",
     navSub: "Classées par criticité",
-    panelTitle: "Vulnérabilités",
-    panelCaption: "TRIÉES PAR CRITICITÉ, EN TEMPS RÉEL",
-    panelFooter: "Aucune vulnérabilité détectée",
-    panel: (
-      <div>
-        {panelRow(
-          "vuln-1",
-          <>
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              Injection SQL
-            </span>
-            <Badge tone="critical">Critique</Badge>
-          </>,
-        )}
-        {panelRow(
-          "vuln-2",
-          <>
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              En-têtes manquants
-            </span>
-            <Badge tone="medium">Moyenne</Badge>
-          </>,
-        )}
-        {panelRow(
-          "vuln-3",
-          <>
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              Certificat TLS expiré
-            </span>
-            <Badge tone="high">Élevée</Badge>
-          </>,
-        )}
-      </div>
-    ),
+    panelTitle: "Comment ça fonctionne",
+    features: [
+      {
+        title: "Scan en un clic",
+        description: "Lancez un pentest complet sans expertise technique requise.",
+      },
+      {
+        title: "Criticité claire",
+        description:
+          "Chaque faille est classée (critique, élevée, moyenne, faible) pour prioriser.",
+      },
+      {
+        title: "Recommandations concrètes",
+        description:
+          "Chaque vulnérabilité est accompagnée d'explications et de correctifs.",
+      },
+    ],
   },
   {
     icon: Users,
@@ -164,31 +111,22 @@ const SLIDES: Slide[] = [
       "Invitez vos collaborateurs et organisez-les par workspace, comme dans Notion.",
     navLabel: "Votre équipe",
     navSub: "Organisée par workspace",
-    panelTitle: "Membres",
-    panelCaption: "INVITÉS PAR EMAIL, PAR WORKSPACE",
-    panelFooter: "1 membre pour l'instant : vous",
-    panel: (
-      <div>
-        {panelRow(
-          "member-you",
-          <>
-            <span className={css({ fontSize: "sm", color: "fg2", flex: "1" })}>
-              Vous
-            </span>
-            <Badge tone="outline">Owner</Badge>
-          </>,
-        )}
-        {panelRow(
-          "member-invite-1",
-          <>
-            <span className={css({ fontSize: "sm", color: "faint", flex: "1" })}>
-              Inviter par email…
-            </span>
-            <Badge tone="neutral">En attente</Badge>
-          </>,
-        )}
-      </div>
-    ),
+    panelTitle: "Travailler à plusieurs",
+    features: [
+      {
+        title: "Invitation par email",
+        description: "Ajoutez vos collaborateurs sans gestion de comptes complexe.",
+      },
+      {
+        title: "Rôles et permissions",
+        description: "Chacun accède à ce dont il a besoin, ni plus ni moins.",
+      },
+      {
+        title: "Plusieurs workspaces",
+        description:
+          "Séparez vos clients ou vos environnements dans des espaces distincts.",
+      },
+    ],
   },
 ];
 
@@ -256,6 +194,41 @@ const StepIndicator: React.FC<{
   </button>
 );
 
+const FeatureList: React.FC<{ features: Feature[] }> = ({ features }) => (
+  <div className={css({ display: "grid", gap: "4" })}>
+    {features.map((feature) => (
+      <div
+        key={feature.title}
+        className={css({ display: "flex", gap: "3", alignItems: "flex-start" })}
+      >
+        <span
+          className={css({
+            display: "grid",
+            placeItems: "center",
+            w: "7",
+            h: "7",
+            mt: "0.5",
+            flexShrink: "0",
+            borderRadius: "full",
+            bg: "tint",
+            color: "accentInk",
+          })}
+        >
+          <CheckCircle2 size={15} />
+        </span>
+        <div className={css({ display: "grid", gap: "0.5" })}>
+          <span className={css({ fontSize: "sm", fontWeight: "600", color: "fg" })}>
+            {feature.title}
+          </span>
+          <span className={css({ fontSize: "sm", color: "muted", lineHeight: "1.5" })}>
+            {feature.description}
+          </span>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -278,64 +251,17 @@ const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
       aria-label="Introduction"
       aria-roledescription="carousel"
       className={css({
-        position: "relative",
         display: "flex",
         flexDirection: "column",
         w: "full",
         h: "full",
         bg: "bg",
         overflowY: "auto",
-        isolation: "isolate",
       })}
     >
-      {/* Purely decorative: two soft, slowly-drifting glows so the empty
-          black background doesn't read as dead space. */}
-      <div
-        aria-hidden="true"
-        className={css({
-          position: "absolute",
-          inset: "0",
-          zIndex: "0",
-          overflow: "hidden",
-          pointerEvents: "none",
-        })}
-      >
-        <span
-          className={css({
-            position: "absolute",
-            top: "-10%",
-            right: "-5%",
-            w: "520px",
-            h: "520px",
-            borderRadius: "full",
-            bg: "accent",
-            opacity: "0.16",
-            filter: "blur(120px)",
-            animation: "glow",
-          })}
-        />
-        <span
-          className={css({
-            position: "absolute",
-            bottom: "-15%",
-            left: "-5%",
-            w: "420px",
-            h: "420px",
-            borderRadius: "full",
-            bg: "accentInk",
-            opacity: "0.1",
-            filter: "blur(120px)",
-            animation: "glow",
-            animationDelay: "-5s",
-          })}
-        />
-      </div>
-
       {/* Top bar: wordmark, slide progress, and the manual pause toggle. */}
       <div
         className={css({
-          position: "relative",
-          zIndex: "1",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -346,14 +272,7 @@ const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
         })}
       >
         <Logo size={28} />
-        <div
-          className={css({
-            display: "flex",
-            alignItems: "center",
-            gap: "4",
-            pr: "110px",
-          })}
-        >
+        <div className={css({ display: "flex", alignItems: "center", gap: "4" })}>
           <div className={css({ display: "flex", gap: "6px" })}>
             {SLIDES.map((_, i) => (
               <StepIndicator
@@ -384,198 +303,165 @@ const IntroCarousel: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
             {paused ? <Play size={12} /> : <Pause size={12} />}
             {paused ? "Lecture" : "Pause"}
           </button>
+          <Button variant="secondary" size="sm" onClick={onFinish}>
+            Passer
+          </Button>
         </div>
       </div>
 
-      {/* Body: left column (copy + nav list), right column (live-looking
-          preview panel for the current slide). Stacks on narrow windows
-          instead of hiding either half. */}
+      {/* Body: left column (copy + nav list), right column (a real feature
+          list for the current slide, no fake live-data UI). Stacks on
+          narrow windows, and the whole block is centered in the viewport so
+          leftover space stays symmetric on large monitors. */}
       <div
         className={css({
-          position: "relative",
-          zIndex: "1",
           flex: "1",
           minH: "0",
-          display: "grid",
-          gridTemplateColumns: { base: "minmax(0, 1fr)", md: "1fr 1fr" },
-          alignItems: "start",
-          gap: { base: "8", md: "10" },
+          display: "flex",
+          justifyContent: "center",
+          overflowY: "auto",
           px: { base: "6", md: "10" },
-          pt: "2",
-          pb: "10",
-          maxW: "1200px",
-          mx: "auto",
-          w: "full",
+          py: "6",
         })}
       >
+        {/* my:"auto" centers vertically like align-items:center would, but
+            without its overflow-clipping bug: on short viewports the extra
+            content stays reachable by scrolling instead of being cut off
+            above the fold with no way to scroll up to it. */}
         <div
-          key={`copy-${index}`}
           className={css({
             display: "grid",
-            gap: "5",
-            maxW: "520px",
-            animation: "slideFadeIn",
+            gridTemplateColumns: { base: "minmax(0, 1fr)", md: "1fr 1fr" },
+            alignItems: "center",
+            gap: { base: "10", md: "16" },
+            maxW: "1200px",
+            w: "full",
+            my: "auto",
           })}
         >
-          <span
-            className={css({
-              fontSize: "xs",
-              fontWeight: "600",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "faint",
-            })}
-          >
-            {slide.eyebrow}
-          </span>
-          <h1
-            className={css({
-              fontFamily: "display",
-              fontSize: "40px",
-              lineHeight: "1.1",
-              letterSpacing: "-0.02em",
-              m: "0",
-            })}
-          >
-            <span className={css({ display: "block", color: "fg", fontWeight: "500" })}>
-              {slide.headline[0]}
-            </span>
-            <span
-              className={css({ display: "block", color: "accentInk", fontWeight: "600" })}
-            >
-              {slide.headline[1]}
-            </span>
-          </h1>
-          <p className={css({ fontSize: "md", color: "muted", lineHeight: "1.55", m: "0" })}>
-            {slide.description}
-          </p>
-
-          <nav
-            aria-label="Étapes de l'introduction"
-            className={css({ display: "grid", gap: "0.5", mt: "2" })}
-          >
-            {SLIDES.map((s, i) => {
-              const Icon = s.icon;
-              const active = i === index;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-current={active ? "step" : undefined}
-                  className={cx(navItemClass, active && navItemActiveClass)}
-                >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className={css({
-                        position: "absolute",
-                        left: "0",
-                        top: "6px",
-                        bottom: "6px",
-                        w: "2px",
-                        borderRadius: "full",
-                        bg: "accentInk",
-                      })}
-                    />
-                  )}
-                  <span
-                    className={css({
-                      display: "grid",
-                      placeItems: "center",
-                      w: "8",
-                      h: "8",
-                      flexShrink: "0",
-                      borderRadius: "sm",
-                      bg: active ? "surface2" : "surface",
-                      color: active ? "fg" : "muted",
-                      transition: "background-color 0.2s, color 0.2s",
-                    })}
-                  >
-                    <Icon size={15} />
-                  </span>
-                  <span className={css({ display: "grid", gap: "0.5", minW: "0" })}>
-                    <span
-                      className={css({
-                        fontSize: "sm",
-                        fontWeight: "500",
-                        color: active ? "fg" : "fg2",
-                      })}
-                    >
-                      {s.navLabel}
-                    </span>
-                    <span className={css({ fontSize: "xs", color: "faint" })}>
-                      {s.navSub}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {isLast && (
-            <Button
-              variant="primary"
-              onClick={onFinish}
-              className={css({ justifySelf: "start", mt: "1", animation: "slideFadeIn" })}
-            >
-              Commencer la visite guidée
-            </Button>
-          )}
-        </div>
-
-        <div
-          key={`panel-${index}`}
-          className={css({ animation: "slideFadeIn" })}
-        >
           <div
+            key={`copy-${index}`}
             className={css({
-              border: "1px solid {colors.line2}",
-              borderRadius: "md",
-              bg: "panel",
-              overflow: "hidden",
-              maxW: "440px",
-              mx: "auto",
-              boxShadow: "0 30px 80px -30px oklch(0% 0 0 / 0.6)",
+              display: "grid",
+              gap: "6",
+              maxW: "520px",
+              animation: "slideFadeIn",
             })}
           >
-            <div
+            <span
               className={css({
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "3",
-                px: "4",
-                py: "3",
-                borderBottom: "1px solid {colors.line}",
-              })}
-            >
-              <span className={text.card}>{slide.panelTitle}</span>
-              <span
-                className={css({
-                  fontSize: "2xs",
-                  fontWeight: "600",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  color: "faint",
-                  textAlign: "right",
-                })}
-              >
-                {slide.panelCaption}
-              </span>
-            </div>
-            <div className={css({ p: "4" })}>{slide.panel}</div>
-            <div
-              className={css({
-                px: "4",
-                py: "2.5",
-                borderTop: "1px solid {colors.line}",
                 fontSize: "xs",
+                fontWeight: "600",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
                 color: "faint",
               })}
             >
-              {slide.panelFooter}
-            </div>
+              {slide.eyebrow}
+            </span>
+            <h1
+              className={css({
+                fontFamily: "display",
+                fontSize: { base: "32px", md: "44px" },
+                lineHeight: "1.1",
+                letterSpacing: "-0.02em",
+                m: "0",
+              })}
+            >
+              <span className={css({ display: "block", color: "fg", fontWeight: "500" })}>
+                {slide.headline[0]}
+              </span>
+              <span
+                className={css({ display: "block", color: "accentInk", fontWeight: "600" })}
+              >
+                {slide.headline[1]}
+              </span>
+            </h1>
+            <p className={css({ fontSize: "md", color: "muted", lineHeight: "1.55", m: "0" })}>
+              {slide.description}
+            </p>
+
+            <nav
+              aria-label="Étapes de l'introduction"
+              className={css({ display: "grid", gap: "0.5", mt: "2" })}
+            >
+              {SLIDES.map((s, i) => {
+                const Icon = s.icon;
+                const active = i === index;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-current={active ? "step" : undefined}
+                    className={cx(navItemClass, active && navItemActiveClass)}
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className={css({
+                          position: "absolute",
+                          left: "0",
+                          top: "6px",
+                          bottom: "6px",
+                          w: "2px",
+                          borderRadius: "full",
+                          bg: "accentInk",
+                        })}
+                      />
+                    )}
+                    <span
+                      className={css({
+                        display: "grid",
+                        placeItems: "center",
+                        w: "8",
+                        h: "8",
+                        flexShrink: "0",
+                        borderRadius: "sm",
+                        bg: active ? "surface2" : "surface",
+                        color: active ? "fg" : "muted",
+                        transition: "background-color 0.2s, color 0.2s",
+                      })}
+                    >
+                      <Icon size={15} />
+                    </span>
+                    <span className={css({ display: "grid", gap: "0.5", minW: "0" })}>
+                      <span
+                        className={css({
+                          fontSize: "sm",
+                          fontWeight: "500",
+                          color: active ? "fg" : "fg2",
+                        })}
+                      >
+                        {s.navLabel}
+                      </span>
+                      <span className={css({ fontSize: "xs", color: "faint" })}>
+                        {s.navSub}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {isLast && (
+              <Button
+                variant="primary"
+                onClick={onFinish}
+                className={css({ justifySelf: "start", mt: "1", animation: "slideFadeIn" })}
+              >
+                Commencer la visite guidée
+              </Button>
+            )}
+          </div>
+
+          <div key={`panel-${index}`} className={css({ animation: "slideFadeIn" })}>
+            <Card className={css({ maxW: "440px", mx: "auto" })}>
+              <CardHeader title={slide.panelTitle} />
+              <CardBody>
+                <FeatureList features={slide.features} />
+              </CardBody>
+            </Card>
           </div>
         </div>
       </div>
@@ -597,7 +483,7 @@ export const OnboardingIntro: React.FC = () => {
       onClose={closeIntro}
       title="Découvrez Aegis AI"
       size="full"
-      closeLabel="Passer"
+      hideCloseButton
     >
       <IntroCarousel onFinish={closeIntro} />
     </Dialog>
