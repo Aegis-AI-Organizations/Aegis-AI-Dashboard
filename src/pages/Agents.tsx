@@ -31,7 +31,6 @@ import {
   Table,
   text,
 } from "../components/ui/kit";
-import { RoleBadge } from "../components/ui/RoleBadge";
 
 type ManagedCompany = {
   id: string;
@@ -372,7 +371,6 @@ export const Agents: React.FC = () => {
       <PageHeader
         title="Agents"
         description="Gérez les agents déployés et leurs tokens d'installation."
-        actions={<RoleBadge role={user?.role || "viewer"} />}
       />
 
       {isOwner && (
@@ -387,7 +385,7 @@ export const Agents: React.FC = () => {
                 onClick={fetchOwnerAgents}
               />
             </CardHeader>
-            {ownerAgentsLoading ? (
+            {ownerAgents.length === 0 && ownerAgentsLoading ? (
               <SkeletonRows />
             ) : ownerAgentsError ? (
               <CardBody>
