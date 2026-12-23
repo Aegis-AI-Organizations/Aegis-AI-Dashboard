@@ -67,7 +67,7 @@ describe("Agents Page", () => {
     expect(screen.getByText("Agents")).toBeInTheDocument();
     expect(screen.getByText("Agents déployés")).toBeInTheDocument();
     expect(
-      screen.getByText("Rotation et révocation du token"),
+      screen.getByText("Commande de déploiement automatique"),
     ).toBeInTheDocument();
   });
 
@@ -82,7 +82,7 @@ describe("Agents Page", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith("/companies/me/agent-token/rotate");
@@ -123,8 +123,11 @@ describe("Agents Page", () => {
     expect(
       screen.queryByRole("button", { name: /Copier la commande/i }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Révoquer" }),
+    ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
     expect(await screen.findByText("ag_owner-token")).toBeInTheDocument();
 
     fireEvent.click(
@@ -136,14 +139,16 @@ describe("Agents Page", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Copier token/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Copier le token/i }),
+    );
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         "ag_owner-token",
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Révoquer/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Révoquer" }));
     expect(api.post).toHaveBeenCalledTimes(1);
     fireEvent.click(
       screen.getByRole("button", { name: "Confirmer la révocation" }),
@@ -167,7 +172,7 @@ describe("Agents Page", () => {
     expect(screen.queryByText("Aucun agent actif")).not.toBeInTheDocument();
   });
 
-  it("shows the copy confirmation next to the deploy command, not in the token card", async () => {
+  it("shows the copy confirmation inside the merged deploy command card", async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
       data: { agent_token: "ag_owner-token" },
     });
@@ -178,7 +183,7 @@ describe("Agents Page", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
     await screen.findByText("ag_owner-token");
 
     fireEvent.click(
@@ -188,10 +193,10 @@ describe("Agents Page", () => {
     const message = await screen.findByText(
       "Commande copiée dans le presse-papiers.",
     );
-    const tokenCard = screen
-      .getByText("Rotation et révocation du token")
+    const deployCard = screen
+      .getByText("Commande de déploiement automatique")
       .closest("section");
-    expect(tokenCard?.contains(message)).toBe(false);
+    expect(deployCard?.contains(message)).toBe(true);
   });
 
   it("switches the deploy command between Linux, Docker and Kubernetes", async () => {
@@ -205,7 +210,7 @@ describe("Agents Page", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
     await screen.findByText("ag_owner-token");
 
     fireEvent.click(screen.getByRole("button", { name: "Docker" }));
@@ -356,7 +361,9 @@ describe("Agents Page", () => {
       expect(api.get).toHaveBeenCalledWith("/agents?workspace_id=company-2");
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Régénérer client/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Générer un token client/i }),
+    );
     expect(await screen.findByText("ag_client-token")).toBeInTheDocument();
 
     fireEvent.click(

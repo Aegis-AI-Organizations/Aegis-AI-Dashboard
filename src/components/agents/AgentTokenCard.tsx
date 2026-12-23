@@ -90,15 +90,17 @@ export const AgentTokenCard: React.FC<AgentTokenCardProps> = ({
           disabled={loading !== null}
         >
           {loading !== "rotate" && <RefreshCw />}
-          Régénérer{suffix}
+          {token ? `Régénérer${suffix}` : `Générer un token${suffix}`}
         </Button>
-        <Button
-          onClick={() => setConfirming(true)}
-          loading={loading === "revoke"}
-          disabled={loading !== null}
-        >
-          Révoquer{suffix}
-        </Button>
+        {token && (
+          <Button
+            onClick={() => setConfirming(true)}
+            loading={loading === "revoke"}
+            disabled={loading !== null}
+          >
+            Révoquer{suffix}
+          </Button>
+        )}
       </CardFooter>
       <ConfirmationModal
         isOpen={confirming}

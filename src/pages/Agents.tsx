@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
@@ -9,12 +10,14 @@ import {
 } from "lucide-react";
 import { css } from "styled-system/css";
 import { api } from "../api/Axios";
+import { markOnboardingProgress } from "../lib/onboardingProgress";
 import { useAuthStore } from "../store/AuthStore";
 import { AgentsTable, type Agent } from "../components/agents/AgentsTable";
 import {
   AgentTokenCard,
   type TokenMessage,
 } from "../components/agents/AgentTokenCard";
+import { ConfirmationModal } from "../components/ui/ConfirmationModal";
 import {
   Button,
   Card,
@@ -53,15 +56,6 @@ const RefreshButton: React.FC<{ loading: boolean; onClick: () => void }> = ({
     Actualiser
   </Button>
 );
-
-const columns = css({
-  display: "grid",
-  gridTemplateColumns: {
-    base: "minmax(0, 1fr)",
-    lg: "repeat(2, minmax(0, 1fr))",
-  },
-  gap: "5",
-});
 
 const clientColumns = css({
   display: "grid",
@@ -116,6 +110,10 @@ export const Agents: React.FC = () => {
   const canManageClientAgents = ["admin", "superadmin"].includes(
     user?.role || "",
   );
+  const location = useLocation();
+  const highlightAgentId = location.state?.highlightAgentId as
+    | string
+    | undefined;
 
   const [ownerAgents, setOwnerAgents] = useState<Agent[]>([]);
   const [ownerAgentsLoading, setOwnerAgentsLoading] = useState(false);
@@ -127,8 +125,7 @@ export const Agents: React.FC = () => {
     useState<TokenMessage | null>(null);
   const [rotatedOwnerToken, setRotatedOwnerToken] = useState("");
   const [deployMethod, setDeployMethod] = useState<DeployMethodId>("linux");
-  const [deployCommandMessage, setDeployCommandMessage] =
-    useState<TokenMessage | null>(null);
+  const [confirmingOwnerRevoke, setConfirmingOwnerRevoke] = useState(false);
 
   const [managedCompanies, setManagedCompanies] = useState<ManagedCompany[]>(
     [],
@@ -255,6 +252,7 @@ export const Agents: React.FC = () => {
           type: "success",
           text: "Nouveau token généré. Copiez-le maintenant.",
         });
+        markOnboardingProgress(user?.id, "tokenGenerated");
       }
     } catch (error: unknown) {
       setOwnerTokenMessage({
@@ -359,7 +357,7 @@ export const Agents: React.FC = () => {
 
   const copyDeployCommand = async () => {
     await navigator.clipboard.writeText(deployCommand);
-    setDeployCommandMessage({
+    setOwnerTokenMessage({
       type: "success",
       text: "Commande copiée dans le presse-papiers.",
     });
@@ -398,109 +396,144 @@ export const Agents: React.FC = () => {
                 des données.
               </EmptyState>
             ) : (
-              <AgentsTable agents={ownerAgents} />
+              <AgentsTable agents={ownerAgents} highlightId={highlightAgentId} />
             )}
           </Card>
 
-          <div className={columns}>
-            <Card className={css({ display: "flex", flexDirection: "column" })}>
-              <CardHeader
-                title="Commande de déploiement automatique"
-                sub={activeDeployMethod.sub}
-              />
-              <CardBody
-                className={css({
-                  display: "grid",
-                  alignContent: "start",
-                  gap: "3",
-                  flex: "1",
-                })}
-              >
-                <div className={css({ display: "flex", gap: "2" })}>
-                  {DEPLOY_METHODS.map((method) => (
-                    <Button
-                      key={method.id}
-                      variant={
-                        method.id === deployMethod ? "secondary" : "ghost"
-                      }
-                      size="sm"
-                      aria-pressed={method.id === deployMethod}
-                      onClick={() => {
-                        setDeployMethod(method.id);
-                        setDeployCommandMessage(null);
-                      }}
-                    >
-                      {method.name}
-                    </Button>
-                  ))}
-                </div>
-                <p className={text.muted}>{activeDeployMethod.description}</p>
-                {rotatedOwnerToken ? (
-                  <>
-                    <CodeBlock>{deployCommand}</CodeBlock>
-                    <div
-                      aria-live="polite"
-                      className={css({ _empty: { display: "none" } })}
-                    >
-                      {deployCommandMessage && (
-                        <Note
-                          tone={
-                            deployCommandMessage.type === "success"
-                              ? "success"
-                              : "danger"
-                          }
-                          icon={
-                            deployCommandMessage.type === "success"
-                              ? CheckCircle2
-                              : AlertCircle
-                          }
-                        >
-                          {deployCommandMessage.text}
-                        </Note>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <Note tone="warn" icon={AlertCircle}>
-                    Aucun token n'a encore été généré dans cette session : par
-                    sécurité, il n'est affiché qu'une seule fois et ne peut
-                    pas être relu ensuite. Générez-en un pour obtenir votre
-                    commande d'installation.
-                  </Note>
-                )}
-              </CardBody>
-              <CardFooter>
-                {rotatedOwnerToken ? (
-                  <Button onClick={copyDeployCommand}>
+          <Card className={css({ display: "flex", flexDirection: "column" })}>
+            <CardHeader
+              title="Commande de déploiement automatique"
+              sub={activeDeployMethod.sub}
+            />
+            <CardBody
+              className={css({
+                display: "grid",
+                alignContent: "start",
+                gap: "3",
+                flex: "1",
+              })}
+            >
+              <div className={css({ display: "flex", gap: "2" })}>
+                {DEPLOY_METHODS.map((method) => (
+                  <Button
+                    key={method.id}
+                    variant={method.id === deployMethod ? "secondary" : "ghost"}
+                    size="sm"
+                    aria-pressed={method.id === deployMethod}
+                    onClick={() => {
+                      setDeployMethod(method.id);
+                      setOwnerTokenMessage(null);
+                    }}
+                  >
+                    {method.name}
+                  </Button>
+                ))}
+              </div>
+              <p className={text.muted}>{activeDeployMethod.description}</p>
+              {rotatedOwnerToken ? (
+                <>
+                  <CodeBlock>{deployCommand}</CodeBlock>
+                  <Button
+                    className={css({ justifySelf: "start" })}
+                    onClick={copyDeployCommand}
+                  >
                     <Copy />
                     Copier la commande
                   </Button>
-                ) : (
+                  <div
+                    className={css({
+                      display: "grid",
+                      gap: "2",
+                      pt: "3",
+                      mt: "1",
+                      borderTop: "1px solid {colors.line2}",
+                    })}
+                  >
+                    <p className={text.muted}>
+                      Token agent brut, pour un usage hors de cette commande :
+                    </p>
+                    <CodeBlock>{rotatedOwnerToken}</CodeBlock>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={css({ justifySelf: "start" })}
+                      onClick={copyOwnerToken}
+                    >
+                      <Copy />
+                      Copier le token
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Note tone="warn" icon={AlertCircle}>
+                  Aucun token n'a encore été généré dans cette session : par
+                  sécurité, il n'est affiché qu'une seule fois et ne peut pas
+                  être relu ensuite. Générez-en un pour obtenir votre commande
+                  d'installation.
+                </Note>
+              )}
+              <div
+                aria-live="polite"
+                className={css({ _empty: { display: "none" } })}
+              >
+                {ownerTokenMessage && (
+                  <Note
+                    tone={
+                      ownerTokenMessage.type === "success" ? "success" : "danger"
+                    }
+                    icon={
+                      ownerTokenMessage.type === "success"
+                        ? CheckCircle2
+                        : AlertCircle
+                    }
+                  >
+                    {ownerTokenMessage.text}
+                  </Note>
+                )}
+              </div>
+            </CardBody>
+            <CardFooter>
+              {rotatedOwnerToken ? (
+                <>
                   <Button
+                    variant="primary"
                     onClick={rotateOwnerToken}
                     loading={ownerTokenLoading === "rotate"}
                     disabled={ownerTokenLoading !== null}
                   >
                     {ownerTokenLoading !== "rotate" && <RefreshCw />}
-                    Générer un token
+                    Régénérer
                   </Button>
-                )}
-              </CardFooter>
-            </Card>
+                  <Button
+                    onClick={() => setConfirmingOwnerRevoke(true)}
+                    loading={ownerTokenLoading === "revoke"}
+                    disabled={ownerTokenLoading !== null}
+                  >
+                    Révoquer
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  variant="primary"
+                  onClick={rotateOwnerToken}
+                  loading={ownerTokenLoading === "rotate"}
+                  disabled={ownerTokenLoading !== null}
+                >
+                  {ownerTokenLoading !== "rotate" && <RefreshCw />}
+                  Générer un token
+                </Button>
+              )}
+            </CardFooter>
+          </Card>
 
-            <AgentTokenCard
-              title="Rotation et révocation du token"
-              sub="Token agent d'infrastructure"
-              description="Le token clair n'est jamais affiché en continu. Après rotation, il est visible une seule fois pour mettre à jour vos agents déployés."
-              token={rotatedOwnerToken}
-              message={ownerTokenMessage}
-              loading={ownerTokenLoading}
-              revokeWarning="Le token actuel ne sera plus valable. Vous devrez en générer un nouveau pour vos agents."
-              onRotate={rotateOwnerToken}
-              onRevoke={revokeOwnerToken}
-              onCopy={copyOwnerToken}
-            />
-          </div>
+          <ConfirmationModal
+            isOpen={confirmingOwnerRevoke}
+            onClose={() => setConfirmingOwnerRevoke(false)}
+            onConfirm={revokeOwnerToken}
+            title="Révoquer le token"
+            message="Le token actuel ne sera plus valable. Vous devrez en générer un nouveau pour vos agents."
+            confirmText="Confirmer la révocation"
+          />
         </>
       )}
 
