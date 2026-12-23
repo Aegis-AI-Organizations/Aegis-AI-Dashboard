@@ -235,6 +235,7 @@ export const Agents: React.FC = () => {
 
   useEffect(() => {
     if (canManageClientAgents && selectedCompanyId) {
+      setClientAgents([]);
       fetchClientAgents(selectedCompanyId);
       setRotatedClientToken("");
       setClientTokenMessage(null);
@@ -611,7 +612,7 @@ export const Agents: React.FC = () => {
                   />
                 )}
               </CardHeader>
-              {clientAgentsLoading ? (
+              {clientAgents.length === 0 && clientAgentsLoading ? (
                 <SkeletonRows />
               ) : clientAgentsError ? (
                 <CardBody>
