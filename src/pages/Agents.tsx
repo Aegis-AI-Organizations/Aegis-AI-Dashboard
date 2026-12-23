@@ -355,9 +355,7 @@ export const Agents: React.FC = () => {
   const activeDeployMethod =
     DEPLOY_METHODS.find((method) => method.id === deployMethod) ??
     DEPLOY_METHODS[0];
-  const deployCommand = activeDeployMethod.cmd(
-    rotatedOwnerToken || "VOTRE_TOKEN_AGENT",
-  );
+  const deployCommand = activeDeployMethod.cmd(rotatedOwnerToken);
 
   const copyDeployCommand = async () => {
     await navigator.clipboard.writeText(deployCommand);
@@ -437,34 +435,56 @@ export const Agents: React.FC = () => {
                   ))}
                 </div>
                 <p className={text.muted}>{activeDeployMethod.description}</p>
-                <CodeBlock>{deployCommand}</CodeBlock>
-                <div
-                  aria-live="polite"
-                  className={css({ _empty: { display: "none" } })}
-                >
-                  {deployCommandMessage && (
-                    <Note
-                      tone={
-                        deployCommandMessage.type === "success"
-                          ? "success"
-                          : "danger"
-                      }
-                      icon={
-                        deployCommandMessage.type === "success"
-                          ? CheckCircle2
-                          : AlertCircle
-                      }
+                {rotatedOwnerToken ? (
+                  <>
+                    <CodeBlock>{deployCommand}</CodeBlock>
+                    <div
+                      aria-live="polite"
+                      className={css({ _empty: { display: "none" } })}
                     >
-                      {deployCommandMessage.text}
-                    </Note>
-                  )}
-                </div>
+                      {deployCommandMessage && (
+                        <Note
+                          tone={
+                            deployCommandMessage.type === "success"
+                              ? "success"
+                              : "danger"
+                          }
+                          icon={
+                            deployCommandMessage.type === "success"
+                              ? CheckCircle2
+                              : AlertCircle
+                          }
+                        >
+                          {deployCommandMessage.text}
+                        </Note>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <Note tone="warn" icon={AlertCircle}>
+                    Aucun token n'a encore été généré dans cette session : par
+                    sécurité, il n'est affiché qu'une seule fois et ne peut
+                    pas être relu ensuite. Générez-en un pour obtenir votre
+                    commande d'installation.
+                  </Note>
+                )}
               </CardBody>
               <CardFooter>
-                <Button onClick={copyDeployCommand}>
-                  <Copy />
-                  Copier la commande
-                </Button>
+                {rotatedOwnerToken ? (
+                  <Button onClick={copyDeployCommand}>
+                    <Copy />
+                    Copier la commande
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={rotateOwnerToken}
+                    loading={ownerTokenLoading === "rotate"}
+                    disabled={ownerTokenLoading !== null}
+                  >
+                    {ownerTokenLoading !== "rotate" && <RefreshCw />}
+                    Générer un token
+                  </Button>
+                )}
               </CardFooter>
             </Card>
 

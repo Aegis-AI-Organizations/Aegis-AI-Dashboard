@@ -117,17 +117,24 @@ describe("Agents Page", () => {
 
     expect(await screen.findByText("Production Agent")).toBeInTheDocument();
 
+    expect(
+      screen.getByRole("button", { name: "Générer un token" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Copier la commande/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    expect(await screen.findByText("ag_owner-token")).toBeInTheDocument();
+
     fireEvent.click(
       screen.getByRole("button", { name: /Copier la commande/i }),
     );
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-        'curl -fsSL "https://api.aegis-ai.fr/install.sh?token=VOTRE_TOKEN_AGENT" | sudo bash',
+        'curl -fsSL "https://api.aegis-ai.fr/install.sh?token=ag_owner-token" | sudo bash',
       );
     });
-
-    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
-    expect(await screen.findByText("ag_owner-token")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Copier token/i }));
     await waitFor(() => {
@@ -161,11 +168,18 @@ describe("Agents Page", () => {
   });
 
   it("shows the copy confirmation next to the deploy command, not in the token card", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { agent_token: "ag_owner-token" },
+    });
+
     render(
       <MemoryRouter>
         <Agents />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    await screen.findByText("ag_owner-token");
 
     fireEvent.click(
       screen.getByRole("button", { name: /Copier la commande/i }),
@@ -181,11 +195,18 @@ describe("Agents Page", () => {
   });
 
   it("switches the deploy command between Linux, Docker and Kubernetes", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { agent_token: "ag_owner-token" },
+    });
+
     render(
       <MemoryRouter>
         <Agents />
       </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByRole("button", { name: /Régénérer/i }));
+    await screen.findByText("ag_owner-token");
 
     fireEvent.click(screen.getByRole("button", { name: "Docker" }));
     fireEvent.click(
@@ -206,6 +227,22 @@ describe("Agents Page", () => {
         expect.stringContaining("helm install"),
       );
     });
+  });
+
+  it("shows a call-to-action instead of a placeholder token before any token has been generated", async () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Générer un token" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Aucun token n'a encore été généré/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("VOTRE_TOKEN_AGENT")).not.toBeInTheDocument();
   });
 
   it("shows client agent management to admins", async () => {
