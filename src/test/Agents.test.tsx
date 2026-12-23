@@ -147,6 +147,67 @@ describe("Agents Page", () => {
     });
   });
 
+  it("shows a generic empty-state label when zero agents are deployed", async () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText("Aucun agent déployé"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Aucun agent actif")).not.toBeInTheDocument();
+  });
+
+  it("shows the copy confirmation next to the deploy command, not in the token card", async () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Copier la commande/i }),
+    );
+
+    const message = await screen.findByText(
+      "Commande copiée dans le presse-papiers.",
+    );
+    const tokenCard = screen
+      .getByText("Rotation et révocation du token")
+      .closest("section");
+    expect(tokenCard?.contains(message)).toBe(false);
+  });
+
+  it("switches the deploy command between Linux, Docker and Kubernetes", async () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Docker" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Copier la commande/i }),
+    );
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        expect.stringContaining("docker run"),
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Kubernetes" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Copier la commande/i }),
+    );
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        expect.stringContaining("helm install"),
+      );
+    });
+  });
+
   it("shows client agent management to admins", async () => {
     mockState.user.role = "admin";
     vi.mocked(api.get).mockImplementation((url: string) => {

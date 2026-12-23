@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Copy, RefreshCw, Search, Server } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Copy,
+  RefreshCw,
+  Search,
+  Server,
+} from "lucide-react";
 import { css } from "styled-system/css";
 import { api } from "../api/Axios";
 import { useAuthStore } from "../store/AuthStore";
@@ -67,6 +74,43 @@ const clientColumns = css({
   gap: "5",
 });
 
+type DeployMethodId = "linux" | "docker" | "k8s";
+
+const DEPLOY_METHODS: Array<{
+  id: DeployMethodId;
+  name: string;
+  sub: string;
+  description: string;
+  cmd: (token: string) => string;
+}> = [
+  {
+    id: "linux",
+    name: "Linux",
+    sub: "Linux Systemd",
+    description:
+      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent.",
+    cmd: (token) => `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
+  },
+  {
+    id: "docker",
+    name: "Docker",
+    sub: "Conteneur Docker",
+    description:
+      "Lancez la commande suivante sur un hôte équipé de Docker pour démarrer l'agent en conteneur.",
+    cmd: (token) =>
+      `docker run -d --read-only --cap-drop=ALL -e DEPLOYMENT_TOKEN="${token}" -e AGENT_SECRET_FILE_OVERRIDE=/var/lib/aegis-agent/agent_secret.json --mount type=volume,src=aegis-agent-state,dst=/var/lib/aegis-agent --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock,readonly ghcr.io/aegis-ai-organizations/aegis-ai-agent:latest`,
+  },
+  {
+    id: "k8s",
+    name: "Kubernetes",
+    sub: "Chart Helm",
+    description:
+      "Installez un DaemonSet sur chaque nœud du cluster avec Helm, depuis le dépôt Aegis-AI-Agent.",
+    cmd: (token) =>
+      `helm install aegis-agent ./Aegis-AI-Agent/chart --set-string token="${token}"`,
+  },
+];
+
 export const Agents: React.FC = () => {
   const { user } = useAuthStore();
   const isOwner = user?.role === "owner";
@@ -83,6 +127,9 @@ export const Agents: React.FC = () => {
   const [ownerTokenMessage, setOwnerTokenMessage] =
     useState<TokenMessage | null>(null);
   const [rotatedOwnerToken, setRotatedOwnerToken] = useState("");
+  const [deployMethod, setDeployMethod] = useState<DeployMethodId>("linux");
+  const [deployCommandMessage, setDeployCommandMessage] =
+    useState<TokenMessage | null>(null);
 
   const [managedCompanies, setManagedCompanies] = useState<ManagedCompany[]>(
     [],
@@ -305,13 +352,16 @@ export const Agents: React.FC = () => {
     setClientTokenMessage({ type: "success", text: "Token client copié." });
   };
 
-  const deployCommand = `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${
-    rotatedOwnerToken || "VOTRE_TOKEN_AGENT"
-  }" | sudo bash`;
+  const activeDeployMethod =
+    DEPLOY_METHODS.find((method) => method.id === deployMethod) ??
+    DEPLOY_METHODS[0];
+  const deployCommand = activeDeployMethod.cmd(
+    rotatedOwnerToken || "VOTRE_TOKEN_AGENT",
+  );
 
   const copyDeployCommand = async () => {
     await navigator.clipboard.writeText(deployCommand);
-    setOwnerTokenMessage({
+    setDeployCommandMessage({
       type: "success",
       text: "Commande copiée dans le presse-papiers.",
     });
@@ -346,7 +396,7 @@ export const Agents: React.FC = () => {
                 </Note>
               </CardBody>
             ) : ownerAgents.length === 0 ? (
-              <EmptyState icon={Server} title="Aucun agent actif">
+              <EmptyState icon={Server} title="Aucun agent déployé">
                 Installez l'agent sur vos serveurs pour commencer à collecter
                 des données.
               </EmptyState>
@@ -359,7 +409,7 @@ export const Agents: React.FC = () => {
             <Card className={css({ display: "flex", flexDirection: "column" })}>
               <CardHeader
                 title="Commande de déploiement automatique"
-                sub="Linux Systemd"
+                sub={activeDeployMethod.sub}
               />
               <CardBody
                 className={css({
@@ -369,11 +419,47 @@ export const Agents: React.FC = () => {
                   flex: "1",
                 })}
               >
-                <p className={text.muted}>
-                  Lancez la commande suivante sur votre hôte Linux pour
-                  installer et démarrer automatiquement le service de l'agent.
-                </p>
+                <div className={css({ display: "flex", gap: "2" })}>
+                  {DEPLOY_METHODS.map((method) => (
+                    <Button
+                      key={method.id}
+                      variant={
+                        method.id === deployMethod ? "secondary" : "ghost"
+                      }
+                      size="sm"
+                      aria-pressed={method.id === deployMethod}
+                      onClick={() => {
+                        setDeployMethod(method.id);
+                        setDeployCommandMessage(null);
+                      }}
+                    >
+                      {method.name}
+                    </Button>
+                  ))}
+                </div>
+                <p className={text.muted}>{activeDeployMethod.description}</p>
                 <CodeBlock>{deployCommand}</CodeBlock>
+                <div
+                  aria-live="polite"
+                  className={css({ _empty: { display: "none" } })}
+                >
+                  {deployCommandMessage && (
+                    <Note
+                      tone={
+                        deployCommandMessage.type === "success"
+                          ? "success"
+                          : "danger"
+                      }
+                      icon={
+                        deployCommandMessage.type === "success"
+                          ? CheckCircle2
+                          : AlertCircle
+                      }
+                    >
+                      {deployCommandMessage.text}
+                    </Note>
+                  )}
+                </div>
               </CardBody>
               <CardFooter>
                 <Button onClick={copyDeployCommand}>
