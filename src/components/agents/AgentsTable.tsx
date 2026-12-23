@@ -13,6 +13,15 @@ export type Agent = {
 
 const nowrap = css({ whiteSpace: "nowrap" });
 
+const STATUS_LABELS: Record<string, string> = {
+  RUNNING: "En ligne",
+  IDLE: "Inactif",
+  OFFLINE: "Hors ligne",
+  ERROR: "Erreur",
+};
+
+const CRITICAL_STATUSES = new Set(["OFFLINE", "ERROR"]);
+
 export const AgentsTable: React.FC<{ agents: Agent[] }> = ({ agents }) => (
   <Table>
     <thead>
@@ -51,8 +60,11 @@ export const AgentsTable: React.FC<{ agents: Agent[] }> = ({ agents }) => (
                 En ligne
               </Badge>
             ) : (
-              <Badge tone="critical" dot>
-                {agent.status === "OFFLINE" ? "Hors ligne" : agent.status}
+              <Badge
+                tone={CRITICAL_STATUSES.has(agent.status) ? "critical" : "neutral"}
+                dot
+              >
+                {STATUS_LABELS[agent.status] || agent.status}
               </Badge>
             )}
           </td>
