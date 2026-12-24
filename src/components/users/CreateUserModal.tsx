@@ -18,7 +18,7 @@ export const CreateUserModal: React.FC<{
     name: "",
     email: "",
     role: "viewer",
-    company_id: currentUser?.role === "owner" ? currentUser?.company_id : "",
+    company_id: "",
   });
 
   const selectedCompany = companies.find((c) => c.id === formData.company_id);
@@ -36,29 +36,7 @@ export const CreateUserModal: React.FC<{
     setLoading(true);
     setError(null);
     try {
-      const isTenantOwner = currentUser?.role === "owner";
-      const payload = isTenantOwner
-        ? {
-            name: formData.name,
-            email: formData.email,
-            role: formData.role,
-          }
-        : formData;
-      let data;
-      try {
-        const response = await api.post(
-          isTenantOwner ? "/users/invitations" : "/admin/users",
-          payload,
-        );
-        data = response.data;
-      } catch (err: any) {
-        if (!isTenantOwner || err.response?.status !== 404) {
-          throw err;
-        }
-
-        const fallbackResponse = await api.post("/admin/users", formData);
-        data = fallbackResponse.data;
-      }
+      const { data } = await api.post("/admin/users", formData);
       onSuccess({
         type: "user_invitation",
         ...data,
@@ -103,21 +81,13 @@ export const CreateUserModal: React.FC<{
         onSubmit={handleSubmit}
         className={css({ display: "grid", gap: "4" })}
       >
-        <Field
-          label="Entreprise"
-          htmlFor={`${id}-company`}
-          help={
-            currentUser?.role === "owner" &&
-            "Le choix est restreint à votre entreprise actuelle."
-          }
-        >
+        <Field label="Entreprise" htmlFor={`${id}-company`}>
           <Select
             id={`${id}-company`}
             value={formData.company_id}
             onChange={(e) =>
               setFormData({ ...formData, company_id: e.target.value })
             }
-            disabled={!isAegisUser}
           >
             <option value="">Sélectionnez une entreprise...</option>
             {companies.map((c) => (

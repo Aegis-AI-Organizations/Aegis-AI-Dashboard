@@ -226,7 +226,7 @@ describe("Users Page", () => {
     await waitFor(() => screen.getByText("John Doe"));
   });
 
-  it("shows only user creation for owner", () => {
+  it("hides both creation buttons for owner", () => {
     useAuthStore.getState().setAuth("token", {
       id: "o-1",
       role: "owner",
@@ -237,7 +237,7 @@ describe("Users Page", () => {
         <Users />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Créer un utilisateur")).toBeInTheDocument();
+    expect(screen.queryByText("Créer un utilisateur")).toBeNull();
     expect(screen.queryByText("Nouvelle Entreprise")).toBeNull();
   });
 
@@ -262,79 +262,6 @@ describe("Users Page", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Client Corp")).toBeInTheDocument();
-    });
-  });
-
-  it("uses client invitation route for owner-created collaborators", async () => {
-    useAuthStore.getState().setAuth("token", {
-      id: "o-1",
-      role: "owner",
-      company_id: "comp-2",
-    } as any);
-
-    render(
-      <MemoryRouter>
-        <Users />
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => screen.getByText("Créer un utilisateur"));
-    fireEvent.click(screen.getByText("Créer un utilisateur"));
-
-    fireEvent.change(screen.getByPlaceholderText("Prénom Nom"), {
-      target: { value: "Jane Doe" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("user@domain.com"), {
-      target: { value: "jane@client.com" },
-    });
-    fireEvent.click(screen.getByText("Envoyer l'invitation"));
-
-    await waitFor(() => {
-      expect(api.post).toHaveBeenCalledWith("/users/invitations", {
-        name: "Jane Doe",
-        email: "jane@client.com",
-        role: "viewer",
-      });
-    });
-  });
-
-  it("falls back to admin invitation route when tenant route is unavailable", async () => {
-    useAuthStore.getState().setAuth("token", {
-      id: "o-1",
-      role: "owner",
-      company_id: "comp-2",
-    } as any);
-    vi.mocked(api.post).mockImplementation((url) => {
-      if (url === "/users/invitations") {
-        return Promise.reject({ response: { status: 404 } });
-      }
-      return Promise.resolve({ data: { id: "u-3" } });
-    });
-
-    render(
-      <MemoryRouter>
-        <Users />
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => screen.getByText("Créer un utilisateur"));
-    fireEvent.click(screen.getByText("Créer un utilisateur"));
-
-    fireEvent.change(screen.getByPlaceholderText("Prénom Nom"), {
-      target: { value: "Fallback User" },
-    });
-    fireEvent.change(screen.getByPlaceholderText("user@domain.com"), {
-      target: { value: "fallback@client.com" },
-    });
-    fireEvent.click(screen.getByText("Envoyer l'invitation"));
-
-    await waitFor(() => {
-      expect(api.post).toHaveBeenCalledWith("/admin/users", {
-        name: "Fallback User",
-        email: "fallback@client.com",
-        role: "viewer",
-        company_id: "comp-2",
-      });
     });
   });
 

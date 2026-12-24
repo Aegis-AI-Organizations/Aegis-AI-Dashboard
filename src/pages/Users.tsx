@@ -41,21 +41,21 @@ export const Users: React.FC = () => {
   const [successData, setSuccessData] = useState<any>(null);
   const actionHandledRef = useRef(false);
 
+  const isAegisUser = ["superadmin", "admin"].includes(currentUser?.role || "");
+
   // Handle auto-open modals from search params
   useEffect(() => {
     if (actionHandledRef.current) return;
 
     const action = searchParams.get("action");
-    if (action === "new-company") {
+    if (action === "new-company" && isAegisUser) {
       setIsNewCompanyOpen(true);
       actionHandledRef.current = true;
-    } else if (action === "new-user") {
+    } else if (action === "new-user" && isAegisUser) {
       setIsNewUserOpen(true);
       actionHandledRef.current = true;
     }
-  }, [searchParams]);
-
-  const isAegisUser = ["superadmin", "admin"].includes(currentUser?.role || "");
+  }, [searchParams, isAegisUser]);
   const isTenantOwner = currentUser?.role === "owner";
 
   const fetchCompanies = useCallback(
@@ -282,7 +282,7 @@ export const Users: React.FC = () => {
   const canCreateCompany = ["superadmin", "admin"].includes(
     currentUser?.role || "",
   );
-  const canCreateUser = ["superadmin", "admin", "owner"].includes(
+  const canCreateUser = ["superadmin", "admin"].includes(
     currentUser?.role || "",
   );
   const canManageTenantCollaborators =
