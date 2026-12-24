@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
+  Clock,
   Copy,
   RefreshCw,
   Search,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { css } from "styled-system/css";
 import { api } from "../api/Axios";
+import { useExpiringToken } from "../hooks/useExpiringToken";
 import { markOnboardingProgress } from "../lib/onboardingProgress";
 import { useAuthStore } from "../store/AuthStore";
 import { AgentsTable, type Agent } from "../components/agents/AgentsTable";
@@ -81,7 +83,7 @@ const DEPLOY_METHODS: Array<{
     name: "Linux",
     sub: "Linux Systemd",
     description:
-      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent.",
+      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
     cmd: (token) => `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
   },
   {
@@ -89,7 +91,7 @@ const DEPLOY_METHODS: Array<{
     name: "Docker",
     sub: "Conteneur Docker",
     description:
-      "Lancez la commande suivante sur un hôte équipé de Docker pour démarrer l'agent en conteneur.",
+      "Lancez la commande suivante sur un hôte équipé de Docker pour démarrer l'agent en conteneur. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
     cmd: (token) =>
       `docker run -d --read-only --cap-drop=ALL -e DEPLOYMENT_TOKEN="${token}" -e AGENT_SECRET_FILE_OVERRIDE=/var/lib/aegis-agent/agent_secret.json --mount type=volume,src=aegis-agent-state,dst=/var/lib/aegis-agent --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock,readonly ghcr.io/aegis-ai-organizations/aegis-ai-agent:latest`,
   },
@@ -98,7 +100,7 @@ const DEPLOY_METHODS: Array<{
     name: "Kubernetes",
     sub: "Chart Helm",
     description:
-      "Installez un DaemonSet sur chaque nœud du cluster avec Helm, depuis le dépôt Aegis-AI-Agent.",
+      "Installez un DaemonSet sur chaque nœud du cluster avec Helm, depuis le dépôt Aegis-AI-Agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
     cmd: (token) =>
       `helm install aegis-agent ./Aegis-AI-Agent/chart --set-string token="${token}"`,
   },
@@ -124,6 +126,9 @@ export const Agents: React.FC = () => {
   const [ownerTokenMessage, setOwnerTokenMessage] =
     useState<TokenMessage | null>(null);
   const [rotatedOwnerToken, setRotatedOwnerToken] = useState("");
+  const [rotatedOwnerTokenExpiresAt, setRotatedOwnerTokenExpiresAt] = useState<
+    string | null
+  >(null);
   const [deployMethod, setDeployMethod] = useState<DeployMethodId>("linux");
   const [confirmingOwnerRevoke, setConfirmingOwnerRevoke] = useState(false);
 
@@ -246,11 +251,13 @@ export const Agents: React.FC = () => {
     setOwnerTokenLoading("rotate");
     setOwnerTokenMessage(null);
     try {
-      const { data } = await api.post<{ agent_token?: string }>(
-        "/companies/me/agent-token/rotate",
-      );
+      const { data } = await api.post<{
+        agent_token?: string;
+        agent_token_expires_at?: string;
+      }>("/companies/me/agent-token/rotate");
       if (data?.agent_token) {
         setRotatedOwnerToken(data.agent_token);
+        setRotatedOwnerTokenExpiresAt(data?.agent_token_expires_at ?? null);
         setOwnerTokenMessage({
           type: "success",
           text: "Nouveau token généré. Copiez-le maintenant.",
@@ -273,6 +280,7 @@ export const Agents: React.FC = () => {
     try {
       await api.post("/companies/me/agent-token/revoke");
       setRotatedOwnerToken("");
+      setRotatedOwnerTokenExpiresAt(null);
       setOwnerTokenMessage({
         type: "success",
         text: "Token agent révoqué.",
@@ -360,6 +368,9 @@ export const Agents: React.FC = () => {
     DEPLOY_METHODS.find((method) => method.id === deployMethod) ??
     DEPLOY_METHODS[0];
   const deployCommand = activeDeployMethod.cmd(rotatedOwnerToken);
+  const { isExpired, remainingLabel } = useExpiringToken(
+    rotatedOwnerTokenExpiresAt,
+  );
 
   const copyDeployCommand = async () => {
     await navigator.clipboard.writeText(deployCommand);
@@ -459,6 +470,15 @@ export const Agents: React.FC = () => {
                       Token agent brut, pour un usage hors de cette commande :
                     </p>
                     <CodeBlock>{rotatedOwnerToken}</CodeBlock>
+                    {isExpired ? (
+                      <Note tone="warn" icon={AlertCircle}>
+                        Token expiré, générez-en un nouveau.
+                      </Note>
+                    ) : (
+                      <Note tone="warn" icon={Clock}>
+                        Expire dans {remainingLabel}
+                      </Note>
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"
@@ -473,9 +493,11 @@ export const Agents: React.FC = () => {
               ) : (
                 <Note tone="warn" icon={AlertCircle}>
                   Aucun token n'a encore été généré dans cette session : par
-                  sécurité, il n'est affiché qu'une seule fois et ne peut pas
-                  être relu ensuite. Générez-en un pour obtenir votre commande
-                  d'installation.
+                  sécurité, il n'est affiché qu'une seule fois, reste valable 20
+                  minutes et ne peut pas être relu ensuite. Générez-en un pour
+                  obtenir votre commande d'installation. Les agents déjà
+                  déployés ne sont pas affectés par l'expiration, la rotation
+                  ou la révocation d'un token.
                 </Note>
               )}
               <div

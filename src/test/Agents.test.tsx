@@ -431,4 +431,36 @@ describe("Agents Page", () => {
 
     vi.useRealTimers();
   });
+
+  it("shows a live countdown and an expired state on the owner's deploy command card", async () => {
+    // shouldAdvanceTime keeps testing-library's findBy*/waitFor polling alive.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-12-23T10:00:00Z"));
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        agent_token: "ag_owner-token",
+        agent_token_expires_at: "2026-12-23T10:20:00Z",
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
+    await screen.findByText("ag_owner-token");
+
+    // The hook fills in the label from an effect, one render after the token
+    // appears, so wait for it rather than asserting synchronously.
+    expect(await screen.findByText(/Expire dans 20:00/)).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(20 * 60 * 1000);
+    });
+    expect(screen.getByText(/Token expiré/)).toBeInTheDocument();
+
+    vi.useRealTimers();
+  });
 });
