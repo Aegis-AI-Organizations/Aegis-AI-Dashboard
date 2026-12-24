@@ -26,9 +26,9 @@ export const SetupPassword: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [agentToken, setAgentToken] = useState<string | null>(null);
-  const [agentTokenExpiresAt, setAgentTokenExpiresAt] = useState<
-    string | null
-  >(null);
+  const [agentTokenExpiresAt, setAgentTokenExpiresAt] = useState<string | null>(
+    null,
+  );
   const [copied, setCopied] = useState(false);
   const { isExpired, remainingLabel } = useExpiringToken(agentTokenExpiresAt);
 
@@ -112,8 +112,8 @@ export const SetupPassword: React.FC = () => {
       >
         <div className={css({ display: "grid", gap: "4" })}>
           <Note tone="warn" icon={KeyRound}>
-            Ce token agent ne sera affiché qu'une seule fois et reste valable
-            20 minutes.
+            Ce token agent ne sera affiché qu'une seule fois et reste valable 20
+            minutes.
           </Note>
           {isExpired ? (
             <Note tone="warn" icon={AlertCircle}>

@@ -4,7 +4,10 @@
  * Stored in localStorage, scoped per user so a shared browser doesn't leak
  * one account's progress into another's checklist.
  */
-export type OnboardingFlag = "tokenGenerated" | "viewedFinding" | "reportDownloaded";
+export type OnboardingFlag =
+  | "tokenGenerated"
+  | "viewedFinding"
+  | "reportDownloaded";
 
 const keyFor = (userId: string | undefined, flag: OnboardingFlag) =>
   `aegis.onboarding.${userId ?? "anon"}.${flag}`;

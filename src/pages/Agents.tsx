@@ -84,7 +84,8 @@ const DEPLOY_METHODS: Array<{
     sub: "Linux Systemd",
     description:
       "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
-    cmd: (token) => `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
+    cmd: (token) =>
+      `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
   },
   {
     id: "docker",
@@ -413,7 +414,10 @@ export const Agents: React.FC = () => {
                 des données.
               </EmptyState>
             ) : (
-              <AgentsTable agents={ownerAgents} highlightId={highlightAgentId} />
+              <AgentsTable
+                agents={ownerAgents}
+                highlightId={highlightAgentId}
+              />
             )}
           </Card>
 
@@ -496,8 +500,8 @@ export const Agents: React.FC = () => {
                   sécurité, il n'est affiché qu'une seule fois, reste valable 20
                   minutes et ne peut pas être relu ensuite. Générez-en un pour
                   obtenir votre commande d'installation. Les agents déjà
-                  déployés ne sont pas affectés par l'expiration, la rotation
-                  ou la révocation d'un token.
+                  déployés ne sont pas affectés par l'expiration, la rotation ou
+                  la révocation d'un token.
                 </Note>
               )}
               <div
@@ -507,7 +511,9 @@ export const Agents: React.FC = () => {
                 {ownerTokenMessage && (
                   <Note
                     tone={
-                      ownerTokenMessage.type === "success" ? "success" : "danger"
+                      ownerTokenMessage.type === "success"
+                        ? "success"
+                        : "danger"
                     }
                     icon={
                       ownerTokenMessage.type === "success"
