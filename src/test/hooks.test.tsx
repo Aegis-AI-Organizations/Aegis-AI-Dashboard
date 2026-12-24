@@ -4,6 +4,7 @@ import { useCreateScan } from "../hooks/useCreateScan";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useDownloadReport } from "../hooks/useDownloadReport";
 import { useEvidences } from "../hooks/useEvidences";
+import { useExpiringToken } from "../hooks/useExpiringToken";
 import { useScanPolling } from "../hooks/useScanPolling";
 import { useScans } from "../hooks/useScans";
 import { useScanStream } from "../hooks/useScanStream";
@@ -399,6 +400,31 @@ describe("dashboard hooks", () => {
 
       (window as any).EventSource = originalEventSource;
       consoleSpy.mockRestore();
+    });
+  });
+
+  describe("useExpiringToken", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("returns null label and not expired when there is no token", () => {
+      const { result } = renderHook(() => useExpiringToken(null));
+      expect(result.current).toEqual({ isExpired: false, remainingLabel: null });
+    });
+
+    it("counts down and flips to expired at zero", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-23T10:00:00Z"));
+      const expiresAt = "2026-12-23T10:00:05Z";
+
+      const { result } = renderHook(() => useExpiringToken(expiresAt));
+      expect(result.current).toEqual({ isExpired: false, remainingLabel: "00:05" });
+
+      act(() => {
+        vi.advanceTimersByTime(6000);
+      });
+      expect(result.current).toEqual({ isExpired: true, remainingLabel: "00:00" });
     });
   });
 });
