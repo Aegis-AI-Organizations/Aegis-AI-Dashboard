@@ -116,7 +116,6 @@ export const Dashboard: React.FC = () => {
 
   return (
     <Page>
-
       <PageHeader
         title="Tableau de bord"
         description="Vue d'ensemble de votre sécurité et de vos pentests."
@@ -165,10 +164,7 @@ export const Dashboard: React.FC = () => {
                 },
               })}
             >
-              <Kpi
-                label="Agents déployés"
-                value={agentSummary.total_agents}
-              />
+              <Kpi label="Agents déployés" value={agentSummary.total_agents} />
               <Kpi
                 label={
                   <span className={withDot}>

@@ -13,7 +13,16 @@ import {
   Users,
 } from "lucide-react";
 import { css, cx } from "styled-system/css";
-import { Badge, Button, Card, CardBody, CardHeader, Dialog, Dot, Logo } from "../ui/kit";
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Dialog,
+  Dot,
+  Logo,
+} from "../ui/kit";
 import { ProfileCircle } from "../ui/ProfileCircle";
 import { RoleBadge } from "../ui/RoleBadge";
 import { SeverityBadge } from "../ui/SeverityBadge";
@@ -38,7 +47,9 @@ type Slide = {
 
 /** Shared frame for every slide's preview: a strip of fake product UI,
  * visually distinct from the caption below it so it reads as a screenshot. */
-const PreviewFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const PreviewFrame: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => (
   <div
     className={css({
       p: "5",
@@ -99,20 +110,45 @@ const DashboardPreview: React.FC = () => (
           >
             {kpi.value}
           </span>
-          <span className={css({ fontSize: "2xs", color: "faint" })}>{kpi.label}</span>
+          <span className={css({ fontSize: "2xs", color: "faint" })}>
+            {kpi.label}
+          </span>
         </div>
       ))}
     </div>
     <div className={css({ display: "grid", gap: "2.5" })}>
       {[
-        { name: "api.aegis-corp.com", tone: "danger" as const, badge: "Critique", badgeTone: "critical" as const },
-        { name: "web-app.internal", tone: "success" as const, badge: "Résolu", badgeTone: "success" as const },
+        {
+          name: "api.aegis-corp.com",
+          tone: "danger" as const,
+          badge: "Critique",
+          badgeTone: "critical" as const,
+        },
+        {
+          name: "web-app.internal",
+          tone: "success" as const,
+          badge: "Résolu",
+          badgeTone: "success" as const,
+        },
       ].map((row) => (
         <div
           key={row.name}
-          className={css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "2" })}
+          className={css({
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "2",
+          })}
         >
-          <span className={css({ display: "flex", alignItems: "center", gap: "2", fontSize: "xs", color: "fg2" })}>
+          <span
+            className={css({
+              display: "flex",
+              alignItems: "center",
+              gap: "2",
+              fontSize: "xs",
+              color: "fg2",
+            })}
+          >
             <Dot tone={row.tone} live={row.tone === "success"} />
             {row.name}
           </span>
@@ -136,7 +172,10 @@ const AgentMapPreview: React.FC = () => {
           <Server size={15} />
           <span>Agent</span>
         </div>
-        <div className={css({ position: "relative", w: "full", h: "26px" })} aria-hidden="true">
+        <div
+          className={css({ position: "relative", w: "full", h: "26px" })}
+          aria-hidden="true"
+        >
           <span
             className={css({
               position: "absolute",
@@ -196,9 +235,22 @@ const AgentMapPreview: React.FC = () => {
             })}
           />
         </div>
-        <div className={css({ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", w: "full" })}>
+        <div
+          className={css({
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            w: "full",
+          })}
+        >
           {targets.map(({ icon: Icon, label }) => (
-            <div key={label} className={css({ display: "grid", justifyItems: "center", gap: "1.5" })}>
+            <div
+              key={label}
+              className={css({
+                display: "grid",
+                justifyItems: "center",
+                gap: "1.5",
+              })}
+            >
               <div
                 className={css({
                   position: "relative",
@@ -213,11 +265,25 @@ const AgentMapPreview: React.FC = () => {
                 })}
               >
                 <Icon size={14} />
-                <span className={css({ position: "absolute", top: "-2px", right: "-2px" })}>
+                <span
+                  className={css({
+                    position: "absolute",
+                    top: "-2px",
+                    right: "-2px",
+                  })}
+                >
                   <Dot tone="success" live />
                 </span>
               </div>
-              <span className={css({ fontSize: "2xs", color: "faint", textAlign: "center" })}>{label}</span>
+              <span
+                className={css({
+                  fontSize: "2xs",
+                  color: "faint",
+                  textAlign: "center",
+                })}
+              >
+                {label}
+              </span>
             </div>
           ))}
         </div>
@@ -239,9 +305,16 @@ const VulnerabilityPreview: React.FC = () => {
         {rows.map((row) => (
           <div
             key={row.label}
-            className={css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "3" })}
+            className={css({
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "3",
+            })}
           >
-            <span className={css({ fontSize: "xs", color: "fg2" })}>{row.label}</span>
+            <span className={css({ fontSize: "xs", color: "fg2" })}>
+              {row.label}
+            </span>
             <SeverityBadge severity={row.severity} />
           </div>
         ))}
@@ -264,10 +337,15 @@ const TeamPreview: React.FC = () => {
             key={m.name}
             name={m.name}
             size="md"
-            className={css({ ml: i === 0 ? "0" : "-2.5", boxShadow: "0 0 0 2px {colors.surface}" })}
+            className={css({
+              ml: i === 0 ? "0" : "-2.5",
+              boxShadow: "0 0 0 2px {colors.surface}",
+            })}
           />
         ))}
-        <span className={css({ ml: "3", fontSize: "xs", color: "faint" })}>+2 autres</span>
+        <span className={css({ ml: "3", fontSize: "xs", color: "faint" })}>
+          +2 autres
+        </span>
       </div>
       <div className={css({ display: "flex", flexWrap: "wrap", gap: "2" })}>
         {members.map((m) => (
@@ -344,7 +422,8 @@ const SLIDES: Slide[] = [
     features: [
       {
         title: "Scan en un clic",
-        description: "Lancez un pentest complet sans expertise technique requise.",
+        description:
+          "Lancez un pentest complet sans expertise technique requise.",
       },
       {
         title: "Criticité claire",
@@ -371,7 +450,8 @@ const SLIDES: Slide[] = [
     features: [
       {
         title: "Invitation par email",
-        description: "Ajoutez vos collaborateurs sans gestion de comptes complexe.",
+        description:
+          "Ajoutez vos collaborateurs sans gestion de comptes complexe.",
       },
       {
         title: "Rôles et permissions",
@@ -473,10 +553,18 @@ const FeatureList: React.FC<{ features: Feature[] }> = ({ features }) => (
           <CheckCircle2 size={15} />
         </span>
         <div className={css({ display: "grid", gap: "0.5" })}>
-          <span className={css({ fontSize: "sm", fontWeight: "600", color: "fg" })}>
+          <span
+            className={css({ fontSize: "sm", fontWeight: "600", color: "fg" })}
+          >
             {feature.title}
           </span>
-          <span className={css({ fontSize: "sm", color: "muted", lineHeight: "1.5" })}>
+          <span
+            className={css({
+              fontSize: "sm",
+              color: "muted",
+              lineHeight: "1.5",
+            })}
+          >
             {feature.description}
           </span>
         </div>
@@ -533,7 +621,9 @@ const IntroCarousel: React.FC<{
         })}
       >
         <Logo size={28} />
-        <div className={css({ display: "flex", alignItems: "center", gap: "4" })}>
+        <div
+          className={css({ display: "flex", alignItems: "center", gap: "4" })}
+        >
           <div className={css({ display: "flex", gap: "6px" })}>
             {SLIDES.map((_, i) => (
               <StepIndicator
@@ -629,16 +719,33 @@ const IntroCarousel: React.FC<{
                 m: "0",
               })}
             >
-              <span className={css({ display: "block", color: "fg", fontWeight: "500" })}>
+              <span
+                className={css({
+                  display: "block",
+                  color: "fg",
+                  fontWeight: "500",
+                })}
+              >
                 {slide.headline[0]}
               </span>
               <span
-                className={css({ display: "block", color: "accentInk", fontWeight: "600" })}
+                className={css({
+                  display: "block",
+                  color: "accentInk",
+                  fontWeight: "600",
+                })}
               >
                 {slide.headline[1]}
               </span>
             </h1>
-            <p className={css({ fontSize: "md", color: "muted", lineHeight: "1.55", m: "0" })}>
+            <p
+              className={css({
+                fontSize: "md",
+                color: "muted",
+                lineHeight: "1.55",
+                m: "0",
+              })}
+            >
               {slide.description}
             </p>
 
@@ -686,7 +793,13 @@ const IntroCarousel: React.FC<{
                     >
                       <Icon size={15} />
                     </span>
-                    <span className={css({ display: "grid", gap: "0.5", minW: "0" })}>
+                    <span
+                      className={css({
+                        display: "grid",
+                        gap: "0.5",
+                        minW: "0",
+                      })}
+                    >
                       <span
                         className={css({
                           fontSize: "sm",
@@ -725,7 +838,10 @@ const IntroCarousel: React.FC<{
             )}
           </div>
 
-          <div key={`panel-${index}`} className={css({ animation: "slideFadeIn" })}>
+          <div
+            key={`panel-${index}`}
+            className={css({ animation: "slideFadeIn" })}
+          >
             <Card className={css({ maxW: "440px", mx: "auto" })}>
               <slide.Visual />
               <CardHeader title={slide.panelTitle} />

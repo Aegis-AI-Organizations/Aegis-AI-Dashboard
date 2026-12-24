@@ -28,7 +28,9 @@ describe("OnboardingIntro", () => {
 
   it("renders nothing until opened", () => {
     render(<OnboardingIntro />);
-    expect(screen.queryByText("Bienvenue sur Aegis AI")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Bienvenue sur Aegis AI"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the first slide once opened, and auto-advances to the next one", () => {
@@ -134,6 +136,8 @@ describe("OnboardingIntro", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Passer" }));
     expect(startOnboardingTour).not.toHaveBeenCalled();
-    expect(screen.queryByText("Bienvenue sur Aegis AI")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Bienvenue sur Aegis AI"),
+    ).not.toBeInTheDocument();
   });
 });

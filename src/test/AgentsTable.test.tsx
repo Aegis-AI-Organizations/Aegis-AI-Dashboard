@@ -37,7 +37,9 @@ describe("AgentsTable", () => {
   });
 
   it("falls back to the raw status for an unrecognized value, without ever guessing it is critical", () => {
-    render(<AgentsTable agents={[{ ...baseAgent, status: "SOMETHING_NEW" }]} />);
+    render(
+      <AgentsTable agents={[{ ...baseAgent, status: "SOMETHING_NEW" }]} />,
+    );
     const badge = screen.getByText("SOMETHING_NEW");
     expect(badge.className).toContain("neutral");
   });

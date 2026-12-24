@@ -45,7 +45,8 @@ export const WorkspaceSwitcher: React.FC = () => {
     <div
       ref={containerRef}
       data-tour="workspace-switcher"
-      className={css({ position: "relative" })}>
+      className={css({ position: "relative" })}
+    >
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}

@@ -170,9 +170,7 @@ describe("Dashboard page", () => {
     );
 
     expect(screen.queryByText("État des agents")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Aucun agent connecté"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Aucun agent connecté")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Déployer son premier agent/i }),
     ).not.toBeInTheDocument();

@@ -61,7 +61,9 @@ export const AgentsTable: React.FC<{ agents: Agent[] }> = ({ agents }) => (
               </Badge>
             ) : (
               <Badge
-                tone={CRITICAL_STATUSES.has(agent.status) ? "critical" : "neutral"}
+                tone={
+                  CRITICAL_STATUSES.has(agent.status) ? "critical" : "neutral"
+                }
                 dot
               >
                 {STATUS_LABELS[agent.status] || agent.status}
