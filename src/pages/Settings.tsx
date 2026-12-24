@@ -33,6 +33,13 @@ import {
 import { ProfileCircle } from "../components/ui/ProfileCircle";
 import { PasswordPromptModal } from "../components/ui/PasswordPromptModal";
 import { RoleBadge } from "../components/ui/RoleBadge";
+import { useSessions } from "../hooks/useSessions";
+
+const formatSessionDate = (iso: string) =>
+  new Date(iso).toLocaleString("fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 
 type SettingsTab = "profil" | "securite" | "notifications" | "facturation";
 
@@ -94,6 +101,8 @@ export const Settings: React.FC = () => {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [isPhotoOptionsOpen, setIsPhotoOptionsOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { sessions, revokeSession, revokeOtherSessions } = useSessions();
+  const [isRevokeOthersOpen, setIsRevokeOthersOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -444,93 +453,138 @@ export const Settings: React.FC = () => {
       )}
 
       {activeTab === "securite" && (
-        <Card className={css({ maxW: "720px" })}>
-          <form onSubmit={handleUpdatePassword} className={form}>
+        <>
+          <Card className={css({ maxW: "720px" })}>
+            <form onSubmit={handleUpdatePassword} className={form}>
+              <CardHeader
+                title="Sécurité du Compte"
+                sub="Renforcez votre protection avec un mot de passe complexe."
+              />
+              <CardBody className={formBody}>
+                <Field label="Mot de passe actuel" htmlFor="oldPassword">
+                  <PasswordInput
+                    id="oldPassword"
+                    value={oldPassword}
+                    onChange={(e) => setOldPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    autoComplete="current-password"
+                    show={showPasswords}
+                    onToggleShow={() => setShowPasswords((value) => !value)}
+                  />
+                </Field>
+                <div className={twoColumns}>
+                  <Field label="Nouveau mot de passe" htmlFor="newPassword">
+                    <PasswordInput
+                      id="newPassword"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="8+ caractères"
+                      autoComplete="new-password"
+                      show={showPasswords}
+                      onToggleShow={() => setShowPasswords((value) => !value)}
+                    />
+                  </Field>
+                  <Field label="Confirmation" htmlFor="confirmPassword">
+                    <PasswordInput
+                      id="confirmPassword"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Répétez le mot de passe"
+                      autoComplete="new-password"
+                      show={showPasswords}
+                      onToggleShow={() => setShowPasswords((value) => !value)}
+                    />
+                  </Field>
+                </div>
+                <div className={css({ display: "grid", gap: "2" })}>
+                  <h3 className={text.help}>Exigences de sécurité</h3>
+                  <ul
+                    className={css({
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "8px 20px",
+                      listStyle: "none",
+                      m: "0",
+                      p: "0",
+                    })}
+                  >
+                    {passwordRules.map((rule) => (
+                      <li
+                        key={rule.label}
+                        className={css({
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2",
+                          fontSize: "xs",
+                        })}
+                      >
+                        <Dot tone={rule.valid ? "success" : "off"} />
+                        <span
+                          className={
+                            rule.valid
+                              ? css({ color: "successInk" })
+                              : css({ color: "muted" })
+                          }
+                        >
+                          {rule.label}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Feedback message={passwordMessage} />
+              </CardBody>
+              <CardFooter className={css({ justifyContent: "flex-end" })}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={passwordLoading}
+                >
+                  Mettre à jour la sécurité
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+          <Card className={css({ maxW: "720px" })}>
             <CardHeader
-              title="Sécurité du Compte"
-              sub="Renforcez votre protection avec un mot de passe complexe."
+              title="Sessions actives"
+              sub="Les appareils actuellement connectés à votre compte."
             />
-            <CardBody className={formBody}>
-              <Field label="Mot de passe actuel" htmlFor="oldPassword">
-                <PasswordInput
-                  id="oldPassword"
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  autoComplete="current-password"
-                  show={showPasswords}
-                  onToggleShow={() => setShowPasswords((value) => !value)}
-                />
-              </Field>
-              <div className={twoColumns}>
-                <Field label="Nouveau mot de passe" htmlFor="newPassword">
-                  <PasswordInput
-                    id="newPassword"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="8+ caractères"
-                    autoComplete="new-password"
-                    show={showPasswords}
-                    onToggleShow={() => setShowPasswords((value) => !value)}
-                  />
-                </Field>
-                <Field label="Confirmation" htmlFor="confirmPassword">
-                  <PasswordInput
-                    id="confirmPassword"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Répétez le mot de passe"
-                    autoComplete="new-password"
-                    show={showPasswords}
-                    onToggleShow={() => setShowPasswords((value) => !value)}
-                  />
-                </Field>
-              </div>
-              <div className={css({ display: "grid", gap: "2" })}>
-                <h3 className={text.help}>Exigences de sécurité</h3>
-                <ul
+            <CardBody className={css({ display: "grid", gap: "3" })}>
+              {sessions.map((session) => (
+                <div
+                  key={session.id}
                   className={css({
                     display: "flex",
-                    flexWrap: "wrap",
-                    gap: "8px 20px",
-                    listStyle: "none",
-                    m: "0",
-                    p: "0",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "3",
                   })}
                 >
-                  {passwordRules.map((rule) => (
-                    <li
-                      key={rule.label}
-                      className={css({
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "2",
-                        fontSize: "xs",
-                      })}
-                    >
-                      <Dot tone={rule.valid ? "success" : "off"} />
-                      <span
-                        className={
-                          rule.valid
-                            ? css({ color: "successInk" })
-                            : css({ color: "muted" })
-                        }
-                      >
-                        {rule.label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Feedback message={passwordMessage} />
+                  <div className={css({ minW: "0", overflowWrap: "anywhere" })}>
+                    <p>
+                      {`${session.device_name || "Appareil inconnu"} · ${session.browser} · ${session.city}, ${session.country}`}
+                      {session.is_current ? " (cet appareil)" : ""}
+                    </p>
+                    <p className={text.muted}>
+                      {`Connecté le ${formatSessionDate(session.created_at)} · dernière activité ${formatSessionDate(session.last_active_at)}`}
+                    </p>
+                  </div>
+                  {!session.is_current && (
+                    <Button size="sm" onClick={() => revokeSession(session.id)}>
+                      Déconnecter
+                    </Button>
+                  )}
+                </div>
+              ))}
             </CardBody>
             <CardFooter className={css({ justifyContent: "flex-end" })}>
-              <Button type="submit" variant="primary" loading={passwordLoading}>
-                Mettre à jour la sécurité
+              <Button onClick={() => setIsRevokeOthersOpen(true)}>
+                Déconnecter tous les autres appareils
               </Button>
             </CardFooter>
-          </form>
-        </Card>
+          </Card>
+        </>
       )}
 
       {(activeTab === "notifications" || activeTab === "facturation") && (
@@ -569,6 +623,33 @@ export const Settings: React.FC = () => {
             variant="ghost"
             block
             onClick={() => setIsPhotoOptionsOpen(false)}
+          >
+            Annuler
+          </Button>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={isRevokeOthersOpen}
+        onClose={() => setIsRevokeOthersOpen(false)}
+        title="Déconnecter les autres appareils"
+        description="Tous les autres appareils seront déconnectés de votre compte."
+      >
+        <div className={css({ display: "grid", gap: "2" })}>
+          <Button
+            variant="primary"
+            block
+            onClick={async () => {
+              await revokeOtherSessions();
+              setIsRevokeOthersOpen(false);
+            }}
+          >
+            Confirmer
+          </Button>
+          <Button
+            variant="ghost"
+            block
+            onClick={() => setIsRevokeOthersOpen(false)}
           >
             Annuler
           </Button>

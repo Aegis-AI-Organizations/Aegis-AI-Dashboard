@@ -57,8 +57,98 @@ describe("Settings Page", () => {
       if (url === "/agents") {
         return Promise.resolve({ data: { agents: [] } });
       }
+      if (url === "/auth/sessions") {
+        return Promise.resolve({ data: { sessions: [] } });
+      }
       return Promise.reject(new Error("Not mocked"));
     });
+  });
+
+  const mockSessions = () =>
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/agents") return Promise.resolve({ data: { agents: [] } });
+      if (url === "/auth/sessions")
+        return Promise.resolve({
+          data: {
+            sessions: [
+              {
+                id: "s1",
+                device_name: "Mac",
+                browser: "Chrome",
+                os: "macOS",
+                ip_address: "1.2.3.4",
+                country: "France",
+                city: "Paris",
+                created_at: "2026-12-20T10:00:00Z",
+                last_active_at: "2026-12-24T09:00:00Z",
+                is_current: true,
+              },
+              {
+                id: "s2",
+                device_name: "iPhone",
+                browser: "Safari",
+                os: "iOS",
+                ip_address: "5.6.7.8",
+                country: "France",
+                city: "Lyon",
+                created_at: "2026-12-18T10:00:00Z",
+                last_active_at: "2026-12-22T09:00:00Z",
+                is_current: false,
+              },
+            ],
+          },
+        });
+      return Promise.reject(new Error("Not mocked"));
+    });
+
+  it("lists active sessions and marks the current one", async () => {
+    mockSessions();
+    render(
+      <MemoryRouter>
+        <Settings />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("Sécurité"));
+    await waitFor(() =>
+      expect(screen.getByText(/cet appareil/i)).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/iPhone/)).toBeInTheDocument();
+    expect(screen.getAllByText("Déconnecter").length).toBe(1); // only the non-current session gets the button
+  });
+
+  it("revokes a session when its Déconnecter button is clicked", async () => {
+    mockSessions();
+    vi.mocked(api.post).mockResolvedValue({ data: { success: true } });
+    render(
+      <MemoryRouter>
+        <Settings />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("Sécurité"));
+    const button = await screen.findByText("Déconnecter");
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/auth/sessions/s2/revoke"),
+    );
+  });
+
+  it("revokes all other sessions with confirmation", async () => {
+    mockSessions();
+    vi.mocked(api.post).mockResolvedValue({ data: { revoked_count: 1 } });
+    render(
+      <MemoryRouter>
+        <Settings />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("Sécurité"));
+    fireEvent.click(
+      await screen.findByText("Déconnecter tous les autres appareils"),
+    );
+    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmer" }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/auth/sessions/revoke-others"),
+    );
   });
 
   it("renders the profile tab by default", () => {
