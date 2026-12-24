@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { AlertCircle, CheckCircle2, Copy, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Copy,
+  RefreshCw,
+} from "lucide-react";
 import { css } from "styled-system/css";
 import {
   Button,
@@ -11,6 +17,7 @@ import {
   Note,
 } from "../ui/kit";
 import { ConfirmationModal } from "../ui/ConfirmationModal";
+import { useExpiringToken } from "../../hooks/useExpiringToken";
 
 export type TokenMessage = { type: "success" | "error"; text: string };
 
@@ -19,6 +26,8 @@ interface AgentTokenCardProps {
   sub?: string;
   description: string;
   token: string;
+  /** ISO expiry of the freshly generated token; drives the live countdown. */
+  expiresAt?: string | null;
   message: TokenMessage | null;
   loading: "rotate" | "revoke" | null;
   /** Added to the button labels, e.g. "client". */
@@ -34,6 +43,7 @@ export const AgentTokenCard: React.FC<AgentTokenCardProps> = ({
   sub,
   description,
   token,
+  expiresAt = null,
   message,
   loading,
   labelSuffix = "",
@@ -44,6 +54,7 @@ export const AgentTokenCard: React.FC<AgentTokenCardProps> = ({
 }) => {
   const [confirming, setConfirming] = useState(false);
   const suffix = labelSuffix ? ` ${labelSuffix}` : "";
+  const { isExpired, remainingLabel } = useExpiringToken(expiresAt ?? null);
 
   return (
     <Card className={css({ display: "flex", flexDirection: "column" })}>
@@ -62,6 +73,15 @@ export const AgentTokenCard: React.FC<AgentTokenCardProps> = ({
         {token && (
           <>
             <CodeBlock>{token}</CodeBlock>
+            {isExpired ? (
+              <Note tone="warn" icon={AlertCircle}>
+                Token expiré, générez-en un nouveau.
+              </Note>
+            ) : (
+              <Note tone="warn" icon={Clock}>
+                Expire dans {remainingLabel}
+              </Note>
+            )}
             <Button className={css({ justifySelf: "start" })} onClick={onCopy}>
               <Copy />
               Copier token{suffix}

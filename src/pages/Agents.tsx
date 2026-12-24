@@ -145,6 +145,8 @@ export const Agents: React.FC = () => {
   const [clientTokenMessage, setClientTokenMessage] =
     useState<TokenMessage | null>(null);
   const [rotatedClientToken, setRotatedClientToken] = useState("");
+  const [rotatedClientTokenExpiresAt, setRotatedClientTokenExpiresAt] =
+    useState<string | null>(null);
 
   const selectedCompany = useMemo(
     () => managedCompanies.find((company) => company.id === selectedCompanyId),
@@ -235,6 +237,7 @@ export const Agents: React.FC = () => {
       setClientAgents([]);
       fetchClientAgents(selectedCompanyId);
       setRotatedClientToken("");
+      setRotatedClientTokenExpiresAt(null);
       setClientTokenMessage(null);
     }
   }, [canManageClientAgents, fetchClientAgents, selectedCompanyId]);
@@ -295,11 +298,13 @@ export const Agents: React.FC = () => {
     setClientTokenLoading("rotate");
     setClientTokenMessage(null);
     try {
-      const { data } = await api.post<{ agent_token?: string }>(
-        `/admin/companies/${selectedCompanyId}/agent-token/rotate`,
-      );
+      const { data } = await api.post<{
+        agent_token?: string;
+        agent_token_expires_at?: string;
+      }>(`/admin/companies/${selectedCompanyId}/agent-token/rotate`);
       if (data?.agent_token) {
         setRotatedClientToken(data.agent_token);
+        setRotatedClientTokenExpiresAt(data?.agent_token_expires_at ?? null);
         setClientTokenMessage({
           type: "success",
           text: "Token client régénéré.",
@@ -327,6 +332,7 @@ export const Agents: React.FC = () => {
         `/admin/companies/${selectedCompanyId}/agent-token/revoke`,
       );
       setRotatedClientToken("");
+      setRotatedClientTokenExpiresAt(null);
       setClientTokenMessage({
         type: "success",
         text: "Token agent client révoqué.",
@@ -691,8 +697,9 @@ export const Agents: React.FC = () => {
                 key={selectedCompany.id}
                 title="Token agent client"
                 sub={selectedCompany.name}
-                description="Le nouveau token est affiché uniquement après rotation."
+                description="Le token n'est affiché qu'une seule fois, juste après sa génération, et reste valable 20 minutes. Les agents déjà enregistrés ne sont pas affectés par la rotation ni par l'expiration."
                 token={rotatedClientToken}
+                expiresAt={rotatedClientTokenExpiresAt}
                 message={clientTokenMessage}
                 loading={clientTokenLoading}
                 labelSuffix="client"
