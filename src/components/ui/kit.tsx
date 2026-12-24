@@ -771,7 +771,12 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
             })}
           >
             <div
-              className={css({ display: "grid", gap: "1", mr: "auto", minW: 0 })}
+              className={css({
+                display: "grid",
+                gap: "1",
+                mr: "auto",
+                minW: 0,
+              })}
             >
               <h2 id={`${id}-title`} className={text.card}>
                 {title}
