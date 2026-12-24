@@ -57,7 +57,7 @@ Trois morceaux, livrés ensemble :
 - **`react-joyride`** — composant React dédié, compatible React 16.8→19. Pas de
   notion de checklist : il aurait fallu coder la carte à la main de toute façon.
 - **`driver.js`** (retenu) — sans dépendance, agnostique du framework, inclut un
-  moteur d'overlay/spotlight/popover *et* un module checklist préfabriqué.
+  moteur d'overlay/spotlight/popover _et_ un module checklist préfabriqué.
 
 **Choix : `driver.js` pour le moteur d'overlay uniquement.** La carte checklist du
 Dashboard sera recodée à la main avec nos composants `Card`/`Button` existants
