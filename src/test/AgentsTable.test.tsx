@@ -43,4 +43,15 @@ describe("AgentsTable", () => {
     const badge = screen.getByText("SOMETHING_NEW");
     expect(badge.className).toContain("neutral");
   });
+
+  it("highlights the row deep-linked from the ⌘K agent search", () => {
+    render(
+      <AgentsTable
+        agents={[baseAgent, { ...baseAgent, id: "a2", name: "Other agent" }]}
+        highlightId="a1"
+      />,
+    );
+    const row = screen.getByText("Production Agent").closest("tr");
+    expect(row?.className).toMatch(/bg_tint2/);
+  });
 });

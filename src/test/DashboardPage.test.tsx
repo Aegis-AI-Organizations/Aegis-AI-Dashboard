@@ -2,10 +2,22 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Dashboard } from "../pages/Dashboard";
+import {
+  dismissOnboardingChecklist,
+  hasOnboardingProgress,
+  isOnboardingChecklistDismissed,
+} from "../lib/onboardingProgress";
+
+vi.mock("../lib/onboardingProgress", () => ({
+  hasOnboardingProgress: vi.fn(),
+  isOnboardingChecklistDismissed: vi.fn(),
+  dismissOnboardingChecklist: vi.fn(),
+}));
 
 const navigate = vi.fn();
 const useScans = vi.fn();
 const useAgentStatus = vi.fn();
+const useWorkspaces = vi.fn();
 let mockAuthState = { user: { id: "1", role: "admin" } };
 
 vi.mock("react-router-dom", async () => {
@@ -38,6 +50,10 @@ vi.mock("../hooks/useAgentStatus", () => ({
   useAgentStatus: () => useAgentStatus(),
 }));
 
+vi.mock("../hooks/useWorkspaces", () => ({
+  useWorkspaces: () => useWorkspaces(),
+}));
+
 vi.mock("../hooks/useScanStream", () => ({
   useScanStream: vi.fn(),
 }));
@@ -54,7 +70,13 @@ vi.mock("../store/AuthStore", () => ({
 
 describe("Dashboard page", () => {
   beforeEach(() => {
+    vi.mocked(hasOnboardingProgress).mockReset().mockReturnValue(false);
+    vi.mocked(isOnboardingChecklistDismissed)
+      .mockReset()
+      .mockReturnValue(false);
+    vi.mocked(dismissOnboardingChecklist).mockReset();
     mockAuthState = { user: { id: "1", role: "admin" } };
+    useWorkspaces.mockReturnValue({ workspaces: [], isLoading: false });
     useAgentStatus.mockReturnValue({
       summary: {
         total_agents: 3,
@@ -290,16 +312,29 @@ describe("Dashboard page", () => {
   });
 
   describe("getting-started checklist", () => {
+    const aScan = {
+      id: "scan-1",
+      temporal_workflow_id: "wf-1",
+      target_image: "nginx:latest",
+      status: "RUNNING",
+      started_at: "2025-01-01T00:00:00.000Z",
+    };
+
     const setup = (
       role: string,
       totalAgents: number,
       scans: Array<Record<string, unknown>>,
+      overrides: { workspaces?: unknown[]; activeAgents?: number } = {},
     ) => {
       mockAuthState = { user: { id: "1", role } };
+      useWorkspaces.mockReturnValue({
+        workspaces: overrides.workspaces ?? [{ id: "w1" }],
+        isLoading: false,
+      });
       useAgentStatus.mockReturnValue({
         summary: {
           total_agents: totalAgents,
-          active_agents: totalAgents,
+          active_agents: overrides.activeAgents ?? totalAgents,
           inactive_agents: 0,
           last_seen: null,
         },
@@ -319,28 +354,9 @@ describe("Dashboard page", () => {
         </MemoryRouter>,
       );
     };
-    const aScan = {
-      id: "scan-1",
-      temporal_workflow_id: "wf-1",
-      target_image: "nginx:latest",
-      status: "RUNNING",
-      started_at: "2025-01-01T00:00:00.000Z",
-    };
 
-    it("hides the card while no agent is connected (the empty state above already covers it)", () => {
+    it("hides the card for non-owner roles (they manage client companies, not their own onboarding)", () => {
       setup("admin", 0, []);
-      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
-    });
-
-    it("shows the scan item for an admin once an agent exists", () => {
-      setup("admin", 1, []);
-      expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
-      expect(screen.getByText("Lancer un premier scan")).toBeInTheDocument();
-      expect(screen.queryByText("Déployer un agent")).not.toBeInTheDocument();
-    });
-
-    it("hides the card when everything is done", () => {
-      setup("admin", 2, [aScan]);
       expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
     });
 
@@ -349,29 +365,90 @@ describe("Dashboard page", () => {
       expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
     });
 
-    it("shows only the scan item for an operateur with no scans", () => {
-      setup("operateur", 1, []);
+    it("shows all 7 steps for a fresh owner", () => {
+      setup("owner", 0, [], { workspaces: [] });
       expect(screen.getByText("Pour bien démarrer")).toBeInTheDocument();
+      expect(screen.getByText("0/7 étapes complétées")).toBeInTheDocument();
+      expect(
+        screen.getByText("Créer ou sélectionner une équipe"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Récupérer un token d'installation"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Installer le premier agent"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Vérifier la connexion de l'agent"),
+      ).toBeInTheDocument();
       expect(screen.getByText("Lancer un premier scan")).toBeInTheDocument();
-      expect(screen.queryByText("Déployer un agent")).not.toBeInTheDocument();
+      expect(
+        screen.getByText("Consulter une faille détectée"),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Générer un rapport PDF")).toBeInTheDocument();
+    });
+
+    it("marks a step done as soon as its server-tracked condition is met", () => {
+      setup("owner", 0, [], { workspaces: [{ id: "w1" }] });
+      expect(
+        screen.getByText("Créer ou sélectionner une équipe"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Paramètres de l'entreprise" }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText("1/7 étapes complétées")).toBeInTheDocument();
+    });
+
+    it("tracks local-only steps (finding viewed, report downloaded) via localStorage", () => {
+      vi.mocked(hasOnboardingProgress).mockImplementation(
+        (_userId, flag) => flag === "viewedFinding",
+      );
+      setup("owner", 1, [aScan]);
+      expect(
+        screen.getByText("Consulter une faille détectée"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Voir mes scans" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Générer un rapport PDF")).toBeInTheDocument();
+      expect(screen.getByText("6/7 étapes complétées")).toBeInTheDocument();
+    });
+
+    it("hides the card once every step is done", () => {
+      vi.mocked(hasOnboardingProgress).mockReturnValue(true);
+      setup("owner", 1, [aScan]);
+      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
     });
 
     it("starts the tour at the new-scan step from the scan item", () => {
       startOnboardingTour.mockClear();
-      setup("operateur", 1, []);
+      setup("owner", 1, []);
       fireEvent.click(
         screen.getByRole("button", { name: "Voir comment faire" }),
       );
-      expect(startOnboardingTour).toHaveBeenCalledWith("operateur", {
+      expect(startOnboardingTour).toHaveBeenCalledWith("owner", {
         startAt: "new-scan",
       });
+    });
+
+    it("dismisses the checklist and remembers the choice", () => {
+      setup("owner", 0, [], { workspaces: [] });
+      fireEvent.click(screen.getByRole("button", { name: "Masquer" }));
+      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
+      expect(dismissOnboardingChecklist).toHaveBeenCalledWith("1");
     });
 
     const renderWith = (
       agents: Record<string, unknown>,
       scansState: Record<string, unknown>,
+      workspacesState: Record<string, unknown> = {},
     ) => {
-      mockAuthState = { user: { id: "1", role: "admin" } };
+      mockAuthState = { user: { id: "1", role: "owner" } };
+      useWorkspaces.mockReturnValue({
+        workspaces: [{ id: "w1" }],
+        isLoading: false,
+        ...workspacesState,
+      });
       useAgentStatus.mockReturnValue({
         summary: {
           total_agents: 0,
@@ -399,14 +476,20 @@ describe("Dashboard page", () => {
     };
 
     it.each([
-      ["scans loading", {}, { isLoading: true }],
-      ["agents loading", { isLoading: true }, {}],
-      ["scans error", {}, { error: new Error("x") }],
-      ["agents error", { error: new Error("x") }, {}],
-    ])("does not render the checklist while %s", (_n, agents, scansState) => {
-      renderWith(agents, scansState);
-      expect(screen.queryByText("Pour bien démarrer")).not.toBeInTheDocument();
-    });
+      ["scans loading", {}, { isLoading: true }, {}],
+      ["agents loading", { isLoading: true }, {}, {}],
+      ["scans error", {}, { error: new Error("x") }, {}],
+      ["agents error", { error: new Error("x") }, {}, {}],
+      ["workspaces loading", {}, {}, { isLoading: true }],
+    ])(
+      "does not render the checklist while %s",
+      (_n, agents, scansState, workspacesState) => {
+        renderWith(agents, scansState, workspacesState);
+        expect(
+          screen.queryByText("Pour bien démarrer"),
+        ).not.toBeInTheDocument();
+      },
+    );
   });
 
   describe("post-registration trailer", () => {
