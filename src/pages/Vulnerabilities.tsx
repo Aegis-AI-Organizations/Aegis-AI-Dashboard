@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useCallback, useState, useMemo } from "react";
 import { useSearchParams, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ScanSearch, Search } from "lucide-react";
 import { css } from "styled-system/css";
@@ -20,6 +20,8 @@ import {
 import { useScans } from "../hooks/useScans";
 import { PentestAccordion } from "../components/PentestAccordion";
 import { VulnerabilityDetailsDrawer } from "../components/VulnerabilityDetailsDrawer";
+import { markOnboardingProgress } from "../lib/onboardingProgress";
+import { useAuthStore } from "../store/AuthStore";
 import { formatScanTargetName } from "../utils/scanDisplay";
 
 export const Vulnerabilities: React.FC = () => {
@@ -29,8 +31,19 @@ export const Vulnerabilities: React.FC = () => {
     searchParams.get("search") || "",
   );
   const [selectedVuln, setSelectedVuln] = useState<Vulnerability | null>(null);
+  const userId = useAuthStore((s) => s.user?.id);
+  const openVulnerability = useCallback(
+    (vuln: Vulnerability) => {
+      setSelectedVuln(vuln);
+      markOnboardingProgress(userId, "viewedFinding");
+    },
+    [userId],
+  );
   const location = useLocation();
   const openScanId = location.state?.openScanId as string | undefined;
+  const openVulnerabilityId = location.state?.openVulnerabilityId as
+    | string
+    | undefined;
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
@@ -127,13 +140,16 @@ export const Vulnerabilities: React.FC = () => {
                 <PentestAccordion
                   key={scan.id}
                   scan={scan}
-                  onSelectVulnerability={setSelectedVuln}
+                  onSelectVulnerability={openVulnerability}
                   defaultOpen={
                     openScanId
                       ? scan.id === openScanId
                       : index === 0 && currentPage === 1
                   }
                   selectedVulnerabilityId={selectedVuln?.id || null}
+                  openVulnerabilityId={
+                    scan.id === openScanId ? openVulnerabilityId : undefined
+                  }
                 />
               ))}
             </div>
