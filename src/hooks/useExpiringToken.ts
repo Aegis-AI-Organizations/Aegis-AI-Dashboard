@@ -9,7 +9,11 @@ const compute = (expiresAt: string | null): ExpiringToken => {
   if (expiresAt === null) {
     return { isExpired: false, remainingLabel: null };
   }
-  const remainingMs = Math.max(0, new Date(expiresAt).getTime() - Date.now());
+  const expiresAtMs = new Date(expiresAt).getTime();
+  if (Number.isNaN(expiresAtMs)) {
+    return { isExpired: false, remainingLabel: null };
+  }
+  const remainingMs = Math.max(0, expiresAtMs - Date.now());
   const totalSeconds = Math.ceil(remainingMs / 1000);
   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
   const seconds = String(totalSeconds % 60).padStart(2, "0");

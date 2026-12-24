@@ -474,11 +474,11 @@ export const Agents: React.FC = () => {
                       <Note tone="warn" icon={AlertCircle}>
                         Token expiré, générez-en un nouveau.
                       </Note>
-                    ) : (
+                    ) : remainingLabel !== null ? (
                       <Note tone="warn" icon={Clock}>
                         Expire dans {remainingLabel}
                       </Note>
-                    )}
+                    ) : null}
                     <Button
                       variant="ghost"
                       size="sm"

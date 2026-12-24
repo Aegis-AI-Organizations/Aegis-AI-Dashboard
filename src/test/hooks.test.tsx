@@ -413,6 +413,11 @@ describe("dashboard hooks", () => {
       expect(result.current).toEqual({ isExpired: false, remainingLabel: null });
     });
 
+    it("returns null label and not expired when expiresAt is an empty string", () => {
+      const { result } = renderHook(() => useExpiringToken(""));
+      expect(result.current).toEqual({ isExpired: false, remainingLabel: null });
+    });
+
     it("counts down and flips to expired at zero", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-12-23T10:00:00Z"));

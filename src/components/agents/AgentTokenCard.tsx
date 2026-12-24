@@ -77,11 +77,11 @@ export const AgentTokenCard: React.FC<AgentTokenCardProps> = ({
               <Note tone="warn" icon={AlertCircle}>
                 Token expiré, générez-en un nouveau.
               </Note>
-            ) : (
+            ) : remainingLabel !== null ? (
               <Note tone="warn" icon={Clock}>
                 Expire dans {remainingLabel}
               </Note>
-            )}
+            ) : null}
             <Button className={css({ justifySelf: "start" })} onClick={onCopy}>
               <Copy />
               Copier token{suffix}

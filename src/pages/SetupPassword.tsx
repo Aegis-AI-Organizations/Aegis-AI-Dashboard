@@ -119,11 +119,11 @@ export const SetupPassword: React.FC = () => {
             <Note tone="warn" icon={AlertCircle}>
               Token expiré, générez-en un nouveau depuis la page Agents.
             </Note>
-          ) : (
+          ) : remainingLabel !== null ? (
             <Note tone="warn" icon={Clock}>
               Expire dans {remainingLabel}
             </Note>
-          )}
+          ) : null}
           <CodeBlock>{agentToken}</CodeBlock>
           <Button block onClick={copyAgentToken}>
             <Copy />

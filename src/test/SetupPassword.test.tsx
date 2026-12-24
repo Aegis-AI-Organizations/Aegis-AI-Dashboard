@@ -180,4 +180,42 @@ describe("SetupPassword", () => {
 
     vi.useRealTimers();
   });
+
+  it("does not show a dangling countdown when the backend sends no expiry", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        access_token: "jwt",
+        agent_token: "ag_once",
+        agent_token_expires_at: "",
+      },
+    });
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: {
+        id: "u-1",
+        email: "owner@acme.test",
+        name: "Owner",
+        role: "owner",
+        workspace_id: "c-1",
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/setup-password?token=aegis_inv_valid"]}>
+        <SetupPassword />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Nouveau mot de passe"), {
+      target: { value: "NewStrongPassword123!" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirmer le mot de passe"), {
+      target: { value: "NewStrongPassword123!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Activer mon compte" }));
+
+    await screen.findByText("ag_once");
+
+    expect(screen.queryByText(/Expire dans/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Token expiré/)).not.toBeInTheDocument();
+  });
 });
