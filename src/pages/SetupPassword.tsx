@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, Copy, KeyRound } from "lucide-react";
+import { AlertCircle, Clock, Copy, KeyRound } from "lucide-react";
+import { useExpiringToken } from "../hooks/useExpiringToken";
 import { AuthShell } from "../components/AuthShell";
 import {
   Button,
@@ -25,7 +26,11 @@ export const SetupPassword: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [agentToken, setAgentToken] = useState<string | null>(null);
+  const [agentTokenExpiresAt, setAgentTokenExpiresAt] = useState<string | null>(
+    null,
+  );
   const [copied, setCopied] = useState(false);
+  const { isExpired, remainingLabel } = useExpiringToken(agentTokenExpiresAt);
 
   const navigate = useNavigate();
   const setAuth = useAuthStore((s) => s.setAuth);
@@ -81,6 +86,7 @@ export const SetupPassword: React.FC = () => {
       setAuth(data.access_token, meResponse.data);
       if (data.agent_token) {
         setAgentToken(data.agent_token);
+        setAgentTokenExpiresAt(data.agent_token_expires_at ?? null);
         return;
       }
 
@@ -106,8 +112,18 @@ export const SetupPassword: React.FC = () => {
       >
         <div className={css({ display: "grid", gap: "4" })}>
           <Note tone="warn" icon={KeyRound}>
-            Ce token agent ne sera affiché qu'une seule fois.
+            Ce token agent ne sera affiché qu'une seule fois et reste valable 20
+            minutes.
           </Note>
+          {isExpired ? (
+            <Note tone="warn" icon={AlertCircle}>
+              Token expiré, générez-en un nouveau depuis la page Agents.
+            </Note>
+          ) : remainingLabel !== null ? (
+            <Note tone="warn" icon={Clock}>
+              Expire dans {remainingLabel}
+            </Note>
+          ) : null}
           <CodeBlock>{agentToken}</CodeBlock>
           <Button block onClick={copyAgentToken}>
             <Copy />

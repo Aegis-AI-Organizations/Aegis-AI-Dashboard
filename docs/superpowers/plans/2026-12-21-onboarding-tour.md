@@ -15,7 +15,7 @@ relançable à tout moment depuis le menu utilisateur.
   final au lieu d'un simple replace.
 - `Dashboard.tsx` lit ce `location.state` une seule fois au montage : si présent,
   ouvre la modale trailer, nettoie l'état d'historique (`navigate(".", { replace:
-  true })` sans state), puis enchaîne automatiquement la visite guidée à la
+true })` sans state), puis enchaîne automatiquement la visite guidée à la
   fermeture du trailer.
 - Un nouveau module `src/lib/onboardingTour.ts` encapsule la configuration
   `driver.js` (les steps, les sélecteurs CSS ciblés, la fonction qui construit et
@@ -68,14 +68,17 @@ relançable à tout moment depuis le menu utilisateur.
 ### Task 1 — Ajouter la dépendance `driver.js`
 
 **Files:**
+
 - `src/.../package.json` (`Aegis-AI-Dashboard/package.json`)
 
 **Step 1: Install**
+
 - `cd Repository/Aegis-AI-Dashboard && npm install driver.js`
 - Vérifier que `driver.js` apparaît dans `dependencies` (pas `devDependencies`)
   et que `package-lock.json` est mis à jour.
 
 **Step 2: Verify**
+
 - `npm run build` doit toujours passer (juste pour vérifier qu'aucun conflit de
   types n'apparaît avant de l'utiliser).
 
@@ -86,12 +89,14 @@ relançable à tout moment depuis le menu utilisateur.
 ### Task 2 — Module de configuration de la visite guidée
 
 **Files:**
+
 - Create: `src/lib/onboardingTour.ts`
 - Create: `src/test/onboardingTour.test.ts`
 
 **Step 1: Write the test first**
 
 Dans `src/test/onboardingTour.test.ts` :
+
 - Mock `driver.js` : `vi.mock("driver.js", () => ({ driver: vi.fn(() => ({ drive: vi.fn() })) }))`.
 - Teste `buildTourSteps(role: UserRole)` (fonction exportée, pure, pas de DOM) :
   - pour un rôle `viewer`, le tableau de steps ne contient PAS le step ciblant le
@@ -114,6 +119,7 @@ n'existe pas encore).
 **Step 2: Implement**
 
 Dans `src/lib/onboardingTour.ts` :
+
 ```ts
 import { driver, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
@@ -165,7 +171,8 @@ export const buildTourSteps = (role: UserRole): DriveStep[] => {
       element: "[data-tour='recent-scans']",
       popover: {
         title: "Vos derniers pentests",
-        description: "Retrouvez l'historique et les résultats de vos scans ici.",
+        description:
+          "Retrouvez l'historique et les résultats de vos scans ici.",
       },
     },
     {
@@ -189,16 +196,19 @@ export const startOnboardingTour = (role: UserRole) => {
   driverObj.drive();
 };
 ```
+
 (Textes exacts des popovers laissés au builder, cf. spec — ceux-ci sont une
 proposition raisonnable.)
 
 **Step 3: Make it pass**
+
 - `npm run test:run -- onboardingTour` → vert.
 
 **Step 4: Wire up the `data-tour` attributes**
 
 Ajouter l'attribut `data-tour="..."` correspondant sur les éléments ciblés,
 sans changer leur comportement :
+
 - `src/components/layout/WorkspaceSwitcher.tsx` → conteneur racine :
   `data-tour="workspace-switcher"`.
 - `src/components/layout/Sidebar.tsx` → bouton de recherche (⌘K) :
@@ -216,6 +226,7 @@ Comme `Card` accepte déjà `React.ComponentProps<"section">` (voir
 composant.
 
 **Step 5: Verify no regression**
+
 - `npm run test:run` complet (les tests `Sidebar.test.tsx`, `DashboardPage.test.tsx`
   ne doivent pas casser à cause d'un attribut DOM en plus).
 
@@ -226,11 +237,13 @@ composant.
 ### Task 3 — Entrée "Visite guidée" dans le menu utilisateur
 
 **Files:**
+
 - Modify: `src/components/layout/UserMenu.tsx`
 - Modify: `src/test/UserMenu.test.tsx` (créer le fichier s'il n'existe pas déjà
   — vérifier d'abord avec `glob "**/UserMenu*.test.tsx"`)
 
 **Step 1: Write the test first**
+
 - Rendre `<UserMenu />` dans un `MemoryRouter`, avec `useAuthStore` mocké pour
   renvoyer un `user` avec un rôle quelconque (ex. `admin`).
 - Mock `../lib/onboardingTour` (chemin relatif à `src/test/`, PAS
@@ -245,10 +258,12 @@ composant.
 **Step 2: Implement**
 
 Dans `UserMenu.tsx` :
+
 - Importer `Compass` (ou icône équivalente disponible dans `lucide-react`, à
   choisir par le builder) et `startOnboardingTour` depuis `../../lib/onboardingTour`.
 - Ajouter, juste après le bloc "Documentation" (`<a ... Documentation</a>`),
   avant la fermeture du `<div className={css({ py: "1.5" })}>` :
+
 ```tsx
 <button
   type="button"
@@ -263,11 +278,13 @@ Dans `UserMenu.tsx` :
   Visite guidée
 </button>
 ```
+
 - `data-tour="user-menu"` sur le `<button>` racine qui ouvre le menu (celui
   avec `aria-haspopup="menu"`) a déjà été ajouté par la Task 2 (Step 4) —
   vérifier qu'il est bien présent, ne pas le dupliquer s'il l'est déjà.
 
 **Step 3: Make it pass**
+
 - `npm run test:run -- UserMenu`
 
 **Commit:** `feat(user-menu): add relaunchable onboarding tour entry`
@@ -277,11 +294,13 @@ Dans `UserMenu.tsx` :
 ### Task 4 — Déclenchement du trailer + de la visite depuis `Register`
 
 **Files:**
+
 - Modify: `src/pages/Register.tsx`
 - Modify: `src/test/Register.test.tsx` (vérifier le nom exact du fichier existant
   avec `glob "**/Register*.test.tsx"` avant d'écrire)
 
 **Step 1: Write the test first**
+
 - Dans le test de soumission réussie de `Register.tsx` (déjà existant si le
   fichier existe), ajouter une assertion : `navigate` est appelé avec
   `("/", { replace: true, state: { justRegistered: true } })` (au lieu de
@@ -290,11 +309,13 @@ Dans `UserMenu.tsx` :
 **Step 2: Implement**
 
 Dans `Register.tsx`, ligne 60 :
+
 ```tsx
 navigate("/", { replace: true, state: { justRegistered: true } });
 ```
 
 **Step 3: Make it pass**
+
 - `npm run test:run -- Register`
 
 **Commit:** `feat(register): flag just-registered navigation for onboarding`
@@ -304,6 +325,7 @@ navigate("/", { replace: true, state: { justRegistered: true } });
 ### Task 5 — Modale trailer + enchaînement avec la visite dans `Dashboard`
 
 **Files:**
+
 - Modify: `src/pages/Dashboard.tsx`
 - Modify: `src/test/DashboardPage.test.tsx`
 - Create: `public/onboarding-trailer.mp4` (placeholder — voir note plus bas)
@@ -312,6 +334,7 @@ navigate("/", { replace: true, state: { justRegistered: true } });
 
 Dans `DashboardPage.test.tsx`, s'inspirer du mock `useNavigate` déjà en place
 (ligne 11-20) :
+
 - Ajouter un cas où `MemoryRouter` est initialisé avec
   `initialEntries={[{ pathname: "/", state: { justRegistered: true } }]}` (ou
   équivalent — utiliser `useLocation` réel de `react-router-dom`, ne pas le
@@ -333,11 +356,13 @@ Dans `DashboardPage.test.tsx`, s'inspirer du mock `useNavigate` déjà en place
 **Step 2: Implement**
 
 Dans `Dashboard.tsx` :
+
 - Importer `useLocation` en plus de `useNavigate`.
 - Importer `Dialog` depuis `../components/ui/kit`.
 - Importer `startOnboardingTour` depuis `../lib/onboardingTour`.
 - État local : `const [showTrailer, setShowTrailer] = useState(false)`.
 - `useEffect` au montage (dépendances `[]`, lu une seule fois) :
+
 ```tsx
 useEffect(() => {
   if (location.state && (location.state as any).justRegistered) {
@@ -347,12 +372,14 @@ useEffect(() => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, []);
 ```
+
 - Fonction `closeTrailer` : `setShowTrailer(false); startOnboardingTour(user?.role ?? "viewer");`
   (garder le rôle réel — `user` est déjà disponible via `useAuthStore` plus
   haut dans le composant).
 - Rendu : comme premier enfant à l'intérieur de `<Page>`, avant `<PageHeader>`
   (le `Dialog` se porte lui-même hors du flux via un portail, donc sa position
   dans le JSX n'affecte pas la mise en page) :
+
 ```tsx
 <Dialog
   open={showTrailer}
@@ -371,14 +398,17 @@ useEffect(() => {
   />
 </Dialog>
 ```
+
 - Ajouter `data-tour="new-scan"` et `data-tour="recent-scans"` sur les deux
   `Card` concernées (voir Task 2 Step 4 — si pas déjà fait dans cette tâche,
   le faire ici).
 
 **Step 3: Make it pass**
+
 - `npm run test:run -- DashboardPage`
 
 **Step 4: Placeholder video asset**
+
 - Créer `public/onboarding-trailer.mp4` : un petit fichier vidéo placeholder
   (quelques secondes, n'importe quel contenu neutre — pas la version finale
   Hyperframes, qui est une tâche séparée). Si aucun fichier vidéo n'est
@@ -387,6 +417,7 @@ useEffect(() => {
   dans le commit que c'est un placeholder à remplacer.
 
 **Step 5: Verify no regression**
+
 - `npm run test:run` complet.
 
 **Commit:** `feat(dashboard): show trailer modal and auto-start tour after registration`
@@ -396,6 +427,7 @@ useEffect(() => {
 ### Task 6 — Checklist "Pour bien démarrer"
 
 **Files:**
+
 - Modify: `src/pages/Dashboard.tsx`
 - Modify: `src/test/DashboardPage.test.tsx`
 
@@ -403,6 +435,7 @@ useEffect(() => {
 
 Dans `DashboardPage.test.tsx`, ajouter des cas (réutiliser les mocks existants
 de `useScans`/`useAgentStatus`/`mockAuthState`) :
+
 1. Rôle `admin`, `agentSummary.total_agents === 0`, `scans.length === 0` → la
    carte "Pour bien démarrer" est affichée avec les deux items non cochés
    ("Déployer un agent", "Lancer un premier scan").
@@ -421,6 +454,7 @@ de `useScans`/`useAgentStatus`/`mockAuthState`) :
 **Step 2: Implement**
 
 Dans `Dashboard.tsx`, après la constante `canScan` existante :
+
 ```tsx
 const canManageAgents = ["superadmin", "admin", "owner"].includes(
   user?.role || "",
@@ -466,51 +500,58 @@ const checklistItems = [
 
 const visibleChecklistItems = checklistItems.filter((item) => !item.done);
 ```
+
 - Ne pas attendre `isAgentStatusLoading`/`isLoading` pour calculer `checklistItems`
   (les valeurs par défaut des hooks — `0` et `[]` — donnent un état "non fait"
   cohérent pendant le chargement ; pas besoin d'un état de chargement dédié pour
   une carte secondaire).
 - Rendu : juste après la `section aria-label="État des agents"`, avant le `div`
   grid "Nouvelle analyse"/"Derniers pentests" :
+
 ```tsx
-{checklistItems.length > 0 && visibleChecklistItems.length > 0 && (
-  <Card>
-    <CardHeader
-      title="Pour bien démarrer"
-      sub="Quelques étapes pour profiter pleinement d'Aegis AI."
-    />
-    <CardBody>
-      <div className={css({ display: "grid", gap: "3" })}>
-        {checklistItems.map((item) => (
-          <div
-            key={item.key}
-            className={css({
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "3",
-              opacity: item.done ? 0.5 : 1,
-            })}
-          >
-            <span className={withDot}>
-              <Dot tone={item.done ? "success" : "off"} />
-              <span>{item.label}</span>
-            </span>
-            {!item.done && item.action}
-          </div>
-        ))}
-      </div>
-    </CardBody>
-  </Card>
-)}
+{
+  checklistItems.length > 0 && visibleChecklistItems.length > 0 && (
+    <Card>
+      <CardHeader
+        title="Pour bien démarrer"
+        sub="Quelques étapes pour profiter pleinement d'Aegis AI."
+      />
+      <CardBody>
+        <div className={css({ display: "grid", gap: "3" })}>
+          {checklistItems.map((item) => (
+            <div
+              key={item.key}
+              className={css({
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "3",
+                opacity: item.done ? 0.5 : 1,
+              })}
+            >
+              <span className={withDot}>
+                <Dot tone={item.done ? "success" : "off"} />
+                <span>{item.label}</span>
+              </span>
+              {!item.done && item.action}
+            </div>
+          ))}
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
 ```
+
 (`Dot`'s `tone` prop accepts `"success" | "warn" | "danger" | "off"` — see
 `kit.tsx:157-158`.)
 
 **Step 3: Make it pass**
+
 - `npm run test:run -- DashboardPage`
 
 **Step 4: Verify no regression**
+
 - `npm run test:run` complet, `npm run lint`, `npm run build`.
 
 **Commit:** `feat(dashboard): add getting-started checklist card`
@@ -522,6 +563,7 @@ const visibleChecklistItems = checklistItems.filter((item) => !item.done);
 **Files:** aucun changement de code (vérification uniquement)
 
 **Step 1:**
+
 - Démarrer la stack locale (`Aegis-AI-Infra/local-dev/docker-compose.yml`),
   créer un nouveau compte via `/register`.
 - Vérifier : le trailer s'affiche en modale, lecture auto, bouton "Passer"
@@ -538,6 +580,7 @@ const visibleChecklistItems = checklistItems.filter((item) => !item.done);
   les steps réservés n'apparaissent.
 
 **Step 2:**
+
 - Capturer une ou deux captures d'écran pour validation avec l'utilisateur (le
   produit final, pas le design, n'a pas été maquetté au préalable — cf. spec).
 

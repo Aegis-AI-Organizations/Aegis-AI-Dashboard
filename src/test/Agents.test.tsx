@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Agents } from "../pages/Agents";
@@ -384,5 +390,79 @@ describe("Agents Page", () => {
         screen.getByText("Token agent client révoqué."),
       ).toBeInTheDocument();
     });
+  });
+
+  it("shows a live countdown and an expired state on the client token card", async () => {
+    // shouldAdvanceTime keeps testing-library's findBy*/waitFor polling alive.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-12-23T10:00:00Z"));
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/agents") return Promise.resolve({ data: { agents: [] } });
+      if (url.startsWith("/agents?workspace_id="))
+        return Promise.resolve({ data: { agents: [] } });
+      if (url.startsWith("/admin/companies"))
+        return Promise.resolve({ data: [{ id: "c-1", name: "Client Co" }] });
+      return Promise.reject(new Error("Not mocked"));
+    });
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        agent_token: "ag_client-token",
+        agent_token_expires_at: "2026-12-23T10:20:00Z",
+      },
+    });
+
+    mockState.user.role = "admin";
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    // Client Co is auto-selected and shown in several places, so wait on the button.
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Générer un token client" }),
+    );
+    await screen.findByText("ag_client-token");
+
+    expect(screen.getByText(/Expire dans 20:00/)).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(20 * 60 * 1000);
+    });
+    expect(screen.getByText(/Token expiré/)).toBeInTheDocument();
+
+    vi.useRealTimers();
+  });
+
+  it("shows a live countdown and an expired state on the owner's deploy command card", async () => {
+    // shouldAdvanceTime keeps testing-library's findBy*/waitFor polling alive.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-12-23T10:00:00Z"));
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        agent_token: "ag_owner-token",
+        agent_token_expires_at: "2026-12-23T10:20:00Z",
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
+    await screen.findByText("ag_owner-token");
+
+    // The hook fills in the label from an effect, one render after the token
+    // appears, so wait for it rather than asserting synchronously.
+    expect(await screen.findByText(/Expire dans 20:00/)).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(20 * 60 * 1000);
+    });
+    expect(screen.getByText(/Token expiré/)).toBeInTheDocument();
+
+    vi.useRealTimers();
   });
 });
