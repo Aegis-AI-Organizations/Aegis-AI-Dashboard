@@ -75,7 +75,9 @@ describe("onboarding tour selectors stay wired to real markup", () => {
         expect(typeof step.element).toBe("string");
         expect(
           document.querySelector(step.element as string),
-          `selector ${step.element as string} (role: ${role}) should match a real element`,
+          `selector ${
+            step.element as string
+          } (role: ${role}) should match a real element`,
         ).not.toBeNull();
       }
     },
