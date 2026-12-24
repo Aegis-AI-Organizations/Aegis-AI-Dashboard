@@ -1,11 +1,17 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { LaunchpadForm } from "../components/LaunchpadForm";
 import { useAgentStatus } from "../hooks/useAgentStatus";
 import { useScans } from "../hooks/useScans";
 import { ChevronRight, RadioTower, ShieldAlert } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { useWorkspaces } from "../hooks/useWorkspaces";
 import { startOnboardingTour } from "../lib/onboardingTour";
+import {
+  dismissOnboardingChecklist,
+  hasOnboardingProgress,
+  isOnboardingChecklistDismissed,
+} from "../lib/onboardingProgress";
 import { useAuthStore } from "../store/AuthStore";
 import { useOnboardingStore } from "../store/OnboardingStore";
 import { formatScanTargetName } from "../utils/scanDisplay";
@@ -47,6 +53,10 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const location = useLocation();
+  const { workspaces, isLoading: isWorkspacesLoading } = useWorkspaces();
+  const [checklistDismissed, setChecklistDismissed] = useState(() =>
+    isOnboardingChecklistDismissed(user?.id),
+  );
 
   // Read the post-registration flag once on mount, then clear the history
   // state so a refresh never replays the trailer. The tour itself is only
@@ -74,37 +84,131 @@ export const Dashboard: React.FC = () => {
     user?.role || "",
   );
 
-  // Deploying an agent already has its own CTA in the empty state above,
-  // so the checklist (gated on an agent existing, see below) only ever
-  // needs to cover what comes after that.
-  const checklistItems = [
-    canScan && {
-      key: "first-scan",
-      label: "Lancer un premier scan",
-      done: scans.length > 0,
-      action: (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() =>
-            startOnboardingTour(user?.role ?? "viewer", {
-              startAt: "new-scan",
-            })
-          }
-        >
-          Voir comment faire
-        </Button>
-      ),
-    },
-  ].filter(Boolean) as Array<{
+  const isOwner = user?.role === "owner";
+
+  // The full "getting started" journey, from creating a team to generating
+  // a first report. Only owners go through this (admins/superadmins manage
+  // client companies instead, not a company of their own to onboard).
+  const checklistItems: Array<{
     key: string;
     label: string;
     done: boolean;
     action: React.ReactNode;
-  }>;
+  }> = !isOwner
+    ? []
+    : [
+        {
+          key: "team",
+          label: "Créer ou sélectionner une équipe",
+          done: workspaces.length > 0,
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/company-settings")}
+            >
+              Paramètres de l'entreprise
+            </Button>
+          ),
+        },
+        {
+          key: "token",
+          label: "Récupérer un token d'installation",
+          done:
+            agentSummary.total_agents > 0 ||
+            hasOnboardingProgress(user?.id, "tokenGenerated"),
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/agents")}
+            >
+              Générer un token
+            </Button>
+          ),
+        },
+        {
+          key: "install-agent",
+          label: "Installer le premier agent",
+          done: agentSummary.total_agents > 0,
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/agents")}
+            >
+              Voir les instructions
+            </Button>
+          ),
+        },
+        {
+          key: "verify-agent",
+          label: "Vérifier la connexion de l'agent",
+          done: agentSummary.active_agents > 0,
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/agents")}
+            >
+              Vérifier mes agents
+            </Button>
+          ),
+        },
+        {
+          key: "first-scan",
+          label: "Lancer un premier scan",
+          done: scans.length > 0,
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                startOnboardingTour(user?.role ?? "viewer", {
+                  startAt: "new-scan",
+                })
+              }
+            >
+              Voir comment faire
+            </Button>
+          ),
+        },
+        {
+          key: "view-finding",
+          label: "Consulter une faille détectée",
+          done: hasOnboardingProgress(user?.id, "viewedFinding"),
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/vulnerabilities")}
+            >
+              Voir mes scans
+            </Button>
+          ),
+        },
+        {
+          key: "download-report",
+          label: "Générer un rapport PDF",
+          done: hasOnboardingProgress(user?.id, "reportDownloaded"),
+          action: (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/vulnerabilities")}
+            >
+              Voir mes scans
+            </Button>
+          ),
+        },
+      ];
 
   const checklistReady =
-    !isLoading && !isAgentStatusLoading && !error && !agentStatusError;
+    !isLoading &&
+    !isAgentStatusLoading &&
+    !isWorkspacesLoading &&
+    !error &&
+    !agentStatusError;
   const visibleChecklistItems = checklistItems.filter((item) => !item.done);
 
   // Take the top 3 most recent scans
@@ -116,7 +220,6 @@ export const Dashboard: React.FC = () => {
 
   return (
     <Page>
-
       <PageHeader
         title="Tableau de bord"
         description="Vue d'ensemble de votre sécurité et de vos pentests."
@@ -165,10 +268,7 @@ export const Dashboard: React.FC = () => {
                 },
               })}
             >
-              <Kpi
-                label="Agents déployés"
-                value={agentSummary.total_agents}
-              />
+              <Kpi label="Agents déployés" value={agentSummary.total_agents} />
               <Kpi
                 label={
                   <span className={withDot}>
@@ -210,18 +310,28 @@ export const Dashboard: React.FC = () => {
         </section>
       )}
 
-      {/* The "deploy an agent" empty state above already carries that CTA,
-          so the checklist only adds value once an agent exists (for the
-          remaining steps, e.g. "Lancer un premier scan"). */}
       {checklistReady &&
-        agentSummary.total_agents > 0 &&
         checklistItems.length > 0 &&
-        visibleChecklistItems.length > 0 && (
+        visibleChecklistItems.length > 0 &&
+        !checklistDismissed && (
           <Card>
             <CardHeader
               title="Pour bien démarrer"
-              sub="Quelques étapes pour profiter pleinement d'Aegis AI."
-            />
+              sub={`${checklistItems.length - visibleChecklistItems.length}/${
+                checklistItems.length
+              } étapes complétées`}
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  dismissOnboardingChecklist(user?.id);
+                  setChecklistDismissed(true);
+                }}
+              >
+                Masquer
+              </Button>
+            </CardHeader>
             <CardBody>
               <div className={css({ display: "grid", gap: "3" })}>
                 {checklistItems.map((item) => (
