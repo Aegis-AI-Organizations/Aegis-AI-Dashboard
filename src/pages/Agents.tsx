@@ -82,7 +82,8 @@ const DEPLOY_METHODS: Array<{
     sub: "Linux Systemd",
     description:
       "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent.",
-    cmd: (token) => `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
+    cmd: (token) =>
+      `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
   },
   {
     id: "docker",
@@ -396,7 +397,10 @@ export const Agents: React.FC = () => {
                 des données.
               </EmptyState>
             ) : (
-              <AgentsTable agents={ownerAgents} highlightId={highlightAgentId} />
+              <AgentsTable
+                agents={ownerAgents}
+                highlightId={highlightAgentId}
+              />
             )}
           </Card>
 
@@ -479,7 +483,9 @@ export const Agents: React.FC = () => {
                 {ownerTokenMessage && (
                   <Note
                     tone={
-                      ownerTokenMessage.type === "success" ? "success" : "danger"
+                      ownerTokenMessage.type === "success"
+                        ? "success"
+                        : "danger"
                     }
                     icon={
                       ownerTokenMessage.type === "success"

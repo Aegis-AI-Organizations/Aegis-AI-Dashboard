@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import {
   AlertCircle,
   Bell,
@@ -86,7 +87,10 @@ const formBody = css({
 
 export const Settings: React.FC = () => {
   const { user, setAuth, accessToken } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<SettingsTab>("profil");
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState<SettingsTab>(
+    () => (location.state as { tab?: SettingsTab } | null)?.tab ?? "profil",
+  );
 
   // Local Form States
   const [name, setName] = useState("");
@@ -444,7 +448,7 @@ export const Settings: React.FC = () => {
       )}
 
       {activeTab === "securite" && (
-        <Card className={css({ maxW: "720px" })}>
+        <Card className={css({ maxW: "720px", mx: "auto" })}>
           <form onSubmit={handleUpdatePassword} className={form}>
             <CardHeader
               title="Sécurité du Compte"

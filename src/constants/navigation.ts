@@ -2,12 +2,14 @@ import type { ComponentType } from "react";
 import {
   Building2,
   CreditCard,
+  KeyRound,
   LayoutDashboard,
   Network,
   Radar,
   ScrollText,
   Server,
   Settings,
+  User,
   Users,
 } from "lucide-react";
 import type { UserRole } from "../types/auth";
@@ -18,6 +20,18 @@ export type NavItem = {
   label: string;
   path: string;
   roles: UserRole[];
+  /**
+   * Reachable via ⌘K and direct URL, but left out of the sidebar because the
+   * user menu already links there (avoids listing the same destination twice).
+   */
+  hideFromSidebar?: boolean;
+};
+
+/** A ⌘K-only destination: a specific tab or action, not a full page of its own. */
+export type CommandItem = NavItem & {
+  state?: Record<string, unknown>;
+  /** Extra terms the query can match, beyond the label itself. */
+  keywords?: string[];
 };
 
 const ALL_ROLES: UserRole[] = [
@@ -62,12 +76,6 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["superadmin", "admin", "owner"],
   },
   {
-    icon: Building2,
-    label: "Entreprise",
-    path: "/company-settings",
-    roles: ["owner"],
-  },
-  {
     icon: CreditCard,
     label: "Facturation",
     path: "/billing",
@@ -79,9 +87,56 @@ export const NAV_ITEMS: NavItem[] = [
     path: "/audit",
     roles: ["superadmin", "owner"],
   },
-  { icon: Settings, label: "Paramètres", path: "/settings", roles: ALL_ROLES },
+  {
+    icon: Settings,
+    label: "Paramètres",
+    path: "/settings",
+    roles: ALL_ROLES,
+    hideFromSidebar: true,
+  },
+  {
+    icon: Building2,
+    label: "Entreprise",
+    path: "/company-settings",
+    roles: ["owner"],
+    hideFromSidebar: true,
+  },
+];
+
+/** ⌘K-only destinations: tabs or actions one level below a full page. */
+export const COMMAND_ITEMS: CommandItem[] = [
+  {
+    icon: User,
+    label: "Profil",
+    path: "/settings",
+    state: { tab: "profil" },
+    keywords: ["nom", "email", "identifiant", "photo", "avatar", "compte"],
+    roles: ALL_ROLES,
+  },
+  {
+    icon: KeyRound,
+    label: "Sécurité du compte",
+    path: "/settings",
+    state: { tab: "securite" },
+    keywords: [
+      "mot de passe",
+      "password",
+      "securite",
+      "connexion",
+      "identifiant",
+    ],
+    roles: ALL_ROLES,
+  },
 ];
 
 /** Navigation entries the given role may open (all of them while the user is loading). */
 export const navItemsFor = (role?: UserRole | null) =>
   role ? NAV_ITEMS.filter((item) => item.roles.includes(role)) : NAV_ITEMS;
+
+/** Every ⌘K-searchable destination the given role may open: full pages plus sub-tabs. */
+export const commandItemsFor = (role?: UserRole | null): CommandItem[] => [
+  ...navItemsFor(role),
+  ...(role
+    ? COMMAND_ITEMS.filter((item) => item.roles.includes(role))
+    : COMMAND_ITEMS),
+];

@@ -83,38 +83,42 @@ export const SidebarContent: React.FC<{
         aria-label="Navigation principale"
         className={css({ display: "grid", gap: "2px" })}
       >
-        {navItemsFor(user?.role).map((item) => (
-          <NavLink
-            key={item.path}
-            {...(item.path === "/agents" ? { "data-tour": "nav-agents" } : {})}
-            to={item.path}
-            end={item.path === "/"}
-            onClick={onNavigate}
-            className={css({
-              display: "flex",
-              alignItems: "center",
-              gap: "2.5",
-              h: "34px",
-              px: "2.5",
-              borderRadius: "sm",
-              color: "muted",
-              fontSize: "sm",
-              fontWeight: "500",
-              transition: "color 0.2s, background 0.2s",
-              _hover: { color: "fg2", bg: "tint" },
-              "&[aria-current=page]": {
-                color: "fg",
-                bg: "surface2",
-                boxShadow: "inset 0 1px 0 oklch(100% 0 0 / 0.05)",
-              },
-            })}
-          >
-            <item.icon
-              className={css({ w: "16px", h: "16px", strokeWidth: 1.75 })}
-            />
-            {item.label}
-          </NavLink>
-        ))}
+        {navItemsFor(user?.role)
+          .filter((item) => !item.hideFromSidebar)
+          .map((item) => (
+            <NavLink
+              key={item.path}
+              {...(item.path === "/agents"
+                ? { "data-tour": "nav-agents" }
+                : {})}
+              to={item.path}
+              end={item.path === "/"}
+              onClick={onNavigate}
+              className={css({
+                display: "flex",
+                alignItems: "center",
+                gap: "2.5",
+                h: "34px",
+                px: "2.5",
+                borderRadius: "sm",
+                color: "muted",
+                fontSize: "sm",
+                fontWeight: "500",
+                transition: "color 0.2s, background 0.2s",
+                _hover: { color: "fg2", bg: "tint" },
+                "&[aria-current=page]": {
+                  color: "fg",
+                  bg: "surface2",
+                  boxShadow: "inset 0 1px 0 oklch(100% 0 0 / 0.05)",
+                },
+              })}
+            >
+              <item.icon
+                className={css({ w: "16px", h: "16px", strokeWidth: 1.75 })}
+              />
+              {item.label}
+            </NavLink>
+          ))}
       </nav>
       <UserMenu onNavigate={onNavigate} />
     </>

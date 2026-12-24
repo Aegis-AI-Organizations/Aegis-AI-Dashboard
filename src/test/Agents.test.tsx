@@ -139,9 +139,7 @@ describe("Agents Page", () => {
       );
     });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /Copier le token/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Copier le token/i }));
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         "ag_owner-token",
@@ -166,9 +164,7 @@ describe("Agents Page", () => {
       </MemoryRouter>,
     );
 
-    expect(
-      await screen.findByText("Aucun agent déployé"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Aucun agent déployé")).toBeInTheDocument();
     expect(screen.queryByText("Aucun agent actif")).not.toBeInTheDocument();
   });
 
