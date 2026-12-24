@@ -101,7 +101,12 @@ export const Settings: React.FC = () => {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [isPhotoOptionsOpen, setIsPhotoOptionsOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { sessions, revokeSession, revokeOtherSessions } = useSessions();
+  const {
+    sessions,
+    error: sessionsError,
+    revokeSession,
+    revokeOtherSessions,
+  } = useSessions();
   const [isRevokeOthersOpen, setIsRevokeOthersOpen] = useState(false);
 
   useEffect(() => {
@@ -551,6 +556,11 @@ export const Settings: React.FC = () => {
               sub="Les appareils actuellement connectés à votre compte."
             />
             <CardBody className={css({ display: "grid", gap: "3" })}>
+              <Feedback
+                message={
+                  sessionsError ? { type: "error", text: sessionsError } : null
+                }
+              />
               {sessions.map((session) => (
                 <div
                   key={session.id}
@@ -563,7 +573,15 @@ export const Settings: React.FC = () => {
                 >
                   <div className={css({ minW: "0", overflowWrap: "anywhere" })}>
                     <p>
-                      {`${session.device_name || "Appareil inconnu"} · ${session.browser} · ${session.city}, ${session.country}`}
+                      {[
+                        session.device_name || "Appareil inconnu",
+                        session.browser,
+                        [session.city, session.country]
+                          .filter(Boolean)
+                          .join(", "),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                       {session.is_current ? " (cet appareil)" : ""}
                     </p>
                     <p className={text.muted}>
@@ -571,7 +589,11 @@ export const Settings: React.FC = () => {
                     </p>
                   </div>
                   {!session.is_current && (
-                    <Button size="sm" onClick={() => revokeSession(session.id)}>
+                    <Button
+                      size="sm"
+                      aria-label={`Déconnecter ${session.device_name || "Appareil inconnu"}`}
+                      onClick={() => revokeSession(session.id)}
+                    >
                       Déconnecter
                     </Button>
                   )}
@@ -579,7 +601,10 @@ export const Settings: React.FC = () => {
               ))}
             </CardBody>
             <CardFooter className={css({ justifyContent: "flex-end" })}>
-              <Button onClick={() => setIsRevokeOthersOpen(true)}>
+              <Button
+                disabled={!sessions.some((s) => !s.is_current)}
+                onClick={() => setIsRevokeOthersOpen(true)}
+              >
                 Déconnecter tous les autres appareils
               </Button>
             </CardFooter>

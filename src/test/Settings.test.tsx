@@ -116,6 +116,57 @@ describe("Settings Page", () => {
     expect(screen.getAllByText("Déconnecter").length).toBe(1); // only the non-current session gets the button
   });
 
+  it("does not render 'undefined' when browser/city/country are missing", async () => {
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/agents") return Promise.resolve({ data: { agents: [] } });
+      if (url === "/auth/sessions")
+        return Promise.resolve({
+          data: {
+            sessions: [
+              {
+                id: "s1",
+                device_name: "Mac",
+                created_at: "2026-12-20T10:00:00Z",
+                last_active_at: "2026-12-24T09:00:00Z",
+                is_current: true,
+              },
+            ],
+          },
+        });
+      return Promise.reject(new Error("Not mocked"));
+    });
+    render(
+      <MemoryRouter>
+        <Settings />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("Sécurité"));
+    const row = await screen.findByText(/cet appareil/i);
+    expect(row).toHaveTextContent("Mac (cet appareil)");
+    expect(row.textContent).not.toMatch(/undefined/);
+  });
+
+  it("shows an error and disables revoke-others when sessions fail to load or no others exist", async () => {
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/agents") return Promise.resolve({ data: { agents: [] } });
+      if (url === "/auth/sessions")
+        return Promise.reject({ response: { data: { error: "Sessions KO" } } });
+      return Promise.reject(new Error("Not mocked"));
+    });
+    render(
+      <MemoryRouter>
+        <Settings />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("Sécurité"));
+    expect(await screen.findByText("Sessions KO")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Déconnecter tous les autres appareils",
+      }),
+    ).toBeDisabled();
+  });
+
   it("revokes a session when its Déconnecter button is clicked", async () => {
     mockSessions();
     vi.mocked(api.post).mockResolvedValue({ data: { success: true } });

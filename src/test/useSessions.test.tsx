@@ -18,6 +18,22 @@ describe("useSessions Hook", () => {
     expect(api.get).toHaveBeenCalledWith("/auth/sessions");
   });
 
+  it("defaults optional fields omitted by the backend to empty values", async () => {
+    (api.get as any).mockResolvedValue({
+      data: { sessions: [{ id: "s1", created_at: "2026-12-20T10:00:00Z", last_active_at: "2026-12-24T09:00:00Z" }] },
+    });
+    const { result } = renderHook(() => useSessions());
+    await waitFor(() => expect(result.current.sessions).toHaveLength(1));
+    expect(result.current.sessions[0]).toMatchObject({
+      id: "s1",
+      device_name: "",
+      browser: "",
+      city: "",
+      country: "",
+      is_current: false,
+    });
+  });
+
   it("revokeSession posts to the revoke endpoint and refetches", async () => {
     (api.get as any).mockResolvedValue({ data: { sessions: [] } });
     (api.post as any).mockResolvedValue({ data: { success: true } });
