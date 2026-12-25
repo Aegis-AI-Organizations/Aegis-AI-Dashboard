@@ -360,12 +360,12 @@ describe("Settings Page", () => {
     const newPasswordInput = screen.getByLabelText(/Nouveau mot de passe/i);
 
     // Initially requirements are not met
-    expect(screen.getByText("8+ symb.")).toHaveClass("c_muted");
+    expect(screen.getByText("12+ symb.")).toHaveClass("c_muted");
 
     // Type a compliant password
-    fireEvent.change(newPasswordInput, { target: { value: "Complex1!" } });
+    fireEvent.change(newPasswordInput, { target: { value: "Complex1234!" } });
 
-    expect(screen.getByText("8+ symb.")).toHaveClass("c_successInk");
+    expect(screen.getByText("12+ symb.")).toHaveClass("c_successInk");
     expect(screen.getByText("Majuscule")).toHaveClass("c_successInk");
     expect(screen.getByText("Chiffre")).toHaveClass("c_successInk");
     expect(screen.getByText("Spécial")).toHaveClass("c_successInk");
@@ -410,10 +410,10 @@ describe("Settings Page", () => {
       target: { value: "OldPass1!" },
     });
     fireEvent.change(screen.getByLabelText(/Nouveau mot de passe/i), {
-      target: { value: "NewPass1!" },
+      target: { value: "NewPass1234!" },
     });
     fireEvent.change(screen.getByLabelText(/Confirmation/i), {
-      target: { value: "NewPass1!" },
+      target: { value: "NewPass1234!" },
     });
 
     fireEvent.click(screen.getByText("Mettre à jour la sécurité"));
@@ -421,7 +421,7 @@ describe("Settings Page", () => {
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith("/users/me/password", {
         old_password: "OldPass1!",
-        new_password: "NewPass1!",
+        new_password: "NewPass1234!",
       });
       expect(screen.getByText("Mot de passe modifié")).toBeInTheDocument();
     });
@@ -454,10 +454,10 @@ describe("Settings Page", () => {
       target: { value: "OldPassword1!" },
     });
     fireEvent.change(screen.getByLabelText(/Nouveau mot de passe/i), {
-      target: { value: "NewPass1!" },
+      target: { value: "NewPass1234!" },
     });
     fireEvent.change(screen.getByLabelText(/Confirmation/i), {
-      target: { value: "Mismatch1!" },
+      target: { value: "Mismatch1234!" },
     });
 
     fireEvent.click(

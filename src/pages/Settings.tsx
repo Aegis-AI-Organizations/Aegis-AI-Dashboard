@@ -315,7 +315,7 @@ export const Settings: React.FC = () => {
   };
 
   const passwordRules = [
-    { label: "8+ symb.", valid: newPassword.length >= 8 },
+    { label: "12+ symb.", valid: newPassword.length >= 12 },
     { label: "Majuscule", valid: /[A-Z]/.test(newPassword) },
     { label: "Chiffre", valid: /[0-9]/.test(newPassword) },
     { label: "Spécial", valid: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword) },

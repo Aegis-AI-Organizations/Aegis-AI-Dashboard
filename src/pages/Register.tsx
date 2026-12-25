@@ -39,7 +39,7 @@ export const Register: React.FC = () => {
   const passwordError = useMemo(() => getPasswordError(password), [password]);
 
   const passwordRules = [
-    { label: "8+ symb.", valid: password.length >= 8 },
+    { label: "12+ symb.", valid: password.length >= 12 },
     { label: "Majuscule", valid: /[A-Z]/.test(password) },
     { label: "Chiffre", valid: /[0-9]/.test(password) },
     { label: "Spécial", valid: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
