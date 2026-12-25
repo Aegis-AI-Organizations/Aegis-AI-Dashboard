@@ -378,6 +378,13 @@ export const CompanySettings: React.FC = () => {
             )}
           </CardHeader>
           <CardBody className={css({ display: "grid", gap: "4" })}>
+            {!isShared && (
+              <p className={css({ color: "fg2" })}>
+                Pour inviter des collaborateurs, passez d'abord cet espace en
+                mode partagé : un champ pour inviter par email apparaîtra
+                juste en dessous.
+              </p>
+            )}
             {visibilityError && (
               <span role="alert" className={css({ color: "dangerInk" })}>
                 {visibilityError}
