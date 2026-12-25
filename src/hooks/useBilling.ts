@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { api } from "../api/Axios";
 import { useAuthStore } from "../store/AuthStore";
+import type { AuditTimestamp } from "../utils/auditDisplay";
 
 export interface Balance {
   workspace_id: string;
@@ -12,11 +13,11 @@ export interface LedgerEntry {
   amount: number;
   reason: string;
   scan_id?: string;
-  created_at: string;
+  created_at: AuditTimestamp;
 }
 
 export interface UsageDay {
-  date: string;
+  date: AuditTimestamp;
   total_consumed: number;
 }
 

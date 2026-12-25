@@ -117,6 +117,37 @@ describe("Billing Page", () => {
     expect(screen.getByText(/^1\s500$/)).toBeInTheDocument();
   });
 
+  it("renders ledger and usage data sent as protobuf timestamps without crashing", () => {
+    (useBilling as any).mockReturnValue({
+      balance: 100,
+      stats: [{ date: { seconds: 1798133600, nanos: 0 }, total_consumed: 5 }],
+      ledger: [
+        {
+          id: "1",
+          amount: 100,
+          reason: "welcome",
+          created_at: { seconds: 1798133699, nanos: 210270000 },
+        },
+      ],
+      isLoading: false,
+      error: null,
+      adjustTokens: vi.fn(),
+      refresh: vi.fn(),
+    });
+    (useAuthStore as any).mockReturnValue({
+      user: { role: "owner", workspace_id: "test-co" },
+    });
+
+    render(
+      <MemoryRouter>
+        <Billing />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Facturation")).toBeInTheDocument();
+    expect(screen.getByText("welcome")).toBeInTheDocument();
+  });
+
   it("calls refresh when clicking the refresh button", () => {
     const mockRefresh = vi.fn();
     (useBilling as any).mockReturnValue({
