@@ -8,12 +8,13 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { css } from "styled-system/css";
+import { toAuditDate, type AuditTimestamp } from "../../utils/auditDisplay";
 
 interface UsageData {
-  date: string;
+  date: AuditTimestamp;
   total_consumed: number;
 }
 
@@ -22,10 +23,13 @@ interface Props {
 }
 
 export const BillingUsageChart: React.FC<Props> = ({ data }) => {
-  const formattedData = data.map((item) => ({
-    ...item,
-    formattedDate: format(parseISO(item.date), "dd MMM", { locale: fr }),
-  }));
+  const formattedData = data.map((item) => {
+    const date = toAuditDate(item.date);
+    return {
+      ...item,
+      formattedDate: date ? format(date, "dd MMM", { locale: fr }) : "—",
+    };
+  });
 
   return (
     <div className={css({ w: "full", h: "260px" })}>

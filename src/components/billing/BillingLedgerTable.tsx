@@ -1,15 +1,16 @@
 import React from "react";
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { css } from "styled-system/css";
 import { Badge, Table, text } from "../ui/kit";
+import { toAuditDate, type AuditTimestamp } from "../../utils/auditDisplay";
 
 interface LedgerEntry {
   id: string;
   amount: number;
   reason: string;
   scan_id?: string;
-  created_at: string;
+  created_at: AuditTimestamp;
 }
 
 interface Props {
@@ -27,12 +28,14 @@ export const BillingLedgerTable: React.FC<Props> = ({ entries }) => (
       </tr>
     </thead>
     <tbody>
-      {entries.map((entry) => (
+      {entries.map((entry) => {
+        const date = toAuditDate(entry.created_at);
+        return (
         <tr key={entry.id}>
           <td className={css({ whiteSpace: "nowrap" })}>
-            {format(parseISO(entry.created_at), "dd MMM yyyy HH:mm", {
-              locale: fr,
-            })}
+            {date
+              ? format(date, "dd MMM yyyy HH:mm", { locale: fr })
+              : "Date inconnue"}
           </td>
           <td>
             <Badge tone={entry.amount > 0 ? "success" : "neutral"} dot>
@@ -52,7 +55,8 @@ export const BillingLedgerTable: React.FC<Props> = ({ entries }) => (
             )}
           </td>
         </tr>
-      ))}
+        );
+      })}
       {entries.length === 0 && (
         <tr>
           <td colSpan={4} className={css({ textAlign: "center", py: "12!" })}>
