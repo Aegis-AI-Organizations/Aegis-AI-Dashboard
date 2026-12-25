@@ -138,9 +138,7 @@ function App() {
                 <Route path="/billing" element={<Billing />} />
               </Route>
 
-              <Route
-                element={<RoleRoute allowedRoles={["superadmin", "owner"]} />}
-              >
+              <Route element={<RoleRoute allowedRoles={["superadmin"]} />}>
                 <Route path="/audit" element={<Audit />} />
               </Route>
 

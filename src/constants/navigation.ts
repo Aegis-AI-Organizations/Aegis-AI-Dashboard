@@ -85,7 +85,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ScrollText,
     label: "Journal d'audit",
     path: "/audit",
-    roles: ["superadmin", "owner"],
+    roles: ["superadmin"],
   },
   {
     icon: Settings,
