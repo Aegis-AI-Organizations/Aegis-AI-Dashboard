@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Building2, ChevronRight, Plus, RefreshCw, Search } from "lucide-react";
 import { css } from "styled-system/css";
 import {
-  Badge,
   Button,
   Card,
   CardBody,
@@ -149,87 +148,41 @@ export const Billing: React.FC = () => {
         </>
       ) : (
         <>
-          <div
-            className={css({
-              display: "grid",
-              gap: "4",
-              alignItems: "start",
-              gridTemplateColumns: {
-                base: "minmax(0, 1fr)",
-                lg: "minmax(0, 2fr) minmax(0, 1fr)",
-              },
-            })}
-          >
-            <Card>
-              <CardHeader
-                title="Consommation de jetons"
-                sub="Sur les 30 derniers jours"
-              >
-                <Button size="sm">Voir les factures</Button>
-                {(!isInternal || selectedCompany) && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() =>
-                      isInternal ? setIsAdjustModalOpen(true) : null
-                    }
-                  >
-                    {isInternal ? (
-                      <>
-                        <Plus />
-                        Ajuster le solde
-                      </>
-                    ) : (
-                      "Acheter des jetons"
-                    )}
-                  </Button>
-                )}
-              </CardHeader>
-              <CardBody>
-                <div className={css({ display: "grid", gap: "1.5", mb: "4" })}>
-                  <span className={text.kpi}>
-                    {balance?.toLocaleString("fr-FR")}
-                  </span>
-                  <span className={text.muted}>Jetons disponibles</span>
-                </div>
-                <BillingUsageChart data={stats} />
-              </CardBody>
-            </Card>
-            <div className={css({ display: "grid", gap: "4" })}>
-              <Card>
-                <CardHeader title="Plan de licence">
-                  <Badge tone="success" dot>
-                    Actif
-                  </Badge>
-                </CardHeader>
-                <CardBody className={css({ display: "grid", gap: "3" })}>
-                  <div>
-                    <p className={css({ fontWeight: "500" })}>Premium Pro</p>
-                    <p className={text.muted}>
-                      Renouvellement automatique le 24 mai 2026.
-                    </p>
-                  </div>
-                  <Button block>Changer de plan</Button>
-                </CardBody>
-              </Card>
-              <Card>
-                <CardHeader title="Moyen de paiement" />
-                <CardBody
-                  className={css({
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "3",
-                  })}
+          <Card>
+            <CardHeader
+              title="Consommation de jetons"
+              sub="Sur les 30 derniers jours"
+            >
+              <Button size="sm">Voir les factures</Button>
+              {(!isInternal || selectedCompany) && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() =>
+                    isInternal ? setIsAdjustModalOpen(true) : null
+                  }
                 >
-                  <Badge tone="outline">Visa</Badge>
-                  <span className={text.mono}>•••• 4242</span>
-                  <span className={`${text.help} ${css({ ml: "auto" })}`}>
-                    Expire 04/28
-                  </span>
-                </CardBody>
-              </Card>
-            </div>
-          </div>
+                  {isInternal ? (
+                    <>
+                      <Plus />
+                      Ajuster le solde
+                    </>
+                  ) : (
+                    "Acheter des jetons"
+                  )}
+                </Button>
+              )}
+            </CardHeader>
+            <CardBody>
+              <div className={css({ display: "grid", gap: "1.5", mb: "4" })}>
+                <span className={text.kpi}>
+                  {balance?.toLocaleString("fr-FR")}
+                </span>
+                <span className={text.muted}>Jetons disponibles</span>
+              </div>
+              <BillingUsageChart data={stats} />
+            </CardBody>
+          </Card>
           <Card>
             <CardHeader title="Historique des jetons" />
             {billingError ? (
