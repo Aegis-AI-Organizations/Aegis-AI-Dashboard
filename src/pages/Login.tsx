@@ -145,6 +145,7 @@ export const Login: React.FC = () => {
           Pas encore de compte ?{" "}
           <Link
             to="/register"
+            state={fromLocation ? { from: fromLocation } : undefined}
             className={css({
               color: "fg",
               fontWeight: "semibold",

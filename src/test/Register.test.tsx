@@ -117,6 +117,57 @@ describe("Register Page", () => {
     });
   });
 
+  it("navigates back to the preserved invitation link instead of the dashboard", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { access_token: "new-access-token" },
+    });
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: {
+        id: "u-1",
+        email: "ada@example.com",
+        name: "Ada Lovelace",
+        workspace_id: "ws-1",
+        role: "viewer",
+      },
+    });
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: "/register",
+            state: {
+              from: {
+                pathname: "/workspace-invitation",
+                search: "?token=abc123",
+              },
+            },
+          },
+        ]}
+      >
+        <Register />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Nom"), {
+      target: { value: "Ada Lovelace" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ada@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Mot de passe"), {
+      target: { value: "Str0ng!Pass" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Créer mon compte" }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/workspace-invitation?token=abc123",
+        { replace: true },
+      );
+    });
+  });
+
   it("shows an error when the email is already registered", async () => {
     vi.mocked(api.post).mockRejectedValueOnce({ response: { status: 409 } });
 
