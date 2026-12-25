@@ -6,7 +6,6 @@ import {
   Camera,
   CheckCircle2,
   Copy,
-  CreditCard,
   Trash2,
 } from "lucide-react";
 import { css, cx } from "styled-system/css";
@@ -35,7 +34,7 @@ import { ProfileCircle } from "../components/ui/ProfileCircle";
 import { PasswordPromptModal } from "../components/ui/PasswordPromptModal";
 import { RoleBadge } from "../components/ui/RoleBadge";
 
-type SettingsTab = "profil" | "securite" | "notifications" | "facturation";
+type SettingsTab = "profil" | "securite" | "notifications";
 
 const getApiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { error?: unknown } } })
@@ -52,7 +51,6 @@ const tabs: { id: SettingsTab; label: string }[] = [
   { id: "profil", label: "Profil" },
   { id: "securite", label: "Sécurité" },
   { id: "notifications", label: "Notifications" },
-  { id: "facturation", label: "Facturation" },
 ];
 
 const Feedback: React.FC<{ message: Message | null }> = ({ message }) => (
@@ -537,12 +535,9 @@ export const Settings: React.FC = () => {
         </Card>
       )}
 
-      {(activeTab === "notifications" || activeTab === "facturation") && (
+      {activeTab === "notifications" && (
         <Card>
-          <EmptyState
-            icon={activeTab === "notifications" ? Bell : CreditCard}
-            title="Bientôt Disponible"
-          >
+          <EmptyState icon={Bell} title="Bientôt Disponible">
             Cette section est en cours de développement.
           </EmptyState>
         </Card>

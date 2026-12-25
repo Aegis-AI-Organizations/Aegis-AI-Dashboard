@@ -88,9 +88,8 @@ describe("Settings Page", () => {
     fireEvent.click(screen.getByText("Notifications"));
     expect(screen.getByText("Bientôt Disponible")).toBeInTheDocument();
 
-    // Switch to Billing
-    fireEvent.click(screen.getByText("Facturation"));
-    expect(screen.getByText("Bientôt Disponible")).toBeInTheDocument();
+    // Billing now only lives on the dedicated /billing page, not as a tab here
+    expect(screen.queryByText("Facturation")).not.toBeInTheDocument();
   });
 
   it("handles name update successfully", async () => {
