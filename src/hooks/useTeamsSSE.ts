@@ -20,7 +20,7 @@ export const useTeamsSSE = (onUpdate: () => void) => {
       sseUrl.searchParams.append("token", token);
     }
 
-    console.log(`🔌 Listening to team updates stream: ${sseUrl.toString()}`);
+    console.log("🔌 Listening to team updates stream");
     const eventSource = new EventSource(sseUrl.toString());
 
     eventSource.onmessage = (event) => {
