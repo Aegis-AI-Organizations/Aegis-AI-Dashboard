@@ -456,7 +456,9 @@ describe("Agents Page", () => {
 
     // The hook fills in the label from an effect, one render after the token
     // appears, so wait for it rather than asserting synchronously.
-    expect(await screen.findByText(/Expire dans (20:00|19:5\d)/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Expire dans (20:00|19:5\d)/),
+    ).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(20 * 60 * 1000);
