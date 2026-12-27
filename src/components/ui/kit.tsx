@@ -637,9 +637,11 @@ interface OverlayProps {
   description?: React.ReactNode;
   children?: React.ReactNode;
   footer?: React.ReactNode;
-  /** Dialog: sm 460px, md 600px, lg 820px. Drawer: sm/md 580px, lg 760px. */
-  size?: "sm" | "md" | "lg";
+  /** Dialog: sm 460px, md 600px, lg 820px, full 100vw/100dvh. Drawer: sm/md 580px, lg 760px. */
+  size?: "sm" | "md" | "lg" | "full";
   closeLabel?: string;
+  /** size:"full" only: suppress the built-in floating close button, for callers that render their own close action inline in a custom layout instead. */
+  hideCloseButton?: boolean;
   /** false: a click outside does not close it and Escape is ignored (one-time secrets). */
   dismissible?: boolean;
 }
@@ -654,6 +656,7 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
   footer,
   size = "sm",
   closeLabel = "Fermer",
+  hideCloseButton = false,
   dismissible = true,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -671,10 +674,18 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
           zIndex: "100",
           display: "flex",
           bg: "scrim",
-          animation: "fadeIn",
+          // size:"full" panels are already fully opaque and cover the
+          // viewport, so fading this backdrop in just lets the page behind
+          // flash through for a moment as it (and the panel's own popIn)
+          // animate from transparent — skip it for a seamless takeover.
+          animation: kind === "dialog" && size === "full" ? "none" : "fadeIn",
         }),
         kind === "dialog"
-          ? css({ alignItems: "center", justifyContent: "center", p: "4" })
+          ? css({
+              alignItems: "center",
+              justifyContent: "center",
+              p: size === "full" ? "0" : "4",
+            })
           : css({ justifyContent: "flex-end", p: "2" }),
       )}
     >
@@ -701,61 +712,110 @@ const Overlay: React.FC<OverlayProps & { kind: "dialog" | "drawer" }> = ({
             color: "fg",
           }),
           kind === "dialog"
-            ? css({ maxH: "calc(100dvh - 32px)", animation: "popIn" })
+            ? css({
+                maxH: "calc(100dvh - 32px)",
+                animation: size === "full" ? "none" : "popIn",
+              })
             : css({ h: "full", animation: "drawerIn" }),
           kind === "dialog" && size === "sm" && css({ maxW: "460px" }),
           kind === "dialog" && size === "md" && css({ maxW: "600px" }),
           kind === "dialog" && size === "lg" && css({ maxW: "820px" }),
+          kind === "dialog" &&
+            size === "full" &&
+            css({
+              w: "100vw",
+              h: "100dvh",
+              maxW: "100vw",
+              maxH: "100dvh",
+              borderRadius: "0",
+              border: "none",
+            }),
           kind === "drawer" && size !== "lg" && css({ maxW: "580px" }),
           kind === "drawer" && size === "lg" && css({ maxW: "760px" }),
+          kind === "dialog" && size === "full" && css({ position: "relative" }),
         )}
       >
-        <div
-          className={css({
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "3",
-            px: "5",
-            pt: "4",
-            pb: "3",
-          })}
-        >
-          <div
-            className={css({ display: "grid", gap: "1", mr: "auto", minW: 0 })}
-          >
-            <h2 id={`${id}-title`} className={text.card}>
+        {kind === "dialog" && size === "full" ? (
+          <>
+            <h2 id={`${id}-title`} className={css({ srOnly: true })}>
               {title}
             </h2>
-            {description && (
-              <div id={`${id}-desc`} className={text.muted}>
-                {description}
-              </div>
+            {!hideCloseButton && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onClose}
+                className={css({
+                  position: "absolute",
+                  top: "4",
+                  right: "4",
+                  zIndex: "1",
+                  bg: "oklch(0% 0 0 / 0.5)",
+                  backdropFilter: "blur(8px)",
+                  borderColor: "oklch(100% 0 0 / 0.2)",
+                })}
+              >
+                {closeLabel}
+              </Button>
             )}
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon
-            aria-label={closeLabel}
-            onClick={onClose}
-          >
-            <X />
-          </Button>
-        </div>
-        {children && (
+          </>
+        ) : (
           <div
             className={css({
-              flex: "1",
-              minH: "0",
-              overflowY: "auto",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "3",
               px: "5",
-              pt: "1",
-              pb: "5",
-              display: "grid",
-              gridTemplateColumns: "minmax(0, 1fr)",
-              alignContent: "start",
-              gap: "4",
+              pt: "4",
+              pb: "3",
             })}
+          >
+            <div
+              className={css({
+                display: "grid",
+                gap: "1",
+                mr: "auto",
+                minW: 0,
+              })}
+            >
+              <h2 id={`${id}-title`} className={text.card}>
+                {title}
+              </h2>
+              {description && (
+                <div id={`${id}-desc`} className={text.muted}>
+                  {description}
+                </div>
+              )}
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon
+              aria-label={closeLabel}
+              onClick={onClose}
+            >
+              <X />
+            </Button>
+          </div>
+        )}
+        {children && (
+          <div
+            className={
+              kind === "dialog" && size === "full"
+                ? css({ flex: "1", minH: "0" })
+                : css({
+                    flex: "1",
+                    minH: "0",
+                    overflowY: "auto",
+                    px: "5",
+                    pt: "1",
+                    pb: "5",
+                    display: "grid",
+                    gridTemplateColumns: "minmax(0, 1fr)",
+                    alignContent: "start",
+                    gap: "4",
+                  })
+            }
           >
             {children}
           </div>

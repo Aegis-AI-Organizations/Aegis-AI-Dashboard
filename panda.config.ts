@@ -33,6 +33,14 @@ export default defineConfig({
           "0%": { boxShadow: "0 0 0 0 oklch(58% 0.15 142 / 0.5)" },
           "80%, 100%": { boxShadow: "0 0 0 6px oklch(58% 0.15 142 / 0)" },
         },
+        slideFadeIn: {
+          from: { opacity: "0", transform: "translateY(10px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        growWidth: {
+          from: { width: "0%" },
+          to: { width: "100%" },
+        },
       },
     },
   },

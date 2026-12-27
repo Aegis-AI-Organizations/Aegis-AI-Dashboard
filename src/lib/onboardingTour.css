@@ -1,0 +1,85 @@
+/*
+ * driver.js ships a light-only theme (driver.css). These overrides mirror
+ * the dark palette from theme/tokens.ts (panel/fg/muted/line2/accent) since
+ * driver.js's popover isn't a Panda CSS component and can't consume those
+ * tokens directly.
+ */
+
+.driver-popover {
+  background-color: oklch(10% 0.027 256);
+  color: oklch(94% 0.008 250);
+  border: 1px solid oklch(94% 0.008 250 / 0.12);
+  border-radius: 12px;
+  box-shadow: 0 40px 100px -20px oklch(0% 0 0 / 0.85);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.driver-popover-title {
+  color: oklch(94% 0.008 250);
+}
+
+.driver-popover-description {
+  color: oklch(64% 0.02 255);
+}
+
+.driver-popover-close-btn {
+  color: oklch(54% 0.02 255);
+}
+
+.driver-popover-close-btn:hover,
+.driver-popover-close-btn:focus-visible {
+  color: oklch(94% 0.008 250);
+}
+
+.driver-popover-progress-text {
+  color: oklch(64% 0.02 255);
+}
+
+.driver-popover-footer-btn {
+  background-color: oklch(16.5% 0 0);
+  border: 1px solid oklch(94% 0.008 250 / 0.12);
+  color: oklch(94% 0.008 250);
+  border-radius: 9px;
+}
+
+.driver-popover-footer-btn:hover,
+.driver-popover-footer-btn:focus-visible {
+  background-color: oklch(94% 0.008 250 / 0.07);
+}
+
+.driver-popover-footer .driver-popover-btn-disabled {
+  opacity: 0.4;
+}
+
+/*
+ * Re-declared (not just border-color on the base rule) so the three
+ * transparent sides from driver.css's own arrow-side-* rules aren't
+ * clobbered by a single border-color override loaded after them.
+ */
+.driver-popover-arrow {
+  border-color: oklch(10% 0.027 256);
+}
+
+.driver-popover-arrow-side-left {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+
+.driver-popover-arrow-side-right {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.driver-popover-arrow-side-top {
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.driver-popover-arrow-side-bottom {
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}

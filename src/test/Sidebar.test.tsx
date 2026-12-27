@@ -83,7 +83,23 @@ describe("Sidebar Component", () => {
     expect(
       screen.getByRole("link", { name: "Facturation" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Espace" })).toBeInTheDocument();
+  });
+
+  it("keeps Paramètres and Espace out of the sidebar (reachable via the user menu instead)", () => {
+    useAuthStore.getState().setAuth("token", { role: "owner" } as any);
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.queryByRole("link", { name: "Paramètres" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Espace" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows billing to billing staff", () => {

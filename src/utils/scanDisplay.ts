@@ -1,6 +1,7 @@
 import type { ScanStatusResponse } from "../types/scan";
 
 const topologyPrefix = "topology:";
+const minioPrefix = "minio:";
 
 export const formatScanTargetName = (
   scan: Pick<ScanStatusResponse, "target_image" | "target_label">,
@@ -10,6 +11,13 @@ export const formatScanTargetName = (
 
   const targetImage = scan.target_image?.trim();
   if (!targetImage) return "Cible inconnue";
+
+  // Scans created outside the "Image personnalisée" form (e.g. the infra
+  // reference-scenario script) can point directly at a MinIO object key
+  // with no target_label, so there is no real image name to recover here.
+  if (targetImage.toLowerCase().startsWith(minioPrefix)) {
+    return "Analyse d'image personnalisée";
+  }
 
   if (!targetImage.toLowerCase().startsWith(topologyPrefix)) {
     return targetImage;
