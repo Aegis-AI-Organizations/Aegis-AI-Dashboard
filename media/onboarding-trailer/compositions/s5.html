@@ -1,0 +1,130 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      font-weight: 600;
+      src: url("assets/fonts/space-grotesk-600.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #s5-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      color: oklch(94% 0.008 250);
+    }
+    #s5-logo {
+      width: 190px;
+      height: 190px;
+      object-fit: contain;
+    }
+    #s5-title {
+      font-size: 112px;
+      line-height: 1.05;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      text-align: center;
+    }
+    #s5-title .line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+    }
+    #s5-title .line > span {
+      display: inline-block;
+    }
+    #s5-title .accent {
+      color: oklch(72% 0.16 270);
+    }
+    #s5-btn-wrap {
+      position: relative;
+      margin-top: 10px;
+    }
+    #s5-btn-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      border: 2px solid oklch(72% 0.16 270);
+    }
+    #s5-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 28px 56px;
+      border-radius: 18px;
+      background: oklch(50% 0.27 270);
+      font-family: "Inter", sans-serif;
+      font-size: 40px;
+      font-weight: 600;
+      color: #fff;
+    }
+    #s5-btn svg {
+      width: 36px;
+      height: 36px;
+    }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1920" data-height="1080">
+    <div id="s5-content" class="clip" data-start="0" data-duration="3.2" data-track-index="0">
+      <img id="s5-logo" src="assets/logo.png" alt="Aegis AI" />
+      <h2 id="s5-title">
+        <span class="line"><span>Bienvenue sur</span></span>
+        <span class="line"><span class="accent">Aegis AI.</span></span>
+      </h2>
+      <div id="s5-btn-wrap">
+        <div id="s5-btn-halo"></div>
+        <div id="s5-btn">
+          Commencer
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s5-logo",
+      { scale: 0.6, opacity: 0, filter: "blur(12px)" },
+      { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.8, ease: "expo.out" },
+      0.05,
+    );
+    tl.fromTo(
+      "#s5-title .line > span",
+      { yPercent: 110 },
+      { yPercent: 0, duration: 0.75, ease: "expo.out", stagger: 0.12 },
+      0.25,
+    );
+    tl.fromTo(
+      "#s5-btn",
+      { opacity: 0, y: 26, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.5)" },
+      0.8,
+    );
+    // Halo pulses out of the button twice, held until the end.
+    tl.set("#s5-btn-halo", { opacity: 0 }, 0);
+    tl.fromTo(
+      "#s5-btn-halo",
+      { scale: 1, opacity: 0.9 },
+      { scale: 1.28, opacity: 0, duration: 0.7, ease: "power2.out", immediateRender: false },
+      1.4,
+    );
+    tl.fromTo(
+      "#s5-btn-halo",
+      { scale: 1, opacity: 0.9 },
+      { scale: 1.28, opacity: 0, duration: 0.7, ease: "power2.out", immediateRender: false },
+      2.1,
+    );
+
+    window.__timelines["s5"] = tl;
+  </script>
+</template>

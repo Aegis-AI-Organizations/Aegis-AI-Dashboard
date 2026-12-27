@@ -1,0 +1,233 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      font-weight: 600;
+      src: url("assets/fonts/space-grotesk-600.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #s2-content {
+      position: absolute;
+      inset: 0;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      color: oklch(94% 0.008 250);
+    }
+    #s2-text {
+      position: absolute;
+      left: 160px;
+      top: 0;
+      width: 880px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+    }
+    #s2-num {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: oklch(72% 0.16 270);
+    }
+    #s2-title {
+      font-size: 120px;
+      line-height: 1.02;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+    }
+    #s2-title .line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+    }
+    #s2-title .line > span {
+      display: inline-block;
+    }
+    #s2-title .accent {
+      color: oklch(72% 0.16 270);
+    }
+    #s2-sub {
+      font-family: "Inter", sans-serif;
+      font-size: 38px;
+      line-height: 1.35;
+      color: oklch(64% 0.02 255);
+      max-width: 760px;
+    }
+    #s2-visual {
+      position: absolute;
+      left: 1040px;
+      top: 190px;
+      width: 700px;
+      height: 700px;
+    }
+    #s2-visual svg {
+      width: 700px;
+      height: 700px;
+      overflow: visible;
+    }
+    .s2-link {
+      stroke: oklch(72% 0.16 270 / 0.55);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-dasharray: 100 120;
+      stroke-dashoffset: 110;
+    }
+    .s2-node-ring {
+      fill: oklch(10% 0.027 256);
+      stroke: oklch(94% 0.008 250 / 0.28);
+      stroke-width: 2;
+    }
+    .s2-node-bar {
+      fill: none;
+      stroke: oklch(80% 0.014 252);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+    .s2-dot {
+      fill: oklch(72% 0.16 270);
+    }
+    .s2-ok {
+      fill: oklch(76% 0.13 142);
+    }
+    #s2-hub-ring {
+      fill: none;
+      stroke: oklch(72% 0.16 270);
+      stroke-width: 2.5;
+    }
+    #s2-hub {
+      fill: oklch(50% 0.27 270);
+    }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-content" class="clip" data-start="0" data-duration="3" data-track-index="0">
+      <div id="s2-text">
+        <div id="s2-num">01 — AGENTS</div>
+        <h2 id="s2-title">
+          <span class="line"><span>Déployez des</span></span>
+          <span class="line"><span class="accent">agents.</span></span>
+        </h2>
+        <p id="s2-sub">Une commande suffit. Votre infrastructure est cartographiée.</p>
+      </div>
+      <div id="s2-visual">
+        <svg viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg">
+          <!-- links hub -> nodes -->
+          <path class="s2-link" id="s2-l1" pathLength="100" d="M350 350 L350 100" />
+          <path class="s2-link" id="s2-l2" pathLength="100" d="M350 350 L566.5 225" />
+          <path class="s2-link" id="s2-l3" pathLength="100" d="M350 350 L566.5 475" />
+          <path class="s2-link" id="s2-l4" pathLength="100" d="M350 350 L350 600" />
+          <path class="s2-link" id="s2-l5" pathLength="100" d="M350 350 L133.5 475" />
+          <path class="s2-link" id="s2-l6" pathLength="100" d="M350 350 L133.5 225" />
+
+          <!-- hub -->
+          <circle id="s2-hub-ring" cx="350" cy="350" r="62" />
+          <circle id="s2-hub" cx="350" cy="350" r="46" />
+
+          <!-- nodes -->
+          <g class="s2-node" id="s2-n1">
+            <circle class="s2-node-ring" cx="350" cy="100" r="40" />
+            <path class="s2-node-bar" d="M335 91 H365 M335 109 H365" />
+            <circle class="s2-ok" cx="387" cy="68" r="9" />
+          </g>
+          <g class="s2-node" id="s2-n2">
+            <circle class="s2-node-ring" cx="566.5" cy="225" r="40" />
+            <path class="s2-node-bar" d="M551.500 216 H581.500 M551.500 234 H581.500" />
+            <circle class="s2-ok" cx="603.500" cy="193" r="9" />
+          </g>
+          <g class="s2-node" id="s2-n3">
+            <circle class="s2-node-ring" cx="566.5" cy="475" r="40" />
+            <path class="s2-node-bar" d="M551.500 466 H581.500 M551.500 484 H581.500" />
+            <circle class="s2-ok" cx="603.500" cy="443" r="9" />
+          </g>
+          <g class="s2-node" id="s2-n4">
+            <circle class="s2-node-ring" cx="350" cy="600" r="40" />
+            <path class="s2-node-bar" d="M335 591 H365 M335 609 H365" />
+            <circle class="s2-ok" cx="387" cy="568" r="9" />
+          </g>
+          <g class="s2-node" id="s2-n5">
+            <circle class="s2-node-ring" cx="133.5" cy="475" r="40" />
+            <path class="s2-node-bar" d="M118.500 466 H148.500 M118.500 484 H148.500" />
+            <circle class="s2-ok" cx="170.500" cy="443" r="9" />
+          </g>
+          <g class="s2-node" id="s2-n6">
+            <circle class="s2-node-ring" cx="133.5" cy="225" r="40" />
+            <path class="s2-node-bar" d="M118.500 216 H148.500 M118.500 234 H148.500" />
+            <circle class="s2-ok" cx="170.500" cy="193" r="9" />
+          </g>
+
+          <!-- data pulses travelling node -> hub -->
+          <circle class="s2-dot" id="s2-p1" r="7" cx="350" cy="100" opacity="0" />
+          <circle class="s2-dot" id="s2-p2" r="7" cx="566.5" cy="225" opacity="0" />
+          <circle class="s2-dot" id="s2-p3" r="7" cx="566.5" cy="475" opacity="0" />
+          <circle class="s2-dot" id="s2-p4" r="7" cx="350" cy="600" opacity="0" />
+          <circle class="s2-dot" id="s2-p5" r="7" cx="133.5" cy="475" opacity="0" />
+          <circle class="s2-dot" id="s2-p6" r="7" cx="133.5" cy="225" opacity="0" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Text
+    tl.fromTo("#s2-num", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: "power4.out" }, 0.1);
+    tl.fromTo(
+      "#s2-title .line > span",
+      { yPercent: 110 },
+      { yPercent: 0, duration: 0.75, ease: "expo.out", stagger: 0.12 },
+      0.2,
+    );
+    tl.fromTo("#s2-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power4.out" }, 0.55);
+
+    // Hub, then links draw out, nodes pop, pulses flow in.
+    tl.fromTo(
+      ["#s2-hub", "#s2-hub-ring"],
+      { scale: 0, svgOrigin: "350 350" },
+      { scale: 1, svgOrigin: "350 350", duration: 0.7, ease: "back.out(1.6)" },
+      0.3,
+    );
+    tl.fromTo(
+      "#s2-hub-ring",
+      { opacity: 0.9 },
+      { opacity: 0.2, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: 1 },
+      1.0,
+    );
+    const nodes = [
+      { link: "#s2-l1", node: "#s2-n1", pulse: "#s2-p1", from: [350, 100] },
+      { link: "#s2-l2", node: "#s2-n2", pulse: "#s2-p2", from: [566.5, 225] },
+      { link: "#s2-l3", node: "#s2-n3", pulse: "#s2-p3", from: [566.5, 475] },
+      { link: "#s2-l4", node: "#s2-n4", pulse: "#s2-p4", from: [350, 600] },
+      { link: "#s2-l5", node: "#s2-n5", pulse: "#s2-p5", from: [133.5, 475] },
+      { link: "#s2-l6", node: "#s2-n6", pulse: "#s2-p6", from: [133.5, 225] },
+    ];
+    nodes.forEach((n, i) => {
+      const at = 0.55 + i * 0.12;
+      tl.to(n.link, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", autoRound: false }, at);
+      tl.fromTo(
+        n.node,
+        { scale: 0, opacity: 0, svgOrigin: `${n.from[0]} ${n.from[1]}` },
+        { scale: 1, opacity: 1, svgOrigin: `${n.from[0]} ${n.from[1]}`, duration: 0.5, ease: "back.out(1.8)" },
+        at + 0.25,
+      );
+      tl.set(n.pulse, { opacity: 1 }, 1.5 + i * 0.1);
+      tl.fromTo(
+        n.pulse,
+        { attr: { cx: n.from[0], cy: n.from[1] } },
+        { attr: { cx: 350, cy: 350 }, duration: 0.7, ease: "power2.inOut" },
+        1.5 + i * 0.1,
+      );
+      tl.to(n.pulse, { opacity: 0, duration: 0.12 }, 2.12 + i * 0.1);
+    });
+
+    // Exit
+    tl.to(
+      ["#s2-text", "#s2-visual"],
+      { opacity: 0, y: -30, filter: "blur(10px)", duration: 0.35, ease: "power2.in" },
+      2.6,
+    );
+
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

@@ -1,0 +1,122 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      font-weight: 600;
+      src: url("assets/fonts/space-grotesk-600.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #s1-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      color: oklch(94% 0.008 250);
+    }
+    #s1-stage {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #s1-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid oklch(72% 0.16 270);
+    }
+    #s1-logo {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+    }
+    #s1-wordmark {
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: oklch(80% 0.014 252);
+    }
+    #s1-headline {
+      display: flex;
+      gap: 26px;
+      font-size: 104px;
+      line-height: 1.05;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .s1-word {
+      display: inline-block;
+    }
+    #s1-headline .accent {
+      color: oklch(72% 0.16 270);
+    }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <div id="s1-content" class="clip" data-start="0" data-duration="2.8" data-track-index="0">
+      <div id="s1-stage">
+        <div id="s1-ring"></div>
+        <img id="s1-logo" src="assets/logo.png" alt="Aegis AI" />
+      </div>
+      <div id="s1-wordmark">AEGIS AI</div>
+      <div id="s1-headline">
+        <span class="s1-word">Votre</span>
+        <span class="s1-word">copilote</span>
+        <span class="s1-word accent">cybersécurité.</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s1-logo",
+      { scale: 0.55, opacity: 0, filter: "blur(14px)" },
+      { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "expo.out" },
+      0.1,
+    );
+    tl.fromTo(
+      "#s1-ring",
+      { scale: 0.85, opacity: 0.7 },
+      { scale: 2.6, opacity: 0, duration: 1.3, ease: "power2.out" },
+      0.35,
+    );
+    tl.fromTo(
+      "#s1-wordmark",
+      { opacity: 0, scaleX: 1.18 },
+      { opacity: 1, scaleX: 1, duration: 0.9, ease: "power4.out" },
+      0.55,
+    );
+    tl.fromTo(
+      ".s1-word",
+      { yPercent: 60, opacity: 0, filter: "blur(10px)" },
+      {
+        yPercent: 0,
+        opacity: 1,
+        filter: "blur(0px)",
+        duration: 0.7,
+        ease: "power4.out",
+        stagger: 0.14,
+      },
+      0.95,
+    );
+    // Exit: everything lifts away just before the slot ends.
+    tl.to(
+      ["#s1-stage", "#s1-wordmark", "#s1-headline"],
+      { yPercent: -18, opacity: 0, filter: "blur(10px)", duration: 0.35, ease: "power2.in" },
+      2.4,
+    );
+
+    window.__timelines["s1"] = tl;
+  </script>
+</template>
