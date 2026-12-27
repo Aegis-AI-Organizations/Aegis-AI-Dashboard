@@ -34,6 +34,7 @@ import {
   PageHeader,
   SkeletonRows,
   Table,
+  Tabs,
   text,
 } from "../components/ui/kit";
 
@@ -83,7 +84,7 @@ const DEPLOY_METHODS: Array<{
     name: "Linux",
     sub: "Linux Systemd",
     description:
-      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
+      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent.",
     cmd: (token) =>
       `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
   },
@@ -92,7 +93,7 @@ const DEPLOY_METHODS: Array<{
     name: "Docker",
     sub: "Conteneur Docker",
     description:
-      "Lancez la commande suivante sur un hôte équipé de Docker pour démarrer l'agent en conteneur. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
+      "Lancez la commande suivante sur un hôte équipé de Docker pour démarrer l'agent en conteneur.",
     cmd: (token) =>
       `docker run -d --read-only --cap-drop=ALL -e DEPLOYMENT_TOKEN="${token}" -e AGENT_SECRET_FILE_OVERRIDE=/var/lib/aegis-agent/agent_secret.json --mount type=volume,src=aegis-agent-state,dst=/var/lib/aegis-agent --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock,readonly ghcr.io/aegis-ai-organizations/aegis-ai-agent:latest`,
   },
@@ -101,7 +102,7 @@ const DEPLOY_METHODS: Array<{
     name: "Kubernetes",
     sub: "Chart Helm",
     description:
-      "Installez un DaemonSet sur chaque nœud du cluster avec Helm, depuis le dépôt Aegis-AI-Agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
+      "Installez un DaemonSet sur chaque nœud du cluster avec Helm, depuis le dépôt Aegis-AI-Agent.",
     cmd: (token) =>
       `helm install aegis-agent ./Aegis-AI-Agent/chart --set-string token="${token}"`,
   },
@@ -434,22 +435,17 @@ export const Agents: React.FC = () => {
                 flex: "1",
               })}
             >
-              <div className={css({ display: "flex", gap: "2" })}>
-                {DEPLOY_METHODS.map((method) => (
-                  <Button
-                    key={method.id}
-                    variant={method.id === deployMethod ? "secondary" : "ghost"}
-                    size="sm"
-                    aria-pressed={method.id === deployMethod}
-                    onClick={() => {
-                      setDeployMethod(method.id);
-                      setOwnerTokenMessage(null);
-                    }}
-                  >
-                    {method.name}
-                  </Button>
-                ))}
-              </div>
+              <Tabs
+                items={DEPLOY_METHODS.map((method) => ({
+                  id: method.id,
+                  label: method.name,
+                }))}
+                value={deployMethod}
+                onChange={(id) => {
+                  setDeployMethod(id);
+                  setOwnerTokenMessage(null);
+                }}
+              />
               <p className={text.muted}>{activeDeployMethod.description}</p>
               {rotatedOwnerToken ? (
                 <>
@@ -496,12 +492,19 @@ export const Agents: React.FC = () => {
                 </>
               ) : (
                 <Note tone="warn" icon={AlertCircle}>
-                  Aucun token n'a encore été généré dans cette session : par
-                  sécurité, il n'est affiché qu'une seule fois, reste valable 20
-                  minutes et ne peut pas être relu ensuite. Générez-en un pour
-                  obtenir votre commande d'installation. Les agents déjà
-                  déployés ne sont pas affectés par l'expiration, la rotation ou
-                  la révocation d'un token.
+                  <div className={css({ display: "grid", gap: "1.5" })}>
+                    <p>
+                      Aucun token n'a encore été généré dans cette session.
+                      Générez-en un pour obtenir votre commande
+                      d'installation.
+                    </p>
+                    <p className={text.help}>
+                      Par sécurité, il n'est affiché qu'une seule fois, reste
+                      valable 20 minutes et ne peut pas être relu ensuite. Les
+                      agents déjà déployés ne sont pas affectés par
+                      l'expiration, la rotation ou la révocation d'un token.
+                    </p>
+                  </div>
                 </Note>
               )}
               <div

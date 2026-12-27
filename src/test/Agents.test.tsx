@@ -215,7 +215,7 @@ describe("Agents Page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
     await screen.findByText("ag_owner-token");
 
-    fireEvent.click(screen.getByRole("button", { name: "Docker" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Docker" }));
     fireEvent.click(
       screen.getByRole("button", { name: /Copier la commande/i }),
     );
@@ -225,7 +225,7 @@ describe("Agents Page", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Kubernetes" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Kubernetes" }));
     fireEvent.click(
       screen.getByRole("button", { name: /Copier la commande/i }),
     );
