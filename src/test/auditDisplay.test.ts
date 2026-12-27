@@ -46,7 +46,7 @@ describe("formatAuditDate", () => {
 
 describe("auditActionLabel", () => {
   it("translates known actions", () => {
-    expect(auditActionLabel("ONBOARD_COMPANY")).toBe("Entreprise ajoutée");
+    expect(auditActionLabel("ONBOARD_COMPANY")).toBe("Espace ajouté");
     expect(auditActionLabel("UPDATE_USER_ROLE")).toBe("Rôle modifié");
   });
 
