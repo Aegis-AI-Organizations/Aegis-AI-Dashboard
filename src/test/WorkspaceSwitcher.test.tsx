@@ -114,7 +114,7 @@ describe("WorkspaceSwitcher", () => {
     fireEvent.click(screen.getByRole("button", { name: /Perso/ }));
     fireEvent.click(screen.getByRole("button", { name: "Gérer les espaces" }));
 
-    expect(navigate).toHaveBeenCalledWith("/company-settings");
+    expect(navigate).toHaveBeenCalledWith("/workspace");
   });
 
   it("does not offer workspace management to non-owners", () => {

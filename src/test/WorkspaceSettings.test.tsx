@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CompanySettings } from "../pages/CompanySettings";
+import { WorkspaceSettings } from "../pages/WorkspaceSettings";
 import { api } from "../api/Axios";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 
@@ -54,7 +54,7 @@ function mockWorkspaces(
   } as any);
 }
 
-describe("CompanySettings", () => {
+describe("WorkspaceSettings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(api.get).mockImplementation((url: string) => {
@@ -66,19 +66,20 @@ describe("CompanySettings", () => {
     mockWorkspaces([privateWorkspace]);
   });
 
-  it("loads the current company", async () => {
-    render(<CompanySettings />);
+  it("loads the current workspace name and no longer shows company fields", async () => {
+    render(<WorkspaceSettings />);
 
     expect(await screen.findByDisplayValue("Tenant Corp")).toBeInTheDocument();
-    expect(screen.getByText("owner@test.com")).toBeInTheDocument();
-    expect(screen.getByText("4")).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith("/companies/me");
+    expect(screen.queryByLabelText("Taille")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Secteur")).not.toBeInTheDocument();
+    expect(screen.queryByText("Synthèse")).not.toBeInTheDocument();
   });
 
-  it("creates a workspace from company settings", async () => {
+  it("creates a workspace from the workspace page", async () => {
     const createWorkspace = vi.fn().mockResolvedValue({});
     mockWorkspaces([privateWorkspace], { createWorkspace });
-    render(<CompanySettings />);
+    render(<WorkspaceSettings />);
 
     fireEvent.click(screen.getByRole("button", { name: "Nouvel espace" }));
     fireEvent.change(screen.getByLabelText("Nom de l'espace"), {
@@ -99,49 +100,32 @@ describe("CompanySettings", () => {
     );
   });
 
-  it("saves editable company fields", async () => {
+  it("saves the workspace name and keeps the stored company fields unchanged", async () => {
     vi.mocked(api.put).mockResolvedValueOnce({
-      data: {
-        ...company,
-        name: "Tenant Updated",
-        org_size: "ORGANIZATION_SIZE_51_200",
-        org_type: "ORGANIZATION_TYPE_FINANCIAL_SERVICES",
-      },
+      data: { ...company, name: "Tenant Updated" },
     });
 
-    render(<CompanySettings />);
+    render(<WorkspaceSettings />);
 
-    fireEvent.change(await screen.findByLabelText("Nom de l'entreprise"), {
+    fireEvent.change(await screen.findByLabelText("Nom"), {
       target: { value: "Tenant Updated" },
-    });
-    expect(screen.getByLabelText("Taille")).toHaveValue(
-      "ORGANIZATION_SIZE_11_50",
-    );
-    expect(screen.getByLabelText("Secteur")).toHaveValue(
-      "ORGANIZATION_TYPE_SOFTWARE_DEVELOPMENT",
-    );
-    fireEvent.change(screen.getByLabelText("Taille"), {
-      target: { value: "ORGANIZATION_SIZE_51_200" },
-    });
-    fireEvent.change(screen.getByLabelText("Secteur"), {
-      target: { value: "ORGANIZATION_TYPE_FINANCIAL_SERVICES" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Sauvegarder/i }));
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith("/companies/me", {
         name: "Tenant Updated",
-        org_size: "ORGANIZATION_SIZE_51_200",
-        org_type: "ORGANIZATION_TYPE_FINANCIAL_SERVICES",
+        org_size: "ORGANIZATION_SIZE_11_50",
+        org_type: "ORGANIZATION_TYPE_SOFTWARE_DEVELOPMENT",
       });
-      expect(screen.getByText("Entreprise mise à jour.")).toBeInTheDocument();
+      expect(screen.getByText("Espace mis à jour.")).toBeInTheDocument();
     });
   });
 
-  it("requires a company name before saving", async () => {
-    render(<CompanySettings />);
+  it("requires a workspace name before saving", async () => {
+    render(<WorkspaceSettings />);
 
-    fireEvent.change(await screen.findByLabelText("Nom de l'entreprise"), {
+    fireEvent.change(await screen.findByLabelText("Nom"), {
       target: { value: " " },
     });
     fireEvent.click(screen.getByRole("button", { name: /Sauvegarder/i }));
@@ -159,14 +143,16 @@ describe("CompanySettings", () => {
       data: { workspace: sharedWorkspace },
     });
 
-    render(<CompanySettings />);
+    render(<WorkspaceSettings />);
 
     expect(await screen.findByText("Privé")).toBeInTheDocument();
     const workspaceCard = screen
-      .getByRole("heading", { name: "Espace de travail" })
+      .getByRole("heading", { name: "Visibilité et membres" })
       .closest("section");
     expect(workspaceCard).not.toBe(
-      screen.getByRole("heading", { name: "Informations" }).closest("section"),
+      screen
+        .getByRole("heading", { name: "Nom de l'espace" })
+        .closest("section"),
     );
     expect(workspaceCard).toContainElement(
       screen.getByRole("button", { name: "Rendre l'espace partagé" }),
@@ -202,7 +188,7 @@ describe("CompanySettings", () => {
       data: { invitation_token: "aegis_ws_abc123" },
     });
 
-    render(<CompanySettings />);
+    render(<WorkspaceSettings />);
 
     expect(await screen.findByText("member@test.com")).toBeInTheDocument();
 
@@ -240,7 +226,7 @@ describe("CompanySettings", () => {
     });
     vi.mocked(api.delete).mockResolvedValueOnce({ data: { success: true } });
 
-    render(<CompanySettings />);
+    render(<WorkspaceSettings />);
 
     await screen.findByText("member@test.com");
 
@@ -277,7 +263,7 @@ describe("CompanySettings", () => {
       return Promise.reject(new Error(`unexpected GET ${url}`));
     });
 
-    render(<CompanySettings />);
+    render(<WorkspaceSettings />);
 
     await screen.findByText("member@test.com");
 
