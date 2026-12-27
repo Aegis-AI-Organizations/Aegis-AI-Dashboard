@@ -495,8 +495,7 @@ export const Agents: React.FC = () => {
                   <div className={css({ display: "grid", gap: "1.5" })}>
                     <p>
                       Aucun token n'a encore été généré dans cette session.
-                      Générez-en un pour obtenir votre commande
-                      d'installation.
+                      Générez-en un pour obtenir votre commande d'installation.
                     </p>
                     <p className={text.help}>
                       Par sécurité, il n'est affiché qu'une seule fois, reste
