@@ -1,0 +1,234 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Space Grotesk";
+      font-weight: 600;
+      src: url("assets/fonts/space-grotesk-600.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #s3-content {
+      position: absolute;
+      inset: 0;
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      color: oklch(94% 0.008 250);
+    }
+    #s3-text {
+      position: absolute;
+      left: 160px;
+      top: 0;
+      width: 880px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+    }
+    #s3-num {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: oklch(72% 0.16 270);
+    }
+    #s3-title {
+      font-size: 120px;
+      line-height: 1.02;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+    }
+    #s3-title .line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+    }
+    #s3-title .line > span {
+      display: inline-block;
+    }
+    #s3-title .accent {
+      color: oklch(72% 0.16 270);
+    }
+    #s3-sub {
+      font-family: "Inter", sans-serif;
+      font-size: 38px;
+      line-height: 1.35;
+      color: oklch(64% 0.02 255);
+      max-width: 760px;
+    }
+    #s3-visual {
+      position: absolute;
+      left: 1040px;
+      top: 190px;
+      width: 700px;
+      height: 700px;
+    }
+    #s3-visual svg {
+      width: 700px;
+      height: 700px;
+      overflow: visible;
+    }
+    .s3-ring {
+      fill: none;
+      stroke: oklch(94% 0.008 250 / 0.14);
+      stroke-width: 2;
+    }
+    .s3-axis {
+      stroke: oklch(94% 0.008 250 / 0.1);
+      stroke-width: 2;
+    }
+    #s3-edge {
+      stroke: oklch(72% 0.16 270);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+    .s3-blip {
+      stroke: none;
+    }
+    .s3-blip-ring {
+      fill: none;
+      stroke-width: 3;
+    }
+    #s3-chip {
+      position: absolute;
+      left: 0;
+      top: -64px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid oklch(94% 0.008 250 / 0.14);
+      background: oklch(13% 0.03 258);
+      font-family: "Inter", sans-serif;
+      font-size: 28px;
+      color: oklch(80% 0.014 252);
+    }
+    #s3-chip-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: oklch(72% 0.16 270);
+    }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <div id="s3-content" class="clip" data-start="0" data-duration="3" data-track-index="0">
+      <div id="s3-text">
+        <div id="s3-num">02 — PENTESTS</div>
+        <h2 id="s3-title">
+          <span class="line"><span>Lancez des</span></span>
+          <span class="line"><span class="accent">pentests.</span></span>
+        </h2>
+        <p id="s3-sub">En un clic, sans expertise technique requise.</p>
+      </div>
+      <div id="s3-visual">
+        <div id="s3-chip"><span id="s3-chip-dot"></span>Scan en cours</div>
+        <svg viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="s3-wedge-fill" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="oklch(50% 0.27 270)" stop-opacity="0" />
+              <stop offset="1" stop-color="oklch(56% 0.27 270)" stop-opacity="0.55" />
+            </linearGradient>
+          </defs>
+          <circle class="s3-ring" id="s3-r4" cx="350" cy="350" r="320" />
+          <circle class="s3-ring" id="s3-r3" cx="350" cy="350" r="240" />
+          <circle class="s3-ring" id="s3-r2" cx="350" cy="350" r="160" />
+          <circle class="s3-ring" id="s3-r1" cx="350" cy="350" r="80" />
+          <path class="s3-axis" d="M350 30 V670 M30 350 H670" />
+
+          <!-- sweep: wedge trailing the leading edge (pointing up at rotation 0) -->
+          <g id="s3-sweep">
+            <path d="M350 350 L350 30 A320 320 0 0 0 72.900 190 Z" fill="url(#s3-wedge-fill)" />
+            <line id="s3-edge" x1="350" y1="350" x2="350" y2="30" />
+          </g>
+
+          <circle id="s3-core" cx="350" cy="350" r="9" fill="oklch(72% 0.16 270)" />
+
+          <!-- findings revealed as the sweep passes -->
+          <circle class="s3-blip-ring" id="s3-br1" cx="495.5" cy="227.9" r="12" stroke="oklch(58% 0.18 25)" />
+          <circle class="s3-blip" id="s3-b1" cx="495.5" cy="227.9" r="12" fill="oklch(58% 0.18 25)" />
+          <circle class="s3-blip-ring" id="s3-br2" cx="541.5" cy="510.7" r="12" stroke="oklch(72% 0.17 65)" />
+          <circle class="s3-blip" id="s3-b2" cx="541.5" cy="510.7" r="12" fill="oklch(72% 0.17 65)" />
+          <circle class="s3-blip-ring" id="s3-br3" cx="275.4" cy="456.5" r="12" stroke="oklch(84% 0.14 95)" />
+          <circle class="s3-blip" id="s3-b3" cx="275.4" cy="456.5" r="12" fill="oklch(84% 0.14 95)" />
+          <circle class="s3-blip-ring" id="s3-br4" cx="152.7" cy="278.2" r="12" stroke="oklch(74% 0.09 230)" />
+          <circle class="s3-blip" id="s3-b4" cx="152.7" cy="278.2" r="12" fill="oklch(74% 0.09 230)" />
+          <circle class="s3-blip-ring" id="s3-br5" cx="215" cy="116.2" r="12" stroke="oklch(58% 0.18 25)" />
+          <circle class="s3-blip" id="s3-b5" cx="215" cy="116.2" r="12" fill="oklch(58% 0.18 25)" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Text
+    tl.fromTo("#s3-num", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: "power4.out" }, 0.1);
+    tl.fromTo(
+      "#s3-title .line > span",
+      { yPercent: 110 },
+      { yPercent: 0, duration: 0.75, ease: "expo.out", stagger: 0.12 },
+      0.2,
+    );
+    tl.fromTo("#s3-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power4.out" }, 0.55);
+
+    // Radar
+    tl.fromTo(
+      ["#s3-r1", "#s3-r2", "#s3-r3", "#s3-r4"],
+      { opacity: 0, scale: 0.7, svgOrigin: "350 350" },
+      { opacity: 1, scale: 1, svgOrigin: "350 350", duration: 0.7, ease: "power4.out", stagger: 0.08 },
+      0.2,
+    );
+    tl.fromTo("#s3-chip", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.5);
+    tl.fromTo(
+      "#s3-chip-dot",
+      { opacity: 1 },
+      { opacity: 0.25, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 4 },
+      0.6,
+    );
+    tl.fromTo("#s3-core", { scale: 0, svgOrigin: "350 350" }, { scale: 1, svgOrigin: "350 350", duration: 0.5, ease: "back.out(2)" }, 0.4);
+
+    // Sweep: 540 degrees clockwise, linear, from 0.5 to 2.7.
+    tl.fromTo(
+      "#s3-sweep",
+      { rotation: 0, svgOrigin: "350 350", opacity: 0 },
+      { rotation: 540, svgOrigin: "350 350", duration: 2.2, ease: "none" },
+      0.5,
+    );
+    tl.to("#s3-sweep", { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.5);
+
+    // Blips light up when the sweep first passes their angle (50, 130, 215, 290, 330 degrees).
+    const blips = [
+      { id: "1", angle: 50, at: [495.5, 227.9] },
+      { id: "2", angle: 130, at: [541.5, 510.7] },
+      { id: "3", angle: 215, at: [275.4, 456.5] },
+      { id: "4", angle: 290, at: [152.7, 278.2] },
+      { id: "5", angle: 330, at: [215, 116.2] },
+    ];
+    blips.forEach((b) => {
+      const t = 0.5 + (b.angle / 540) * 2.2;
+      const origin = `${b.at[0]} ${b.at[1]}`;
+      tl.fromTo(
+        `#s3-b${b.id}`,
+        { scale: 0, opacity: 0, svgOrigin: origin },
+        { scale: 1, opacity: 1, svgOrigin: origin, duration: 0.35, ease: "back.out(2.4)" },
+        t,
+      );
+      tl.fromTo(
+        `#s3-br${b.id}`,
+        { scale: 1, opacity: 0.9, svgOrigin: origin },
+        { scale: 3.2, opacity: 0, svgOrigin: origin, duration: 0.8, ease: "power2.out" },
+        t,
+      );
+    });
+
+    // Exit
+    tl.to(
+      ["#s3-text", "#s3-visual"],
+      { opacity: 0, y: -30, filter: "blur(10px)", duration: 0.35, ease: "power2.in" },
+      2.6,
+    );
+
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

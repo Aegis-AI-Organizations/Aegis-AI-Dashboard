@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  AlertCircle,
-  Bell,
-  Camera,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, Copy, Trash2 } from "lucide-react";
 import { css, cx } from "styled-system/css";
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
@@ -20,7 +12,6 @@ import {
   CardHeader,
   Dialog,
   Dot,
-  EmptyState,
   Field,
   Input,
   Note,
@@ -41,7 +32,7 @@ const formatSessionDate = (iso: string) =>
     timeStyle: "short",
   });
 
-type SettingsTab = "profil" | "securite" | "notifications" | "facturation";
+type SettingsTab = "profil" | "securite";
 
 const getApiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { error?: unknown } } })
@@ -57,8 +48,6 @@ type Message = { type: "success" | "error"; text: string };
 const tabs: { id: SettingsTab; label: string }[] = [
   { id: "profil", label: "Profil" },
   { id: "securite", label: "Sécurité" },
-  { id: "notifications", label: "Notifications" },
-  { id: "facturation", label: "Facturation" },
 ];
 
 const Feedback: React.FC<{ message: Message | null }> = ({ message }) => (
@@ -317,7 +306,7 @@ export const Settings: React.FC = () => {
   };
 
   const passwordRules = [
-    { label: "8+ symb.", valid: newPassword.length >= 8 },
+    { label: "12+ symb.", valid: newPassword.length >= 12 },
     { label: "Majuscule", valid: /[A-Z]/.test(newPassword) },
     { label: "Chiffre", valid: /[0-9]/.test(newPassword) },
     { label: "Spécial", valid: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword) },
@@ -585,13 +574,19 @@ export const Settings: React.FC = () => {
                       {session.is_current ? " (cet appareil)" : ""}
                     </p>
                     <p className={text.muted}>
-                      {`Connecté le ${formatSessionDate(session.created_at)} · dernière activité ${formatSessionDate(session.last_active_at)}`}
+                      {`Connecté le ${formatSessionDate(
+                        session.created_at,
+                      )} · dernière activité ${formatSessionDate(
+                        session.last_active_at,
+                      )}`}
                     </p>
                   </div>
                   {!session.is_current && (
                     <Button
                       size="sm"
-                      aria-label={`Déconnecter ${session.device_name || "Appareil inconnu"}`}
+                      aria-label={`Déconnecter ${
+                        session.device_name || "Appareil inconnu"
+                      }`}
                       onClick={() => revokeSession(session.id)}
                     >
                       Déconnecter
@@ -610,17 +605,6 @@ export const Settings: React.FC = () => {
             </CardFooter>
           </Card>
         </>
-      )}
-
-      {(activeTab === "notifications" || activeTab === "facturation") && (
-        <Card>
-          <EmptyState
-            icon={activeTab === "notifications" ? Bell : CreditCard}
-            title="Bientôt Disponible"
-          >
-            Cette section est en cours de développement.
-          </EmptyState>
-        </Card>
       )}
 
       <Dialog

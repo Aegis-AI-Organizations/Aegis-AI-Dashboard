@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Settings } from "../pages/Settings";
-import { Users } from "../pages/Users";
 import { MemoryRouter } from "react-router-dom";
 
 // Mock the AuthStore to provide a default user for rendering
@@ -16,20 +15,6 @@ vi.mock("../store/AuthStore", () => ({
 }));
 
 describe("static pages", () => {
-  it("renders users page", () => {
-    render(
-      <MemoryRouter>
-        <Users />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText("Équipes")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Gérez vos entités clientes et les comptes collaborateurs directement depuis ce portail centralisé.",
-      ),
-    ).toBeInTheDocument();
-  });
-
   it("renders settings page", () => {
     render(
       <MemoryRouter>

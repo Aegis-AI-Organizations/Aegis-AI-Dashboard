@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { AuthShell } from "../components/AuthShell";
 import {
@@ -25,12 +25,21 @@ export const Register: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const navigate = useNavigate();
+  const location = useLocation();
   const setAuth = useAuthStore((s) => s.setAuth);
+
+  // Preserves the invitation/redirect target when a user who landed here
+  // from a protected link (e.g. a workspace invitation) registers instead
+  // of logging in, mirroring Login's own "from" handling.
+  const fromLocation = location.state?.from;
+  const from = fromLocation
+    ? `${fromLocation.pathname}${fromLocation.search || ""}`
+    : null;
 
   const passwordError = useMemo(() => getPasswordError(password), [password]);
 
   const passwordRules = [
-    { label: "8+ symb.", valid: password.length >= 8 },
+    { label: "12+ symb.", valid: password.length >= 12 },
     { label: "Majuscule", valid: /[A-Z]/.test(password) },
     { label: "Chiffre", valid: /[0-9]/.test(password) },
     { label: "Spécial", valid: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
@@ -57,7 +66,11 @@ export const Register: React.FC = () => {
       });
 
       setAuth(data.access_token, meResponse.data);
-      navigate("/", { replace: true });
+      if (from) {
+        navigate(from, { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
     } catch (err: any) {
       if (err.response?.status === 409) {
         setError("Cet email est déjà utilisé.");

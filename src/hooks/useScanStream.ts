@@ -37,7 +37,7 @@ export const useScanStream = (scanId?: string) => {
       return;
     }
 
-    console.log(`🔌 Connecting to status stream: ${sseUrl.toString()}`);
+    console.log("🔌 Connecting to status stream");
     const eventSource = new EventSource(sseUrl.toString());
 
     eventSource.onmessage = (event) => {

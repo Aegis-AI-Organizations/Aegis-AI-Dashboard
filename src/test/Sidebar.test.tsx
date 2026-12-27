@@ -18,7 +18,6 @@ describe("Sidebar Component", () => {
     expect(
       screen.getByRole("link", { name: "Tableau de bord" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Équipes" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Agents" })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Facturation" }),

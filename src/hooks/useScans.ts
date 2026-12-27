@@ -53,9 +53,7 @@ export const useScans = () => {
       sseUrl.searchParams.append("token", token);
     }
 
-    console.log(
-      `🔌 Listening to global scan status stream: ${sseUrl.toString()}`,
-    );
+    console.log("🔌 Listening to global scan status stream");
     const eventSource = new EventSource(sseUrl.toString());
 
     eventSource.onmessage = (event) => {
