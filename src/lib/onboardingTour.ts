@@ -12,7 +12,7 @@ export const buildTourSteps = (role: UserRole): DriveStep[] => {
       element: "[data-tour='workspace-switcher']",
       popover: {
         title: "Votre espace de travail",
-        description: "Changez d'entreprise ou d'espace à tout moment ici.",
+        description: "Changez d'espace à tout moment ici.",
       },
     },
     {
