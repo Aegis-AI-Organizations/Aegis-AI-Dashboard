@@ -574,13 +574,19 @@ export const Settings: React.FC = () => {
                       {session.is_current ? " (cet appareil)" : ""}
                     </p>
                     <p className={text.muted}>
-                      {`Connecté le ${formatSessionDate(session.created_at)} · dernière activité ${formatSessionDate(session.last_active_at)}`}
+                      {`Connecté le ${formatSessionDate(
+                        session.created_at,
+                      )} · dernière activité ${formatSessionDate(
+                        session.last_active_at,
+                      )}`}
                     </p>
                   </div>
                   {!session.is_current && (
                     <Button
                       size="sm"
-                      aria-label={`Déconnecter ${session.device_name || "Appareil inconnu"}`}
+                      aria-label={`Déconnecter ${
+                        session.device_name || "Appareil inconnu"
+                      }`}
                       onClick={() => revokeSession(session.id)}
                     >
                       Déconnecter
