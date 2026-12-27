@@ -40,7 +40,7 @@ const LIMIT = 50;
 const TARGETS: Record<string, string> = {
   SCAN: "Scan",
   USER: "Membre",
-  COMPANY: "Entreprise",
+  COMPANY: "Espace",
 };
 
 export const parseDetails = (detailsStr: string) => {

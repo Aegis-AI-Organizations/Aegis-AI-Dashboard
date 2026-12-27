@@ -35,9 +35,9 @@ export const formatAuditDate = (timestamp: AuditTimestamp) => {
 };
 
 const ACTION_LABELS: Record<string, string> = {
-  CREATE_COMPANY: "Entreprise créée",
-  ONBOARD_COMPANY: "Entreprise ajoutée",
-  UPDATE_CURRENT_COMPANY: "Entreprise modifiée",
+  CREATE_COMPANY: "Espace créé",
+  ONBOARD_COMPANY: "Espace ajouté",
+  UPDATE_CURRENT_COMPANY: "Espace modifié",
   CREATE_USER: "Membre ajouté",
   UPDATE_USER_ROLE: "Rôle modifié",
   DEACTIVATE_USER: "Membre désactivé",
