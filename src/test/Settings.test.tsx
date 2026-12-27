@@ -225,9 +225,8 @@ describe("Settings Page", () => {
     fireEvent.click(screen.getByText("Sécurité"));
     expect(screen.getByText("Sécurité du Compte")).toBeInTheDocument();
 
-    // Switch to Notifications
-    fireEvent.click(screen.getByText("Notifications"));
-    expect(screen.getByText("Bientôt Disponible")).toBeInTheDocument();
+    // No placeholder "coming soon" tab is exposed
+    expect(screen.queryByText("Notifications")).not.toBeInTheDocument();
 
     // Billing now only lives on the dedicated /billing page, not as a tab here
     expect(screen.queryByText("Facturation")).not.toBeInTheDocument();

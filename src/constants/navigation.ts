@@ -8,7 +8,6 @@ import {
   ScrollText,
   Server,
   Settings,
-  Users,
 } from "lucide-react";
 import type { UserRole } from "../types/auth";
 
@@ -49,12 +48,6 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { icon: Radar, label: "Scans", path: "/vulnerabilities", roles: OPERATORS },
   { icon: Network, label: "Topologie", path: "/topology", roles: OPERATORS },
-  {
-    icon: Users,
-    label: "Équipes",
-    path: "/users",
-    roles: ["superadmin", "admin", "owner"],
-  },
   {
     icon: Server,
     label: "Agents",

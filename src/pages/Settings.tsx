@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  AlertCircle,
-  Bell,
-  Camera,
-  CheckCircle2,
-  Copy,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, Copy, Trash2 } from "lucide-react";
 import { css, cx } from "styled-system/css";
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
@@ -19,7 +12,6 @@ import {
   CardHeader,
   Dialog,
   Dot,
-  EmptyState,
   Field,
   Input,
   Note,
@@ -40,7 +32,7 @@ const formatSessionDate = (iso: string) =>
     timeStyle: "short",
   });
 
-type SettingsTab = "profil" | "securite" | "notifications";
+type SettingsTab = "profil" | "securite";
 
 const getApiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { error?: unknown } } })
@@ -56,7 +48,6 @@ type Message = { type: "success" | "error"; text: string };
 const tabs: { id: SettingsTab; label: string }[] = [
   { id: "profil", label: "Profil" },
   { id: "securite", label: "Sécurité" },
-  { id: "notifications", label: "Notifications" },
 ];
 
 const Feedback: React.FC<{ message: Message | null }> = ({ message }) => (
@@ -608,14 +599,6 @@ export const Settings: React.FC = () => {
             </CardFooter>
           </Card>
         </>
-      )}
-
-      {activeTab === "notifications" && (
-        <Card>
-          <EmptyState icon={Bell} title="Bientôt Disponible">
-            Cette section est en cours de développement.
-          </EmptyState>
-        </Card>
       )}
 
       <Dialog

@@ -14,9 +14,6 @@ const Vulnerabilities = lazy(() =>
     default: module.Vulnerabilities,
   })),
 );
-const Users = lazy(() =>
-  import("./pages/Users").then((module) => ({ default: module.Users })),
-);
 const Settings = lazy(() =>
   import("./pages/Settings").then((module) => ({ default: module.Settings })),
 );
@@ -113,14 +110,6 @@ function App() {
                 }
               >
                 <Route path="/agents" element={<Agents />} />
-              </Route>
-
-              <Route
-                element={
-                  <RoleRoute allowedRoles={["admin", "superadmin", "owner"]} />
-                }
-              >
-                <Route path="/users" element={<Users />} />
               </Route>
 
               <Route
