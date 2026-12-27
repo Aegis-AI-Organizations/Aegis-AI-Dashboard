@@ -1,13 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Copy, RefreshCw, Search, Server } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Copy,
+  RefreshCw,
+  Search,
+  Server,
+} from "lucide-react";
 import { css } from "styled-system/css";
 import { api } from "../api/Axios";
+import { useExpiringToken } from "../hooks/useExpiringToken";
+import { markOnboardingProgress } from "../lib/onboardingProgress";
 import { useAuthStore } from "../store/AuthStore";
 import { AgentsTable, type Agent } from "../components/agents/AgentsTable";
 import {
   AgentTokenCard,
   type TokenMessage,
 } from "../components/agents/AgentTokenCard";
+import { ConfirmationModal } from "../components/ui/ConfirmationModal";
 import {
   Button,
   Card,
@@ -24,7 +36,6 @@ import {
   Table,
   text,
 } from "../components/ui/kit";
-import { RoleBadge } from "../components/ui/RoleBadge";
 
 type ManagedCompany = {
   id: string;
@@ -48,15 +59,6 @@ const RefreshButton: React.FC<{ loading: boolean; onClick: () => void }> = ({
   </Button>
 );
 
-const columns = css({
-  display: "grid",
-  gridTemplateColumns: {
-    base: "minmax(0, 1fr)",
-    lg: "repeat(2, minmax(0, 1fr))",
-  },
-  gap: "5",
-});
-
 const clientColumns = css({
   display: "grid",
   gridTemplateColumns: {
@@ -67,12 +69,54 @@ const clientColumns = css({
   gap: "5",
 });
 
+type DeployMethodId = "linux" | "docker" | "k8s";
+
+const DEPLOY_METHODS: Array<{
+  id: DeployMethodId;
+  name: string;
+  sub: string;
+  description: string;
+  cmd: (token: string) => string;
+}> = [
+  {
+    id: "linux",
+    name: "Linux",
+    sub: "Linux Systemd",
+    description:
+      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
+    cmd: (token) =>
+      `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
+  },
+  {
+    id: "docker",
+    name: "Docker",
+    sub: "Conteneur Docker",
+    description:
+      "Lancez la commande suivante sur un hôte équipé de Docker pour démarrer l'agent en conteneur. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
+    cmd: (token) =>
+      `docker run -d --read-only --cap-drop=ALL -e DEPLOYMENT_TOKEN="${token}" -e AGENT_SECRET_FILE_OVERRIDE=/var/lib/aegis-agent/agent_secret.json --mount type=volume,src=aegis-agent-state,dst=/var/lib/aegis-agent --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock,readonly ghcr.io/aegis-ai-organizations/aegis-ai-agent:latest`,
+  },
+  {
+    id: "k8s",
+    name: "Kubernetes",
+    sub: "Chart Helm",
+    description:
+      "Installez un DaemonSet sur chaque nœud du cluster avec Helm, depuis le dépôt Aegis-AI-Agent. Le token est affiché une seule fois et valable 20 minutes ; les agents déjà déployés ne sont pas affectés.",
+    cmd: (token) =>
+      `helm install aegis-agent ./Aegis-AI-Agent/chart --set-string token="${token}"`,
+  },
+];
+
 export const Agents: React.FC = () => {
   const { user } = useAuthStore();
   const isOwner = user?.role === "owner";
   const canManageClientAgents = ["admin", "superadmin"].includes(
     user?.role || "",
   );
+  const location = useLocation();
+  const highlightAgentId = location.state?.highlightAgentId as
+    | string
+    | undefined;
 
   const [ownerAgents, setOwnerAgents] = useState<Agent[]>([]);
   const [ownerAgentsLoading, setOwnerAgentsLoading] = useState(false);
@@ -83,6 +127,11 @@ export const Agents: React.FC = () => {
   const [ownerTokenMessage, setOwnerTokenMessage] =
     useState<TokenMessage | null>(null);
   const [rotatedOwnerToken, setRotatedOwnerToken] = useState("");
+  const [rotatedOwnerTokenExpiresAt, setRotatedOwnerTokenExpiresAt] = useState<
+    string | null
+  >(null);
+  const [deployMethod, setDeployMethod] = useState<DeployMethodId>("linux");
+  const [confirmingOwnerRevoke, setConfirmingOwnerRevoke] = useState(false);
 
   const [managedCompanies, setManagedCompanies] = useState<ManagedCompany[]>(
     [],
@@ -102,6 +151,8 @@ export const Agents: React.FC = () => {
   const [clientTokenMessage, setClientTokenMessage] =
     useState<TokenMessage | null>(null);
   const [rotatedClientToken, setRotatedClientToken] = useState("");
+  const [rotatedClientTokenExpiresAt, setRotatedClientTokenExpiresAt] =
+    useState<string | null>(null);
 
   const selectedCompany = useMemo(
     () => managedCompanies.find((company) => company.id === selectedCompanyId),
@@ -189,8 +240,10 @@ export const Agents: React.FC = () => {
 
   useEffect(() => {
     if (canManageClientAgents && selectedCompanyId) {
+      setClientAgents([]);
       fetchClientAgents(selectedCompanyId);
       setRotatedClientToken("");
+      setRotatedClientTokenExpiresAt(null);
       setClientTokenMessage(null);
     }
   }, [canManageClientAgents, fetchClientAgents, selectedCompanyId]);
@@ -199,15 +252,18 @@ export const Agents: React.FC = () => {
     setOwnerTokenLoading("rotate");
     setOwnerTokenMessage(null);
     try {
-      const { data } = await api.post<{ agent_token?: string }>(
-        "/companies/me/agent-token/rotate",
-      );
+      const { data } = await api.post<{
+        agent_token?: string;
+        agent_token_expires_at?: string;
+      }>("/companies/me/agent-token/rotate");
       if (data?.agent_token) {
         setRotatedOwnerToken(data.agent_token);
+        setRotatedOwnerTokenExpiresAt(data?.agent_token_expires_at ?? null);
         setOwnerTokenMessage({
           type: "success",
           text: "Nouveau token généré. Copiez-le maintenant.",
         });
+        markOnboardingProgress(user?.id, "tokenGenerated");
       }
     } catch (error: unknown) {
       setOwnerTokenMessage({
@@ -225,6 +281,7 @@ export const Agents: React.FC = () => {
     try {
       await api.post("/companies/me/agent-token/revoke");
       setRotatedOwnerToken("");
+      setRotatedOwnerTokenExpiresAt(null);
       setOwnerTokenMessage({
         type: "success",
         text: "Token agent révoqué.",
@@ -250,11 +307,13 @@ export const Agents: React.FC = () => {
     setClientTokenLoading("rotate");
     setClientTokenMessage(null);
     try {
-      const { data } = await api.post<{ agent_token?: string }>(
-        `/admin/companies/${selectedCompanyId}/agent-token/rotate`,
-      );
+      const { data } = await api.post<{
+        agent_token?: string;
+        agent_token_expires_at?: string;
+      }>(`/admin/companies/${selectedCompanyId}/agent-token/rotate`);
       if (data?.agent_token) {
         setRotatedClientToken(data.agent_token);
+        setRotatedClientTokenExpiresAt(data?.agent_token_expires_at ?? null);
         setClientTokenMessage({
           type: "success",
           text: "Token client régénéré.",
@@ -282,6 +341,7 @@ export const Agents: React.FC = () => {
         `/admin/companies/${selectedCompanyId}/agent-token/revoke`,
       );
       setRotatedClientToken("");
+      setRotatedClientTokenExpiresAt(null);
       setClientTokenMessage({
         type: "success",
         text: "Token agent client révoqué.",
@@ -305,9 +365,13 @@ export const Agents: React.FC = () => {
     setClientTokenMessage({ type: "success", text: "Token client copié." });
   };
 
-  const deployCommand = `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${
-    rotatedOwnerToken || "VOTRE_TOKEN_AGENT"
-  }" | sudo bash`;
+  const activeDeployMethod =
+    DEPLOY_METHODS.find((method) => method.id === deployMethod) ??
+    DEPLOY_METHODS[0];
+  const deployCommand = activeDeployMethod.cmd(rotatedOwnerToken);
+  const { isExpired, remainingLabel } = useExpiringToken(
+    rotatedOwnerTokenExpiresAt,
+  );
 
   const copyDeployCommand = async () => {
     await navigator.clipboard.writeText(deployCommand);
@@ -322,7 +386,6 @@ export const Agents: React.FC = () => {
       <PageHeader
         title="Agents"
         description="Gérez les agents déployés et leurs tokens d'installation."
-        actions={<RoleBadge role={user?.role || "viewer"} />}
       />
 
       {isOwner && (
@@ -337,7 +400,7 @@ export const Agents: React.FC = () => {
                 onClick={fetchOwnerAgents}
               />
             </CardHeader>
-            {ownerAgentsLoading ? (
+            {ownerAgents.length === 0 && ownerAgentsLoading ? (
               <SkeletonRows />
             ) : ownerAgentsError ? (
               <CardBody>
@@ -346,56 +409,165 @@ export const Agents: React.FC = () => {
                 </Note>
               </CardBody>
             ) : ownerAgents.length === 0 ? (
-              <EmptyState icon={Server} title="Aucun agent actif">
+              <EmptyState icon={Server} title="Aucun agent déployé">
                 Installez l'agent sur vos serveurs pour commencer à collecter
                 des données.
               </EmptyState>
             ) : (
-              <AgentsTable agents={ownerAgents} />
+              <AgentsTable
+                agents={ownerAgents}
+                highlightId={highlightAgentId}
+              />
             )}
           </Card>
 
-          <div className={columns}>
-            <Card className={css({ display: "flex", flexDirection: "column" })}>
-              <CardHeader
-                title="Commande de déploiement automatique"
-                sub="Linux Systemd"
-              />
-              <CardBody
-                className={css({
-                  display: "grid",
-                  alignContent: "start",
-                  gap: "3",
-                  flex: "1",
-                })}
-              >
-                <p className={text.muted}>
-                  Lancez la commande suivante sur votre hôte Linux pour
-                  installer et démarrer automatiquement le service de l'agent.
-                </p>
-                <CodeBlock>{deployCommand}</CodeBlock>
-              </CardBody>
-              <CardFooter>
-                <Button onClick={copyDeployCommand}>
-                  <Copy />
-                  Copier la commande
-                </Button>
-              </CardFooter>
-            </Card>
-
-            <AgentTokenCard
-              title="Rotation et révocation du token"
-              sub="Token agent d'infrastructure"
-              description="Le token clair n'est jamais affiché en continu. Après rotation, il est visible une seule fois pour mettre à jour vos agents déployés."
-              token={rotatedOwnerToken}
-              message={ownerTokenMessage}
-              loading={ownerTokenLoading}
-              revokeWarning="Le token actuel ne sera plus valable. Vous devrez en générer un nouveau pour vos agents."
-              onRotate={rotateOwnerToken}
-              onRevoke={revokeOwnerToken}
-              onCopy={copyOwnerToken}
+          <Card className={css({ display: "flex", flexDirection: "column" })}>
+            <CardHeader
+              title="Commande de déploiement automatique"
+              sub={activeDeployMethod.sub}
             />
-          </div>
+            <CardBody
+              className={css({
+                display: "grid",
+                alignContent: "start",
+                gap: "3",
+                flex: "1",
+              })}
+            >
+              <div className={css({ display: "flex", gap: "2" })}>
+                {DEPLOY_METHODS.map((method) => (
+                  <Button
+                    key={method.id}
+                    variant={method.id === deployMethod ? "secondary" : "ghost"}
+                    size="sm"
+                    aria-pressed={method.id === deployMethod}
+                    onClick={() => {
+                      setDeployMethod(method.id);
+                      setOwnerTokenMessage(null);
+                    }}
+                  >
+                    {method.name}
+                  </Button>
+                ))}
+              </div>
+              <p className={text.muted}>{activeDeployMethod.description}</p>
+              {rotatedOwnerToken ? (
+                <>
+                  <CodeBlock>{deployCommand}</CodeBlock>
+                  <Button
+                    className={css({ justifySelf: "start" })}
+                    onClick={copyDeployCommand}
+                  >
+                    <Copy />
+                    Copier la commande
+                  </Button>
+                  <div
+                    className={css({
+                      display: "grid",
+                      gap: "2",
+                      pt: "3",
+                      mt: "1",
+                      borderTop: "1px solid {colors.line2}",
+                    })}
+                  >
+                    <p className={text.muted}>
+                      Token agent brut, pour un usage hors de cette commande :
+                    </p>
+                    <CodeBlock>{rotatedOwnerToken}</CodeBlock>
+                    {isExpired ? (
+                      <Note tone="warn" icon={AlertCircle}>
+                        Token expiré, générez-en un nouveau.
+                      </Note>
+                    ) : remainingLabel !== null ? (
+                      <Note tone="warn" icon={Clock}>
+                        Expire dans {remainingLabel}
+                      </Note>
+                    ) : null}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={css({ justifySelf: "start" })}
+                      onClick={copyOwnerToken}
+                    >
+                      <Copy />
+                      Copier le token
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Note tone="warn" icon={AlertCircle}>
+                  Aucun token n'a encore été généré dans cette session : par
+                  sécurité, il n'est affiché qu'une seule fois, reste valable 20
+                  minutes et ne peut pas être relu ensuite. Générez-en un pour
+                  obtenir votre commande d'installation. Les agents déjà
+                  déployés ne sont pas affectés par l'expiration, la rotation ou
+                  la révocation d'un token.
+                </Note>
+              )}
+              <div
+                aria-live="polite"
+                className={css({ _empty: { display: "none" } })}
+              >
+                {ownerTokenMessage && (
+                  <Note
+                    tone={
+                      ownerTokenMessage.type === "success"
+                        ? "success"
+                        : "danger"
+                    }
+                    icon={
+                      ownerTokenMessage.type === "success"
+                        ? CheckCircle2
+                        : AlertCircle
+                    }
+                  >
+                    {ownerTokenMessage.text}
+                  </Note>
+                )}
+              </div>
+            </CardBody>
+            <CardFooter>
+              {rotatedOwnerToken ? (
+                <>
+                  <Button
+                    variant="primary"
+                    onClick={rotateOwnerToken}
+                    loading={ownerTokenLoading === "rotate"}
+                    disabled={ownerTokenLoading !== null}
+                  >
+                    {ownerTokenLoading !== "rotate" && <RefreshCw />}
+                    Régénérer
+                  </Button>
+                  <Button
+                    onClick={() => setConfirmingOwnerRevoke(true)}
+                    loading={ownerTokenLoading === "revoke"}
+                    disabled={ownerTokenLoading !== null}
+                  >
+                    Révoquer
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  variant="primary"
+                  onClick={rotateOwnerToken}
+                  loading={ownerTokenLoading === "rotate"}
+                  disabled={ownerTokenLoading !== null}
+                >
+                  {ownerTokenLoading !== "rotate" && <RefreshCw />}
+                  Générer un token
+                </Button>
+              )}
+            </CardFooter>
+          </Card>
+
+          <ConfirmationModal
+            isOpen={confirmingOwnerRevoke}
+            onClose={() => setConfirmingOwnerRevoke(false)}
+            onConfirm={revokeOwnerToken}
+            title="Révoquer le token"
+            message="Le token actuel ne sera plus valable. Vous devrez en générer un nouveau pour vos agents."
+            confirmText="Confirmer la révocation"
+          />
         </>
       )}
 
@@ -527,7 +699,7 @@ export const Agents: React.FC = () => {
                   />
                 )}
               </CardHeader>
-              {clientAgentsLoading ? (
+              {clientAgents.length === 0 && clientAgentsLoading ? (
                 <SkeletonRows />
               ) : clientAgentsError ? (
                 <CardBody>
@@ -553,8 +725,9 @@ export const Agents: React.FC = () => {
                 key={selectedCompany.id}
                 title="Token agent client"
                 sub={selectedCompany.name}
-                description="Le nouveau token est affiché uniquement après rotation."
+                description="Le token n'est affiché qu'une seule fois, juste après sa génération, et reste valable 20 minutes. Les agents déjà enregistrés ne sont pas affectés par la rotation ni par l'expiration."
                 token={rotatedClientToken}
+                expiresAt={rotatedClientTokenExpiresAt}
                 message={clientTokenMessage}
                 loading={clientTokenLoading}
                 labelSuffix="client"

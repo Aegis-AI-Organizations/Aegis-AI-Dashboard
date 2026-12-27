@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { api } from "../api/Axios";
+import { markOnboardingProgress } from "../lib/onboardingProgress";
+import { useAuthStore } from "../store/AuthStore";
 
 export const useDownloadReport = () => {
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
@@ -24,6 +26,10 @@ export const useDownloadReport = () => {
       // Clean up
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
+      markOnboardingProgress(
+        useAuthStore.getState().user?.id,
+        "reportDownloaded",
+      );
     } catch (err: any) {
       console.error("Erreur lors du téléchargement du rapport :", err);
       setError(

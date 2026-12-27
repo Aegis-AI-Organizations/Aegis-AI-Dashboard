@@ -33,4 +33,12 @@ describe("formatScanTargetName", () => {
     );
     expect(formatScanTargetName({ target_image: "" })).toBe("Cible inconnue");
   });
+
+  it("hides raw MinIO object keys when no label was recorded", () => {
+    expect(
+      formatScanTargetName({
+        target_image: "minio:custom-image-scans/d7220ade-4fca.json",
+      }),
+    ).toBe("Analyse d'image personnalisée");
+  });
 });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { AlertCircle, Camera, CheckCircle2, Copy, Trash2 } from "lucide-react";
 import { css, cx } from "styled-system/css";
 import { useAuthStore } from "../store/AuthStore";
@@ -82,7 +83,10 @@ const formBody = css({
 
 export const Settings: React.FC = () => {
   const { user, setAuth, accessToken } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<SettingsTab>("profil");
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState<SettingsTab>(
+    () => (location.state as { tab?: SettingsTab } | null)?.tab ?? "profil",
+  );
 
   // Local Form States
   const [name, setName] = useState("");

@@ -111,7 +111,10 @@ describe("Register Page", () => {
       expect(useAuthStore.getState().accessToken).toBe("new-access-token");
     });
     expect(useAuthStore.getState().user?.workspace_id).toBe("ws-1");
-    expect(mockNavigate).toHaveBeenCalledWith("/", { replace: true });
+    expect(mockNavigate).toHaveBeenCalledWith("/", {
+      replace: true,
+      state: { justRegistered: true },
+    });
   });
 
   it("navigates back to the preserved invitation link instead of the dashboard", async () => {

@@ -29,7 +29,7 @@ export const ForgotPassword: React.FC = () => {
       description="Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation."
     >
       {submitted ? (
-        <div className={css({ display: "grid", gap: "4" })}>
+        <div className={css({ display: "grid", gap: "7" })}>
           <Note tone="info">
             Si un compte existe avec cette adresse, un email de réinitialisation
             a été envoyé.
@@ -37,7 +37,6 @@ export const ForgotPassword: React.FC = () => {
           <Link
             to="/login"
             className={css({
-              textAlign: "center",
               fontSize: "sm",
               color: "fg2",
               textDecoration: "underline",
@@ -70,7 +69,6 @@ export const ForgotPassword: React.FC = () => {
             to="/login"
             className={css({
               mt: "2",
-              textAlign: "center",
               fontSize: "sm",
               color: "fg2",
               textDecoration: "underline",
