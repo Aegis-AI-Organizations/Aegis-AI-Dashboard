@@ -69,7 +69,7 @@ export const Register: React.FC = () => {
       if (from) {
         navigate(from, { replace: true });
       } else {
-        navigate("/", { replace: true, state: { justRegistered: true } });
+        navigate("/", { replace: true });
       }
     } catch (err: any) {
       if (err.response?.status === 409) {

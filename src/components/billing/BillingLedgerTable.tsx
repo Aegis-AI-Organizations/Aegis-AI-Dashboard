@@ -36,30 +36,30 @@ export const BillingLedgerTable: React.FC<Props> = ({ entries }) => (
       {entries.map((entry) => {
         const date = toAuditDate(entry.created_at);
         return (
-        <tr key={entry.id}>
-          <td className={css({ whiteSpace: "nowrap" })}>
-            {date
-              ? format(date, "dd MMM yyyy HH:mm", { locale: fr })
-              : "Date inconnue"}
-          </td>
-          <td>
-            <Badge tone={entry.amount > 0 ? "success" : "neutral"} dot>
-              {entry.amount > 0 ? "Crédit" : "Débit"}
-            </Badge>
-          </td>
-          <td className={css({ whiteSpace: "nowrap", color: "fg!" })}>
-            {entry.amount > 0 ? "+" : ""}
-            {entry.amount} jetons
-          </td>
-          <td className={css({ minW: "200px" })}>
-            {REASON_LABELS[entry.reason] ?? entry.reason}
-            {entry.scan_id && (
-              <div className={`${text.mono} ${css({ color: "faint" })}`}>
-                Scan {entry.scan_id.substring(0, 8)}...
-              </div>
-            )}
-          </td>
-        </tr>
+          <tr key={entry.id}>
+            <td className={css({ whiteSpace: "nowrap" })}>
+              {date
+                ? format(date, "dd MMM yyyy HH:mm", { locale: fr })
+                : "Date inconnue"}
+            </td>
+            <td>
+              <Badge tone={entry.amount > 0 ? "success" : "neutral"} dot>
+                {entry.amount > 0 ? "Crédit" : "Débit"}
+              </Badge>
+            </td>
+            <td className={css({ whiteSpace: "nowrap", color: "fg!" })}>
+              {entry.amount > 0 ? "+" : ""}
+              {entry.amount} jetons
+            </td>
+            <td className={css({ minW: "200px" })}>
+              {REASON_LABELS[entry.reason] ?? entry.reason}
+              {entry.scan_id && (
+                <div className={`${text.mono} ${css({ color: "faint" })}`}>
+                  Scan {entry.scan_id.substring(0, 8)}...
+                </div>
+              )}
+            </td>
+          </tr>
         );
       })}
       {entries.length === 0 && (

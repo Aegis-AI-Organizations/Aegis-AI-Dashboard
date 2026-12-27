@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { BarChart3, Building2, ChevronRight, Plus, RefreshCw, Search } from "lucide-react";
+import {
+  BarChart3,
+  Building2,
+  ChevronRight,
+  Plus,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import { css } from "styled-system/css";
 import {
   Button,
@@ -183,7 +190,10 @@ export const Billing: React.FC = () => {
               {stats.length > 0 ? (
                 <BillingUsageChart data={stats} />
               ) : (
-                <EmptyState icon={BarChart3} title="Aucune consommation pour le moment.">
+                <EmptyState
+                  icon={BarChart3}
+                  title="Aucune consommation pour le moment."
+                >
                   Le graphique apparaîtra dès votre premier scan.
                 </EmptyState>
               )}

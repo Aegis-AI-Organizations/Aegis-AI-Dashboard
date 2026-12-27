@@ -381,8 +381,8 @@ export const CompanySettings: React.FC = () => {
             {!isShared && (
               <p className={css({ color: "fg2" })}>
                 Pour inviter des collaborateurs, passez d'abord cet espace en
-                mode partagé : un champ pour inviter par email apparaîtra
-                juste en dessous.
+                mode partagé : un champ pour inviter par email apparaîtra juste
+                en dessous.
               </p>
             )}
             {visibilityError && (
