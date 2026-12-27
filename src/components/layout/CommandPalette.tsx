@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpen,
-  Building2,
   Compass,
   CornerDownLeft,
   Radar,
@@ -23,7 +22,6 @@ import { startOnboardingTour } from "../../lib/onboardingTour";
 import { commandItemsFor } from "../../constants/navigation";
 import type { ScanStatusResponse } from "../../types/scan";
 import type { Vulnerability } from "../../types/vulnerability";
-import type { Company } from "../../hooks/useCompanies";
 import type { Agent } from "../agents/AgentsTable";
 import { formatScanTargetName } from "../../utils/scanDisplay";
 
@@ -63,10 +61,6 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
       commandItemsFor(role).some((item) => item.path === "/vulnerabilities"),
     [role],
   );
-  const allowCompanySearch = useMemo(
-    () => commandItemsFor(role).some((item) => item.path === "/users"),
-    [role],
-  );
   // /agents returns the caller's own agents with no params: only meaningful
   // for owners here, since admins/superadmins manage client agents one
   // company at a time (no cross-company agent search endpoint exists).
@@ -74,7 +68,6 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
 
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [scans, setScans] = useState<ScanStatusResponse[]>([]);
-  const [companies, setCompanies] = useState<Company[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
   const [vulnByScan, setVulnByScan] = useState<Record<string, Vulnerability[]>>(
     {},
@@ -103,27 +96,6 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
       cancelled = true;
     };
   }, [open, allowScanSearch]);
-
-  useEffect(() => {
-    const term = debouncedQuery.trim();
-    if (!open || !allowCompanySearch || term.length < MIN_DATA_QUERY_LENGTH) {
-      setCompanies([]);
-      return;
-    }
-    let cancelled = false;
-    const endpoint = role === "owner" ? "/companies" : "/admin/companies";
-    api
-      .get<Company[]>(`${endpoint}?search=${encodeURIComponent(term)}`)
-      .then(({ data }) => {
-        if (!cancelled) setCompanies(Array.isArray(data) ? data : []);
-      })
-      .catch(() => {
-        if (!cancelled) setCompanies([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, allowCompanySearch, debouncedQuery, role]);
 
   // Agents are small enough to load once per palette session too.
   useEffect(() => {
@@ -248,19 +220,6 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
         },
       }));
 
-    const companyItems: PaletteItem[] = companies
-      .slice(0, MAX_DATA_RESULTS)
-      .map((company) => ({
-        id: `company-${company.id}`,
-        icon: Building2,
-        label: company.name,
-        hint: "Entreprise",
-        onSelect: () => {
-          onClose();
-          navigate(`/users?search=${encodeURIComponent(company.name)}`);
-        },
-      }));
-
     const agentItems: PaletteItem[] = agents
       .filter((agent) => {
         const haystack = [agent.name, agent.id, agent.status]
@@ -310,11 +269,10 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
 
     return [
       ...scanItems,
-      ...companyItems,
       ...agentItems,
       ...findingItems.slice(0, MAX_DATA_RESULTS),
     ];
-  }, [scans, companies, agents, vulnByScan, debouncedQuery, navigate, onClose]);
+  }, [scans, agents, vulnByScan, debouncedQuery, navigate, onClose]);
 
   const results = useMemo(() => {
     const q = normalize(query);
@@ -334,7 +292,6 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
     returnFocus.current = document.activeElement as HTMLElement | null;
     setQuery("");
     setDebouncedQuery("");
-    setCompanies([]);
     setAgents([]);
     setVulnByScan({});
     setFindingsFetched(false);
