@@ -65,9 +65,13 @@ export const describeNotification = (
     case "invitation_received":
       return {
         icon: Mail,
-        text: `${str(p.invited_by_email)} vous a invité à rejoindre « ${str(p.workspace_name)} »`,
+        text: `${str(p.invited_by_email)} vous a invité à rejoindre « ${str(
+          p.workspace_name,
+        )} »`,
         tone: "info",
-        href: `/workspace-invitation?id=${encodeURIComponent(str(p.invitation_id))}`,
+        href: `/workspace-invitation?id=${encodeURIComponent(
+          str(p.invitation_id),
+        )}`,
       };
     case "invitation_accepted":
       return {
