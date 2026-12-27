@@ -424,7 +424,9 @@ describe("Agents Page", () => {
     );
     await screen.findByText("ag_client-token");
 
-    expect(screen.getByText(/Expire dans (20:00|19:5\d)/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Expire dans (20:00|19:5\d)/),
+    ).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(20 * 60 * 1000);
