@@ -74,9 +74,11 @@ describe("CommandPalette", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("no longer shows a notification bell", () => {
+  it("shows the notification bell in the layout header", () => {
     renderLayout();
-    expect(screen.queryByRole("button", { name: /notification/i })).toBeNull();
+    expect(
+      screen.getAllByRole("button", { name: /^notifications/i }),
+    ).toHaveLength(1);
   });
 
   it("finds a scan by target name and jumps to it", async () => {

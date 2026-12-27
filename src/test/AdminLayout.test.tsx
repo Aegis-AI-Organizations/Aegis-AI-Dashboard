@@ -1,8 +1,19 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AdminLayout } from "../components/layout/AdminLayout";
 import { useAuthStore } from "../store/AuthStore";
+
+vi.mock("../hooks/useNotifications", () => ({
+  useNotifications: () => ({
+    notifications: [],
+    unreadCount: 0,
+    markRead: vi.fn(),
+    markAllRead: vi.fn(),
+    refresh: vi.fn(),
+    error: false,
+  }),
+}));
 
 describe("AdminLayout", () => {
   it("renders shell navigation and nested content", () => {
@@ -22,6 +33,17 @@ describe("AdminLayout", () => {
     const aside = screen.getByRole("complementary");
     fireEvent.mouseEnter(aside);
     expect(screen.getAllByText("Tableau de bord")[0]).toBeInTheDocument();
+  });
+
+  it("mounts a single notification bell in the header", () => {
+    render(
+      <MemoryRouter>
+        <AdminLayout />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getAllByRole("button", { name: "Notifications" }),
+    ).toHaveLength(1);
   });
 
   it("handles image error in Sidebar", () => {
