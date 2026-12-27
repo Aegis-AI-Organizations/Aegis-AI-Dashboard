@@ -378,7 +378,7 @@ const SLIDES: Slide[] = [
         description: "Repérez immédiatement ce qui compte avant le reste.",
       },
       {
-        title: "Organisé par workspace",
+        title: "Organisé par espace",
         description: "Séparez vos équipes, vos clients ou vos environnements.",
       },
     ],
@@ -439,12 +439,12 @@ const SLIDES: Slide[] = [
   },
   {
     icon: Users,
-    eyebrow: "Workspace",
+    eyebrow: "Espace",
     headline: ["Travaillez par", "espace."],
     description:
-      "Invitez vos collaborateurs et organisez-les par workspace, comme dans Notion.",
+      "Invitez vos collaborateurs et organisez-les par espace, comme dans Notion.",
     navLabel: "Votre équipe",
-    navSub: "Organisée par workspace",
+    navSub: "Organisée par espace",
     panelTitle: "Travailler à plusieurs",
     Visual: TeamPreview,
     features: [
