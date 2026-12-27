@@ -241,7 +241,7 @@ export const CompanySettings: React.FC = () => {
     <Page>
       <PageHeader
         title="Entreprise"
-        description="Gérez les informations de votre organisation."
+        description="Gérez les informations de votre espace."
         actions={
           <Button type="button" onClick={() => setIsCreateOpen(true)}>
             Nouvel espace

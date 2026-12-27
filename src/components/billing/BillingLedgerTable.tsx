@@ -13,6 +13,11 @@ interface LedgerEntry {
   created_at: AuditTimestamp;
 }
 
+// System-generated reasons are stored as keys; show them in French.
+const REASON_LABELS: Record<string, string> = {
+  welcome: "Crédit de bienvenue",
+};
+
 interface Props {
   entries: LedgerEntry[];
 }
@@ -47,7 +52,7 @@ export const BillingLedgerTable: React.FC<Props> = ({ entries }) => (
             {entry.amount} jetons
           </td>
           <td className={css({ minW: "200px" })}>
-            {entry.reason}
+            {REASON_LABELS[entry.reason] ?? entry.reason}
             {entry.scan_id && (
               <div className={`${text.mono} ${css({ color: "faint" })}`}>
                 Scan {entry.scan_id.substring(0, 8)}...

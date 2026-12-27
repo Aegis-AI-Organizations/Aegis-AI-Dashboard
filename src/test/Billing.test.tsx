@@ -145,7 +145,7 @@ describe("Billing Page", () => {
     );
 
     expect(screen.getByText("Facturation")).toBeInTheDocument();
-    expect(screen.getByText("welcome")).toBeInTheDocument();
+    expect(screen.getByText("Crédit de bienvenue")).toBeInTheDocument();
   });
 
   it("calls refresh when clicking the refresh button", () => {
