@@ -23,8 +23,8 @@ vi.mock("../pages/Agents", () => ({
 vi.mock("../pages/Settings", () => ({
   Settings: () => <div>settings-page</div>,
 }));
-vi.mock("../pages/CompanySettings", () => ({
-  CompanySettings: () => <div>company-settings-page</div>,
+vi.mock("../pages/WorkspaceSettings", () => ({
+  WorkspaceSettings: () => <div>workspace-settings-page</div>,
 }));
 vi.mock("../pages/Billing", () => ({
   Billing: () => <div>billing-page</div>,
@@ -113,7 +113,26 @@ describe("App routes", () => {
     expect(await screen.findByText("billing-page")).toBeInTheDocument();
   });
 
-  it("allows owners to open company settings", async () => {
+  it("allows owners to open the workspace page", async () => {
+    useAuthStore.getState().setAuth("fake-token", {
+      id: "1",
+      name: "Owner User",
+      email: "owner@aegis.ai",
+      role: "owner",
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={["/workspace"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText("workspace-settings-page"),
+    ).toBeInTheDocument();
+  });
+
+  it("redirects the legacy /company-settings URL to /workspace", async () => {
     useAuthStore.getState().setAuth("fake-token", {
       id: "1",
       name: "Owner User",
@@ -128,7 +147,7 @@ describe("App routes", () => {
     );
 
     expect(
-      await screen.findByText("company-settings-page"),
+      await screen.findByText("workspace-settings-page"),
     ).toBeInTheDocument();
   });
 

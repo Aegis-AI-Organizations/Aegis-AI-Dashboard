@@ -29,9 +29,9 @@ const Audit = lazy(() =>
 const Topology = lazy(() =>
   import("./pages/Topology").then((module) => ({ default: module.Topology })),
 );
-const CompanySettings = lazy(() =>
-  import("./pages/CompanySettings").then((module) => ({
-    default: module.CompanySettings,
+const WorkspaceSettings = lazy(() =>
+  import("./pages/WorkspaceSettings").then((module) => ({
+    default: module.WorkspaceSettings,
   })),
 );
 const Login = lazy(() =>
@@ -132,8 +132,13 @@ function App() {
               </Route>
 
               <Route element={<RoleRoute allowedRoles={["owner"]} />}>
-                <Route path="/company-settings" element={<CompanySettings />} />
+                <Route path="/workspace" element={<WorkspaceSettings />} />
               </Route>
+
+              <Route
+                path="/company-settings"
+                element={<Navigate to="/workspace" replace />}
+              />
 
               {/* All except Viewer for Settings */}
               <Route

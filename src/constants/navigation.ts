@@ -56,8 +56,8 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     icon: Building2,
-    label: "Entreprise",
-    path: "/company-settings",
+    label: "Espace",
+    path: "/workspace",
     roles: ["owner"],
   },
   {

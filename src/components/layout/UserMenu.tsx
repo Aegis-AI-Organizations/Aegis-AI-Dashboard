@@ -115,11 +115,11 @@ export const UserMenu: React.FC<{ onNavigate?: () => void }> = ({
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => go("/company-settings")}
+                onClick={() => go("/workspace")}
                 className={itemClass}
               >
                 <Building2 className={iconClass} />
-                Entreprise
+                Espace
               </button>
             )}
             <a

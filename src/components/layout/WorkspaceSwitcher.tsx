@@ -209,7 +209,7 @@ export const WorkspaceSwitcher: React.FC = () => {
               type="button"
               onClick={() => {
                 setIsOpen(false);
-                navigate("/company-settings");
+                navigate("/workspace");
               }}
               className={flex({
                 w: "full",

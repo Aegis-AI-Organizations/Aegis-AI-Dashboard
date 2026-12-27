@@ -67,7 +67,7 @@ describe("Sidebar Component", () => {
       screen.queryByRole("link", { name: "Facturation" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Entreprise" }),
+      screen.queryByRole("link", { name: "Espace" }),
     ).not.toBeInTheDocument();
   });
 
@@ -83,9 +83,7 @@ describe("Sidebar Component", () => {
     expect(
       screen.getByRole("link", { name: "Facturation" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Entreprise" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Espace" })).toBeInTheDocument();
   });
 
   it("shows billing to billing staff", () => {
