@@ -141,6 +141,33 @@ describe("useNotifications", () => {
     expect(result.current.unreadCount).toBe(1);
   });
 
+  it("drops a poll response that was in flight during markRead", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: { notifications: [item("n1")], unread_count: 1 },
+    });
+    const { result } = renderHook(() => useNotifications());
+    await act(async () => {});
+
+    let resolveGet!: (v: unknown) => void;
+    vi.mocked(api.get).mockReturnValueOnce(
+      new Promise((r) => (resolveGet = r)) as never,
+    );
+    vi.mocked(api.post).mockResolvedValue({ data: { unread_count: 0 } });
+    let inflight!: Promise<void>;
+    act(() => {
+      inflight = result.current.refresh();
+    });
+    await act(async () => {
+      await result.current.markRead(["n1"]);
+    });
+    await act(async () => {
+      resolveGet({ data: { notifications: [item("n1")], unread_count: 1 } });
+      await inflight;
+    });
+    expect(result.current.notifications[0].read).toBe(true);
+    expect(result.current.unreadCount).toBe(0);
+  });
+
   it("markAllRead marks everything read", async () => {
     vi.mocked(api.get).mockResolvedValue({
       data: { notifications: [item("n1"), item("n2")], unread_count: 2 },
