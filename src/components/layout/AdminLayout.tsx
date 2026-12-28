@@ -7,6 +7,7 @@ import { OnboardingIntro } from "../onboarding/OnboardingIntro";
 import { OnboardingTrailer } from "../onboarding/OnboardingTrailer";
 import { CommandPalette } from "./CommandPalette";
 import { MobileNav } from "./MobileNav";
+import { NotificationBell } from "./NotificationBell";
 import { Sidebar } from "./Sidebar";
 
 export const AdminLayout: React.FC = () => {
@@ -46,36 +47,50 @@ export const AdminLayout: React.FC = () => {
           h: "full",
         })}
       >
+        {/* One header for both breakpoints so a single bell (and a single
+            notification poller) is mounted: full mobile bar below md, a slim
+            right-aligned strip holding only the bell from md up. */}
         <header
           className={css({
-            display: { base: "flex", md: "none" },
+            display: "flex",
             alignItems: "center",
             gap: "2.5",
-            h: "52px",
+            h: { base: "52px", md: "40px" },
             flexShrink: 0,
-            px: "4",
-            borderBottom: "1px solid {colors.line}",
+            px: { base: "4", md: "6" },
+            borderBottom: { base: "1px solid {colors.line}", md: "none" },
           })}
         >
-          <Button
-            variant="ghost"
-            icon
-            aria-label="Ouvrir le menu"
-            onClick={() => setMenuOpen(true)}
-          >
-            <Menu />
-          </Button>
-          <Logo />
-          <span
+          <div
             className={css({
-              fontFamily: "display",
-              fontWeight: "600",
-              fontSize: "sm",
-              letterSpacing: "0.06em",
+              display: { base: "flex", md: "none" },
+              alignItems: "center",
+              gap: "2.5",
             })}
           >
-            AEGIS AI
-          </span>
+            <Button
+              variant="ghost"
+              icon
+              aria-label="Ouvrir le menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu />
+            </Button>
+            <Logo />
+            <span
+              className={css({
+                fontFamily: "display",
+                fontWeight: "600",
+                fontSize: "sm",
+                letterSpacing: "0.06em",
+              })}
+            >
+              AEGIS AI
+            </span>
+          </div>
+          <div className={css({ ml: "auto" })}>
+            <NotificationBell />
+          </div>
         </header>
         <main
           className={css({
@@ -84,7 +99,7 @@ export const AdminLayout: React.FC = () => {
             overflowX: "hidden",
             overflowY: "auto",
             px: { base: "4", md: "6" },
-            pt: { base: "5", md: "7" },
+            pt: { base: "5", md: "3" },
             pb: "12",
           })}
         >
