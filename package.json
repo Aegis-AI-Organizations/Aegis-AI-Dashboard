@@ -20,6 +20,7 @@
     "date-fns": "^4.1.0",
     "driver.js": "^1.14.0",
     "lucide-react": "^0.576.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.13.1",
