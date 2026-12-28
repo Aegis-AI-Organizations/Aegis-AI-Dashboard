@@ -74,6 +74,31 @@ describe("useNotifications", () => {
     expect(api.get).toHaveBeenCalledTimes(3);
   });
 
+  it("refetches immediately when the active workspace changes", async () => {
+    vi.mocked(api.get).mockResolvedValue({
+      data: { notifications: [item("n1")], unread_count: 1 },
+    });
+    const { result } = renderHook(() => useNotifications());
+    await act(async () => {});
+    expect(api.get).toHaveBeenCalledTimes(1);
+
+    vi.mocked(api.get).mockResolvedValue({
+      data: { notifications: [item("n9")], unread_count: 4 },
+    });
+    await act(async () => {
+      useAuthStore.getState().setAuth("tok2", {
+        id: "u-1",
+        email: "ada@example.com",
+        name: "Ada",
+        workspace_id: "ws-2",
+        role: "owner",
+      } as any);
+    });
+    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(result.current.notifications.map((n) => n.id)).toEqual(["n9"]);
+    expect(result.current.unreadCount).toBe(4);
+  });
+
   it("pauses when hidden", async () => {
     vi.mocked(api.get).mockResolvedValue({
       data: { notifications: [], unread_count: 0 },

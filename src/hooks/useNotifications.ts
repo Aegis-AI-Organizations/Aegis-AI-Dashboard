@@ -31,6 +31,7 @@ const toNotification = (r: RawNotification): AppNotification => ({
 
 export const useNotifications = () => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const workspaceId = useAuthStore((s) => s.user?.workspace_id);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [error, setError] = useState(false);
@@ -67,6 +68,12 @@ export const useNotifications = () => {
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    // Workspace switch: drop the previous workspace's data and refetch now
+    // (the effect re-runs on workspaceId and start() refreshes immediately).
+    seq.current++;
+    setNotifications([]);
+    setUnreadCount(0);
+
     let timer: ReturnType<typeof setInterval> | undefined;
     const stop = () => {
       if (timer !== undefined) clearInterval(timer);
@@ -88,7 +95,7 @@ export const useNotifications = () => {
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [isAuthenticated, refresh]);
+  }, [isAuthenticated, workspaceId, refresh]);
 
   const write = useCallback(
     async (optimistic: () => void, body: { ids?: string[]; all?: boolean }) => {
