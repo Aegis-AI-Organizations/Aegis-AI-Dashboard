@@ -24,6 +24,8 @@ export interface User {
   // Omitted by the gateway when 0/false: treat missing as 0/false.
   recovery_codes_remaining?: number;
   recovery_codes_generated?: boolean;
+  // Omitted by the gateway when 0: treat missing as 0.
+  passkey_count?: number;
 }
 
 export interface Workspace {
@@ -42,4 +44,12 @@ export interface AuthState {
   setAuth: (token: string, user: User) => void;
   clearAuth: () => void;
   setHydrating: (isHydrating: boolean) => void;
+}
+
+export type MfaMethod = "totp" | "passkey";
+
+export interface LoginMfaChallenge {
+  requires_totp?: boolean;
+  mfa_methods?: MfaMethod[];
+  mfa_token: string;
 }

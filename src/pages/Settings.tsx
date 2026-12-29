@@ -29,6 +29,7 @@ import { RoleBadge } from "../components/ui/RoleBadge";
 import { useSessions } from "../hooks/useSessions";
 import { useTotp, type TotpEnrollment } from "../hooks/useTotp";
 import { RecoveryCodesPanel } from "../components/security/RecoveryCodesPanel";
+import { PasskeysCard } from "../components/security/PasskeysCard";
 import { RecoveryCodesBanner } from "../components/security/RecoveryCodesBanner";
 
 const formatSessionDate = (iso: string) =>
@@ -914,6 +915,7 @@ export const Settings: React.FC = () => {
             </form>
           </Card>
           <TwoFactorCard />
+          <PasskeysCard />
           <Card className={css({ maxW: "720px" })}>
             <CardHeader
               title="Sessions actives"

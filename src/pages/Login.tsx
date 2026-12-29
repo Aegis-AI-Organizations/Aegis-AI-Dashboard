@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, KeyRound } from "lucide-react";
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { AuthShell } from "../components/AuthShell";
 import {
   Button,
@@ -11,6 +12,8 @@ import {
 } from "../components/ui/kit";
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
+import { usePasskeys } from "../hooks/usePasskeys";
+import type { MfaMethod } from "../types/auth";
 import { css } from "styled-system/css";
 
 export const Login: React.FC = () => {
@@ -23,6 +26,13 @@ export const Login: React.FC = () => {
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [totpCode, setTotpCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(false);
+  const [mfaMethods, setMfaMethods] = useState<MfaMethod[]>(["totp"]);
+  const { loginWithPasskey, verifyMfaWithPasskey } = usePasskeys();
+  const passkeySupported = browserSupportsWebAuthn();
+  const hasTotp = mfaMethods.includes("totp");
+  const hasPasskey = mfaMethods.includes("passkey");
+  // Passkey-only accounts only see the code field in recovery-code mode.
+  const showCodeField = hasTotp || useRecovery;
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,7 +63,13 @@ export const Login: React.FC = () => {
 
     try {
       const { data } = await api.post("/auth/login", { email, password });
-      if (data.requires_totp) {
+      if (data.mfa_token || data.requires_totp) {
+        const methods: MfaMethod[] = Array.isArray(data.mfa_methods)
+          ? data.mfa_methods
+          : ["totp"];
+        setMfaMethods(methods);
+        // A passkey-only account has no code field: recovery codes only.
+        setUseRecovery(false);
         setMfaToken(data.mfa_token);
         setPassword("");
         return;
@@ -62,6 +78,29 @@ export const Login: React.FC = () => {
     } catch (err: any) {
       if (err.response?.status === 401) {
         setError("Identifiants incorrects. Veuillez réessayer.");
+      } else {
+        setError("Une erreur est survenue lors de la connexion.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePasskey = async (mfa?: string) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = mfa
+        ? await verifyMfaWithPasskey(mfa)
+        : await loginWithPasskey();
+      // Cancelled browser dialog: stay put, no message.
+      if (data) await completeLogin(data);
+    } catch (err: any) {
+      const status = err.response?.status;
+      if (status === 429) {
+        setError("Trop de tentatives. Veuillez réessayer plus tard.");
+      } else if (status === 401) {
+        setError("Passkey non reconnue. Veuillez réessayer.");
       } else {
         setError("Une erreur est survenue lors de la connexion.");
       }
@@ -103,7 +142,9 @@ export const Login: React.FC = () => {
         mfaToken
           ? useRecovery
             ? "Saisissez l'un de vos codes de récupération."
-            : "Saisissez le code à 6 chiffres de votre application d'authentification."
+            : !hasTotp
+              ? "Utilisez votre passkey pour continuer."
+              : "Saisissez le code à 6 chiffres de votre application d'authentification."
           : "Connectez-vous avec l'adresse e-mail de votre compte Aegis AI."
       }
       footer={
@@ -134,47 +175,65 @@ export const Login: React.FC = () => {
               {error}
             </Note>
           )}
-          <Field
-            label={useRecovery ? "Code de récupération" : "Code à 6 chiffres"}
-            htmlFor="totp-code"
-          >
-            {useRecovery ? (
-              <Input
-                id="totp-code"
-                type="text"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                autoFocus
-                required
-                placeholder="XXXXX-XXXXX"
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value)}
-              />
-            ) : (
-              <Input
-                id="totp-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                autoFocus
-                required
-                maxLength={6}
-                placeholder="123456"
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
-              />
-            )}
-          </Field>
-          <Button
-            type="submit"
-            variant="primary"
-            block
-            loading={isLoading}
-            disabled={useRecovery ? !totpCode.trim() : totpCode.length !== 6}
-          >
-            Valider
-          </Button>
+          {hasPasskey && (
+            <Button
+              type="button"
+              variant={hasTotp ? "secondary" : "primary"}
+              block
+              loading={isLoading}
+              onClick={() => handlePasskey(mfaToken ?? undefined)}
+            >
+              <KeyRound />
+              Utiliser une passkey
+            </Button>
+          )}
+          {showCodeField && (
+            <Field
+              label={useRecovery ? "Code de récupération" : "Code à 6 chiffres"}
+              htmlFor="totp-code"
+            >
+              {useRecovery ? (
+                <Input
+                  id="totp-code"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  autoFocus
+                  required
+                  placeholder="XXXXX-XXXXX"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                />
+              ) : (
+                <Input
+                  id="totp-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  required
+                  maxLength={6}
+                  placeholder="123456"
+                  value={totpCode}
+                  onChange={(e) =>
+                    setTotpCode(e.target.value.replace(/\D/g, ""))
+                  }
+                />
+              )}
+            </Field>
+          )}
+          {showCodeField && (
+            <Button
+              type="submit"
+              variant="primary"
+              block
+              loading={isLoading}
+              disabled={useRecovery ? !totpCode.trim() : totpCode.length !== 6}
+            >
+              Valider
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -186,7 +245,9 @@ export const Login: React.FC = () => {
             }}
           >
             {useRecovery
-              ? "Utiliser un code d'authentification"
+              ? hasTotp
+                ? "Utiliser un code d'authentification"
+                : "Utiliser ma passkey"
               : "Utiliser un code de récupération"}
           </Button>
           <Button
@@ -195,6 +256,7 @@ export const Login: React.FC = () => {
             block
             onClick={() => {
               setMfaToken(null);
+              setMfaMethods(["totp"]);
               setUseRecovery(false);
               setTotpCode("");
               setError(null);
@@ -260,6 +322,17 @@ export const Login: React.FC = () => {
           >
             {isLoading ? "Connexion en cours..." : "Se connecter"}
           </Button>
+          {passkeySupported && (
+            <Button
+              type="button"
+              block
+              disabled={isLoading}
+              onClick={() => handlePasskey()}
+            >
+              <KeyRound />
+              Se connecter avec une passkey
+            </Button>
+          )}
           <p
             className={css({
               mt: "2",
