@@ -18,7 +18,9 @@ interface ResetMemberSecurityDialogProps {
 const errorMessage = (err: any): string => {
   switch (err?.response?.status) {
     case 401:
-      return "Mot de passe incorrect";
+      return err?.response?.data?.error === "invalid_password"
+        ? "Mot de passe incorrect"
+        : "Session expirée, réessayez";
     case 403:
       return "Seul le propriétaire peut réinitialiser la sécurité d'un membre.";
     case 404:
@@ -69,6 +71,10 @@ export const ResetMemberSecurityDialog: React.FC<
       onDone(member);
     } catch (err) {
       setError(errorMessage(err));
+      if ((err as any)?.response?.status === 401) {
+        const code = (err as any)?.response?.data?.error;
+        if (code !== "invalid_password") setPassword("");
+      }
     } finally {
       setSubmitting(false);
     }

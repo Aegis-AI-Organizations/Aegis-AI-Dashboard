@@ -61,7 +61,6 @@ describe("ResetMemberSecurityDialog", () => {
   });
 
   it.each([
-    [401, "Mot de passe incorrect"],
     [429, "Trop de tentatives, réessayez plus tard"],
     [404, "Ce compte ne peut pas être réinitialisé"],
     [409, "Ce compte ne peut pas être réinitialisé"],
@@ -71,6 +70,35 @@ describe("ResetMemberSecurityDialog", () => {
     typePassword("secret");
     confirm();
     expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("shows a wrong password for 401 invalid_password and stays open", async () => {
+    vi.mocked(api.post).mockRejectedValueOnce({
+      response: { status: 401, data: { error: "invalid_password" } },
+    });
+    const { onDone, onClose } = setup();
+    typePassword("secret");
+    confirm();
+    expect(
+      await screen.findByText("Mot de passe incorrect"),
+    ).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("shows an expired session for any other 401, clears the password and stays open", async () => {
+    vi.mocked(api.post).mockRejectedValueOnce({
+      response: { status: 401, data: { error: "unauthorized" } },
+    });
+    const { onDone, onClose } = setup();
+    typePassword("secret");
+    confirm();
+    expect(
+      await screen.findByText("Session expirée, réessayez"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Mot de passe")).toHaveValue("");
     expect(onDone).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
