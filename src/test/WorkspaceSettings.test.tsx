@@ -247,6 +247,64 @@ describe("WorkspaceSettings", () => {
     });
   });
 
+  it("offers the security reset only for resettable members and confirms it", async () => {
+    mockWorkspaces([sharedWorkspace]);
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/companies/me") return Promise.resolve({ data: company });
+      if (url === "/workspaces/me/members")
+        return Promise.resolve({
+          data: {
+            members: [
+              {
+                user_id: "u-owner",
+                email: "owner@test.com",
+                role: "owner",
+                security_resettable: true,
+              },
+              {
+                user_id: "u-2",
+                email: "member@test.com",
+                role: "viewer",
+                security_resettable: true,
+              },
+              { user_id: "u-3", email: "other@test.com", role: "viewer" },
+            ],
+          },
+        });
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    vi.mocked(api.post).mockResolvedValueOnce({ data: { success: true } });
+
+    render(<WorkspaceSettings />);
+    await screen.findByText("member@test.com");
+
+    expect(
+      screen.queryByLabelText("Réinitialiser la sécurité de owner@test.com"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Réinitialiser la sécurité de other@test.com"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByLabelText("Réinitialiser la sécurité de member@test.com"),
+    );
+    fireEvent.change(screen.getByLabelText("Mot de passe"), {
+      target: { value: "secret" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Réinitialiser" }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith(
+        "/workspaces/me/members/u-2/reset-security",
+        { password: "secret" },
+        expect.anything(),
+      );
+    });
+    expect(
+      await screen.findByText(/Sécurité de member@test.com réinitialisée/),
+    ).toBeInTheDocument();
+  });
+
   it("disables converting back to private while other members remain", async () => {
     mockWorkspaces([sharedWorkspace]);
     vi.mocked(api.get).mockImplementation((url: string) => {
