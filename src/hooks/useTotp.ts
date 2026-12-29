@@ -38,7 +38,8 @@ export const useTotp = () => {
   const confirmEnrollment = useCallback(
     (code: string) =>
       run(async () => {
-        await api.post("/auth/totp/enroll/confirm", { code });
+        const { data } = await api.post("/auth/totp/enroll/confirm", { code });
+        return (data?.recovery_codes ?? []) as string[];
       }, "Erreur lors de la confirmation du code"),
     [run],
   );
@@ -51,5 +52,24 @@ export const useTotp = () => {
     [run],
   );
 
-  return { startEnrollment, confirmEnrollment, disable, isLoading, error };
+  const regenerateRecoveryCodes = useCallback(
+    (password: string, code: string) =>
+      run(async () => {
+        const { data } = await api.post("/auth/totp/recovery/regenerate", {
+          password,
+          code,
+        });
+        return (data?.recovery_codes ?? []) as string[];
+      }, "Erreur lors de la régénération des codes de récupération"),
+    [run],
+  );
+
+  return {
+    startEnrollment,
+    confirmEnrollment,
+    regenerateRecoveryCodes,
+    disable,
+    isLoading,
+    error,
+  };
 };

@@ -306,6 +306,123 @@ describe("Settings Page", () => {
     });
   });
 
+  describe("recovery codes", () => {
+    const tenCodes = Array.from({ length: 10 }, (_, i) => `ABCDE-FGH${i}J`);
+    const openSecurity = () => {
+      render(
+        <MemoryRouter>
+          <Settings />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByText("Sécurité"));
+    };
+
+    it("shows the codes panel after enrollment, gated by the checkbox", async () => {
+      vi.mocked(api.post)
+        .mockResolvedValueOnce({
+          data: { secret: "JBSWY3DPEHPK3PXP", otpauth_uri: "otpauth://totp/x" },
+        })
+        .mockResolvedValueOnce({
+          data: { success: true, recovery_codes: tenCodes },
+        });
+      openSecurity();
+      fireEvent.click(screen.getByRole("button", { name: "Activer la 2FA" }));
+      fireEvent.change(await screen.findByLabelText("Code à 6 chiffres"), {
+        target: { value: "123456" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
+      expect(await screen.findAllByText(/^ABCDE-FGH\dJ$/)).toHaveLength(10);
+      const close = screen.getByRole("button", { name: "Terminer" });
+      expect(close).toBeDisabled();
+      fireEvent.click(screen.getByLabelText("J'ai enregistré mes codes"));
+      expect(close).toBeEnabled();
+    });
+
+    it("shows 'N codes restants' without warning above 2", () => {
+      mockState.user = {
+        ...mockState.user,
+        totp_enabled: true,
+        recovery_codes_generated: true,
+        recovery_codes_remaining: 7,
+      } as any;
+      openSecurity();
+      expect(screen.getByText("7 codes restants")).toBeInTheDocument();
+      expect(screen.queryByText(/peu de codes/)).not.toBeInTheDocument();
+    });
+
+    it("warns when 2 or fewer codes remain", () => {
+      mockState.user = {
+        ...mockState.user,
+        totp_enabled: true,
+        recovery_codes_generated: true,
+        recovery_codes_remaining: 2,
+      } as any;
+      openSecurity();
+      expect(screen.getByText("2 codes restants")).toBeInTheDocument();
+      expect(screen.getByText(/peu de codes/)).toBeInTheDocument();
+    });
+
+    it("warns about zero codes only when they were generated", () => {
+      mockState.user = {
+        ...mockState.user,
+        totp_enabled: true,
+        recovery_codes_generated: true,
+      } as any;
+      openSecurity();
+      expect(screen.getByText("0 codes restants")).toBeInTheDocument();
+      expect(screen.getByText(/Plus aucun code/)).toBeInTheDocument();
+    });
+
+    it("regenerate dialog needs password and code, then shows the new codes", async () => {
+      mockState.user = {
+        ...mockState.user,
+        totp_enabled: true,
+        recovery_codes_generated: true,
+        recovery_codes_remaining: 1,
+      } as any;
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: { recovery_codes: tenCodes },
+      });
+      openSecurity();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Régénérer les codes" }),
+      );
+      const submit = (
+        await screen.findAllByRole("button", { name: "Régénérer les codes" })
+      ).find((b) => b.getAttribute("type") === "submit")!;
+      expect(submit).toBeDisabled();
+      fireEvent.change(screen.getByLabelText("Mot de passe"), {
+        target: { value: "pw" },
+      });
+      fireEvent.change(screen.getByLabelText("Code à 6 chiffres"), {
+        target: { value: "654321" },
+      });
+      expect(submit).toBeEnabled();
+      fireEvent.click(submit);
+      expect(await screen.findAllByText(/^ABCDE-FGH\dJ$/)).toHaveLength(10);
+      expect(api.post).toHaveBeenCalledWith("/auth/totp/recovery/regenerate", {
+        password: "pw",
+        code: "654321",
+      });
+    });
+
+    it("shows the banner when 2FA is on and no codes were generated", () => {
+      mockState.user = { ...mockState.user, totp_enabled: true } as any;
+      openSecurity();
+      expect(
+        screen.getByText(/pas de codes de récupération/),
+      ).toBeInTheDocument();
+    });
+
+    it("never shows banner nor counter when 2FA is off", () => {
+      openSecurity();
+      expect(
+        screen.queryByText(/pas de codes de récupération/),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/codes? restants?/)).not.toBeInTheDocument();
+    });
+  });
+
   it("renders the profile tab by default", () => {
     render(
       <MemoryRouter>

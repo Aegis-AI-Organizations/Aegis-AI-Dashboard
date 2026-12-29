@@ -28,6 +28,8 @@ import { PasswordPromptModal } from "../components/ui/PasswordPromptModal";
 import { RoleBadge } from "../components/ui/RoleBadge";
 import { useSessions } from "../hooks/useSessions";
 import { useTotp, type TotpEnrollment } from "../hooks/useTotp";
+import { RecoveryCodesPanel } from "../components/security/RecoveryCodesPanel";
+import { RecoveryCodesBanner } from "../components/security/RecoveryCodesBanner";
 
 const formatSessionDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", {
@@ -85,8 +87,14 @@ const formBody = css({
 
 const TwoFactorCard: React.FC = () => {
   const { user, setAuth, accessToken } = useAuthStore();
-  const { startEnrollment, confirmEnrollment, disable, isLoading, error } =
-    useTotp();
+  const {
+    startEnrollment,
+    confirmEnrollment,
+    regenerateRecoveryCodes,
+    disable,
+    isLoading,
+    error,
+  } = useTotp();
   const [enabled, setEnabled] = useState(!!user?.totp_enabled);
   const [enrollment, setEnrollment] = useState<TotpEnrollment | null>(null);
   const [code, setCode] = useState("");
@@ -94,14 +102,26 @@ const TwoFactorCard: React.FC = () => {
   const [disablePassword, setDisablePassword] = useState("");
   const [disableCode, setDisableCode] = useState("");
   const [showDisablePassword, setShowDisablePassword] = useState(false);
+  const [newCodes, setNewCodes] = useState<string[] | null>(null);
+  const [isRegenOpen, setIsRegenOpen] = useState(false);
+  const [regenPassword, setRegenPassword] = useState("");
+  const [regenCode, setRegenCode] = useState("");
+  const [showRegenPassword, setShowRegenPassword] = useState(false);
+  const generated = !!user?.recovery_codes_generated;
+  const remaining = user?.recovery_codes_remaining ?? 0;
 
   useEffect(() => {
     setEnabled(!!user?.totp_enabled);
   }, [user?.totp_enabled]);
 
-  const syncStore = (totpEnabled: boolean) => {
+  const syncStore = (totpEnabled: boolean, codeCount = 0) => {
     if (accessToken && user) {
-      setAuth(accessToken, { ...user, totp_enabled: totpEnabled });
+      setAuth(accessToken, {
+        ...user,
+        totp_enabled: totpEnabled,
+        recovery_codes_remaining: codeCount,
+        recovery_codes_generated: totpEnabled && codeCount > 0,
+      });
     }
   };
 
@@ -117,11 +137,12 @@ const TwoFactorCard: React.FC = () => {
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await confirmEnrollment(code);
+      const codes = await confirmEnrollment(code);
       setEnabled(true);
       setEnrollment(null);
       setCode("");
-      syncStore(true);
+      setNewCodes(codes.length > 0 ? codes : null);
+      syncStore(true, codes.length);
     } catch {
       // The hook exposes the message through `error`.
     }
@@ -141,6 +162,24 @@ const TwoFactorCard: React.FC = () => {
     }
   };
 
+  const handleRegenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const codes = await regenerateRecoveryCodes(regenPassword, regenCode);
+      closeRegen();
+      setNewCodes(codes);
+      syncStore(true, codes.length);
+    } catch {
+      // The hook exposes the message through `error`.
+    }
+  };
+
+  const closeRegen = () => {
+    setIsRegenOpen(false);
+    setRegenPassword("");
+    setRegenCode("");
+  };
+
   const closeDisable = () => {
     setIsDisableOpen(false);
     setDisablePassword("");
@@ -155,12 +194,41 @@ const TwoFactorCard: React.FC = () => {
       />
       <CardBody className={css({ display: "grid", gap: "4" })}>
         {enabled ? (
-          <div
-            className={css({ display: "flex", alignItems: "center", gap: "2" })}
-          >
-            <Dot tone="success" />
-            <span>2FA activée</span>
-          </div>
+          <>
+            <div
+              className={css({
+                display: "flex",
+                alignItems: "center",
+                gap: "2",
+              })}
+            >
+              <Dot tone="success" />
+              <span>2FA activée</span>
+            </div>
+            {newCodes ? (
+              <RecoveryCodesPanel
+                codes={newCodes}
+                onDone={() => setNewCodes(null)}
+              />
+            ) : generated ? (
+              <>
+                <p className={text.muted}>
+                  {remaining === 1
+                    ? "1 code restant"
+                    : `${remaining} codes restants`}
+                </p>
+                {remaining <= 2 && (
+                  <Note tone="warn" icon={AlertCircle}>
+                    {remaining === 0
+                      ? "Plus aucun code de récupération : régénérez-en de nouveaux."
+                      : "Il vous reste peu de codes de récupération : pensez à en régénérer."}
+                  </Note>
+                )}
+              </>
+            ) : (
+              <RecoveryCodesBanner onGenerate={() => setIsRegenOpen(true)} />
+            )}
+          </>
         ) : enrollment ? (
           <form
             onSubmit={handleConfirm}
@@ -259,7 +327,12 @@ const TwoFactorCard: React.FC = () => {
       </CardBody>
       <CardFooter className={css({ justifyContent: "flex-end" })}>
         {enabled ? (
-          <Button onClick={() => setIsDisableOpen(true)}>Désactiver</Button>
+          <>
+            <Button onClick={() => setIsRegenOpen(true)}>
+              Régénérer les codes
+            </Button>
+            <Button onClick={() => setIsDisableOpen(true)}>Désactiver</Button>
+          </>
         ) : (
           !enrollment && (
             <Button variant="primary" loading={isLoading} onClick={handleStart}>
@@ -268,6 +341,58 @@ const TwoFactorCard: React.FC = () => {
           )
         )}
       </CardFooter>
+
+      <Dialog
+        open={isRegenOpen}
+        onClose={closeRegen}
+        title="Régénérer les codes de récupération"
+        description="Les anciens codes seront invalidés. Confirmez avec votre mot de passe et un code de votre application d'authentification."
+      >
+        <form
+          onSubmit={handleRegenerate}
+          className={css({ display: "grid", gap: "4" })}
+        >
+          <Field label="Mot de passe" htmlFor="totpRegenPassword">
+            <PasswordInput
+              id="totpRegenPassword"
+              autoComplete="current-password"
+              required
+              value={regenPassword}
+              onChange={(e) => setRegenPassword(e.target.value)}
+              show={showRegenPassword}
+              onToggleShow={() => setShowRegenPassword((v) => !v)}
+            />
+          </Field>
+          <Field label="Code à 6 chiffres" htmlFor="totpRegenCode">
+            <Input
+              id="totpRegenCode"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              required
+              placeholder="123456"
+              value={regenCode}
+              onChange={(e) => setRegenCode(e.target.value.replace(/\D/g, ""))}
+            />
+          </Field>
+          <Feedback message={error ? { type: "error", text: error } : null} />
+          <div className={css({ display: "grid", gap: "2" })}>
+            <Button
+              type="submit"
+              variant="primary"
+              block
+              loading={isLoading}
+              disabled={!regenPassword || regenCode.length !== 6}
+            >
+              Régénérer les codes
+            </Button>
+            <Button type="button" variant="ghost" block onClick={closeRegen}>
+              Annuler
+            </Button>
+          </div>
+        </form>
+      </Dialog>
 
       <Dialog
         open={isDisableOpen}

@@ -63,4 +63,32 @@ describe("useTotp Hook", () => {
     expect(result.current.error).toBe("Code invalide");
     expect(result.current.isLoading).toBe(false);
   });
+
+  it("confirmEnrollment resolves with the recovery codes", async () => {
+    (api.post as any).mockResolvedValue({
+      data: { success: true, recovery_codes: ["AAAAA-BBBBB", "CCCCC-DDDDD"] },
+    });
+    const { result } = renderHook(() => useTotp());
+    let codes: string[] = [];
+    await act(async () => {
+      codes = await result.current.confirmEnrollment("123456");
+    });
+    expect(codes).toEqual(["AAAAA-BBBBB", "CCCCC-DDDDD"]);
+  });
+
+  it("regenerateRecoveryCodes posts password and code and returns the codes", async () => {
+    (api.post as any).mockResolvedValue({
+      data: { recovery_codes: ["EEEEE-FFFFF"] },
+    });
+    const { result } = renderHook(() => useTotp());
+    let codes: string[] = [];
+    await act(async () => {
+      codes = await result.current.regenerateRecoveryCodes("pw", "654321");
+    });
+    expect(api.post).toHaveBeenCalledWith("/auth/totp/recovery/regenerate", {
+      password: "pw",
+      code: "654321",
+    });
+    expect(codes).toEqual(["EEEEE-FFFFF"]);
+  });
 });

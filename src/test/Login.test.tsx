@@ -239,6 +239,32 @@ describe("Login Page", () => {
       });
     });
 
+    it("toggles to a free-text recovery code input and posts it unchanged", async () => {
+      await loginToCodeStep();
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: "Utiliser un code de récupération",
+        }),
+      );
+      const input = screen.getByLabelText("Code de récupération");
+      fireEvent.change(input, { target: { value: "abcde-fgh2j" } });
+      expect(input).toHaveValue("abcde-fgh2j");
+      expect(input).not.toHaveAttribute("maxlength");
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: {
+          access_token: "jwt",
+          user: { id: "1", email: "test@aegis.ai", name: "Test User" },
+        },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+      });
+      expect(api.post).toHaveBeenCalledWith("/auth/login/totp", {
+        mfa_token: "mfa-jwt",
+        code: "abcde-fgh2j",
+      });
+    });
+
     it("submitting the wrong code shows an error and stays on the code step", async () => {
       await loginToCodeStep();
       vi.mocked(api.post).mockRejectedValueOnce({ response: { status: 401 } });

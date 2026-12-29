@@ -21,6 +21,9 @@ export interface User {
   avatar_url?: string;
   workspace_visibility?: WorkspaceVisibility;
   totp_enabled?: boolean;
+  // Omitted by the gateway when 0/false: treat missing as 0/false.
+  recovery_codes_remaining?: number;
+  recovery_codes_generated?: boolean;
 }
 
 export interface Workspace {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { css } from "styled-system/css";
 import { Button, Logo } from "../ui/kit";
@@ -9,10 +9,12 @@ import { CommandPalette } from "./CommandPalette";
 import { MobileNav } from "./MobileNav";
 import { NotificationBell } from "./NotificationBell";
 import { Sidebar } from "./Sidebar";
+import { RecoveryCodesBanner } from "../security/RecoveryCodesBanner";
 
 export const AdminLayout: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { pathname } = useLocation();
   const openSearch = () => setPaletteOpen(true);
 
   useEffect(() => {
@@ -103,6 +105,7 @@ export const AdminLayout: React.FC = () => {
             pb: "12",
           })}
         >
+          {pathname !== "/settings" && <RecoveryCodesBanner />}
           <Outlet />
         </main>
       </div>

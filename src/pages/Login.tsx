@@ -22,6 +22,7 @@ export const Login: React.FC = () => {
   // Held in component state only for the code step, never persisted.
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [totpCode, setTotpCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,7 +101,9 @@ export const Login: React.FC = () => {
       title="Accédez à votre console"
       description={
         mfaToken
-          ? "Saisissez le code à 6 chiffres de votre application d'authentification."
+          ? useRecovery
+            ? "Saisissez l'un de vos codes de récupération."
+            : "Saisissez le code à 6 chiffres de votre application d'authentification."
           : "Connectez-vous avec l'adresse e-mail de votre compte Aegis AI."
       }
       footer={
@@ -131,26 +134,44 @@ export const Login: React.FC = () => {
               {error}
             </Note>
           )}
-          <Field label="Code à 6 chiffres" htmlFor="totp-code">
-            <Input
-              id="totp-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              autoFocus
-              required
-              maxLength={6}
-              placeholder="123456"
-              value={totpCode}
-              onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
-            />
+          <Field
+            label={useRecovery ? "Code de récupération" : "Code à 6 chiffres"}
+            htmlFor="totp-code"
+          >
+            {useRecovery ? (
+              <Input
+                id="totp-code"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                autoFocus
+                required
+                placeholder="XXXXX-XXXXX"
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value)}
+              />
+            ) : (
+              <Input
+                id="totp-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                maxLength={6}
+                placeholder="123456"
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
+              />
+            )}
           </Field>
           <Button
             type="submit"
             variant="primary"
             block
             loading={isLoading}
-            disabled={totpCode.length !== 6}
+            disabled={useRecovery ? !totpCode.trim() : totpCode.length !== 6}
           >
             Valider
           </Button>
@@ -159,7 +180,22 @@ export const Login: React.FC = () => {
             variant="ghost"
             block
             onClick={() => {
+              setUseRecovery((v) => !v);
+              setTotpCode("");
+              setError(null);
+            }}
+          >
+            {useRecovery
+              ? "Utiliser un code d'authentification"
+              : "Utiliser un code de récupération"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            block
+            onClick={() => {
               setMfaToken(null);
+              setUseRecovery(false);
               setTotpCode("");
               setError(null);
             }}

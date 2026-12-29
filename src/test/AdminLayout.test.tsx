@@ -83,4 +83,39 @@ describe("AdminLayout", () => {
 
     expect(screen.getByText("LoginPage")).toBeInTheDocument();
   });
+
+  it("shows the recovery codes banner only for 2FA users without codes", () => {
+    const renderLayout = () =>
+      render(
+        <MemoryRouter>
+          <AdminLayout />
+        </MemoryRouter>,
+      );
+    const base = {
+      id: "1",
+      email: "a@b.c",
+      name: "A",
+      workspace_id: "w",
+      role: "admin",
+    } as const;
+    useAuthStore.setState({ user: { ...base, totp_enabled: true } });
+    const { unmount } = renderLayout();
+    expect(
+      screen.getByText(/pas de codes de récupération/),
+    ).toBeInTheDocument();
+    unmount();
+    useAuthStore.setState({
+      user: { ...base, totp_enabled: true, recovery_codes_generated: true },
+    });
+    const second = renderLayout();
+    expect(
+      screen.queryByText(/pas de codes de récupération/),
+    ).not.toBeInTheDocument();
+    second.unmount();
+    useAuthStore.setState({ user: { ...base, totp_enabled: false } });
+    renderLayout();
+    expect(
+      screen.queryByText(/pas de codes de récupération/),
+    ).not.toBeInTheDocument();
+  });
 });
