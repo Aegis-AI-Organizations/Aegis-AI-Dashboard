@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { AlertCircle, Camera, CheckCircle2, Copy, Trash2 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { css, cx } from "styled-system/css";
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
@@ -26,6 +27,7 @@ import { ProfileCircle } from "../components/ui/ProfileCircle";
 import { PasswordPromptModal } from "../components/ui/PasswordPromptModal";
 import { RoleBadge } from "../components/ui/RoleBadge";
 import { useSessions } from "../hooks/useSessions";
+import { useTotp, type TotpEnrollment } from "../hooks/useTotp";
 
 const formatSessionDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", {
@@ -80,6 +82,249 @@ const formBody = css({
   gap: "4",
   flex: "1",
 });
+
+const TwoFactorCard: React.FC = () => {
+  const { user, setAuth, accessToken } = useAuthStore();
+  const { startEnrollment, confirmEnrollment, disable, isLoading, error } =
+    useTotp();
+  const [enabled, setEnabled] = useState(!!user?.totp_enabled);
+  const [enrollment, setEnrollment] = useState<TotpEnrollment | null>(null);
+  const [code, setCode] = useState("");
+  const [isDisableOpen, setIsDisableOpen] = useState(false);
+  const [disablePassword, setDisablePassword] = useState("");
+  const [disableCode, setDisableCode] = useState("");
+  const [showDisablePassword, setShowDisablePassword] = useState(false);
+
+  useEffect(() => {
+    setEnabled(!!user?.totp_enabled);
+  }, [user?.totp_enabled]);
+
+  const syncStore = (totpEnabled: boolean) => {
+    if (accessToken && user) {
+      setAuth(accessToken, { ...user, totp_enabled: totpEnabled });
+    }
+  };
+
+  const handleStart = async () => {
+    try {
+      setEnrollment(await startEnrollment());
+      setCode("");
+    } catch {
+      // The hook exposes the message through `error`.
+    }
+  };
+
+  const handleConfirm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await confirmEnrollment(code);
+      setEnabled(true);
+      setEnrollment(null);
+      setCode("");
+      syncStore(true);
+    } catch {
+      // The hook exposes the message through `error`.
+    }
+  };
+
+  const handleDisable = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await disable(disablePassword, disableCode);
+      setEnabled(false);
+      setIsDisableOpen(false);
+      setDisablePassword("");
+      setDisableCode("");
+      syncStore(false);
+    } catch {
+      // The hook exposes the message through `error`.
+    }
+  };
+
+  const closeDisable = () => {
+    setIsDisableOpen(false);
+    setDisablePassword("");
+    setDisableCode("");
+  };
+
+  return (
+    <Card className={css({ maxW: "720px" })}>
+      <CardHeader
+        title="Authentification à deux facteurs"
+        sub="Ajoutez un code à usage unique généré par une application d'authentification à chaque connexion."
+      />
+      <CardBody className={css({ display: "grid", gap: "4" })}>
+        {enabled ? (
+          <div
+            className={css({ display: "flex", alignItems: "center", gap: "2" })}
+          >
+            <Dot tone="success" />
+            <span>2FA activée</span>
+          </div>
+        ) : enrollment ? (
+          <form
+            onSubmit={handleConfirm}
+            className={css({ display: "grid", gap: "4" })}
+          >
+            <p className={text.muted}>
+              Scannez ce QR code avec votre application d'authentification, puis
+              saisissez le code à 6 chiffres affiché.
+            </p>
+            <div
+              className={css({
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "4",
+              })}
+            >
+              <div className={css({ bg: "white", p: "3", borderRadius: "md" })}>
+                <QRCodeSVG
+                  value={enrollment.otpauth_uri}
+                  size={160}
+                  role="img"
+                  aria-label="QR code d'activation de la 2FA"
+                />
+              </div>
+              <div className={css({ minW: "0", overflowWrap: "anywhere" })}>
+                <p className={text.muted}>
+                  Impossible de scanner ? Saisissez cette clé manuellement :
+                </p>
+                <div
+                  className={css({
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1",
+                  })}
+                >
+                  <code className={text.mono}>{enrollment.secret}</code>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon
+                    title="Copier la clé"
+                    aria-label="Copier la clé"
+                    onClick={() =>
+                      navigator.clipboard.writeText(enrollment.secret)
+                    }
+                  >
+                    <Copy />
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <Field label="Code à 6 chiffres" htmlFor="totpEnrollCode">
+              <Input
+                id="totpEnrollCode"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                pattern="[0-9]{6}"
+                placeholder="123456"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              />
+            </Field>
+            <div
+              className={css({ display: "flex", gap: "2", flexWrap: "wrap" })}
+            >
+              <Button
+                type="submit"
+                variant="primary"
+                loading={isLoading}
+                disabled={code.length !== 6}
+              >
+                Confirmer
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setEnrollment(null)}
+              >
+                Annuler
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <p className={text.muted}>
+            La 2FA est désactivée : votre compte n'est protégé que par son mot
+            de passe.
+          </p>
+        )}
+        {!isDisableOpen && (
+          <Feedback message={error ? { type: "error", text: error } : null} />
+        )}
+      </CardBody>
+      <CardFooter className={css({ justifyContent: "flex-end" })}>
+        {enabled ? (
+          <Button onClick={() => setIsDisableOpen(true)}>Désactiver</Button>
+        ) : (
+          !enrollment && (
+            <Button variant="primary" loading={isLoading} onClick={handleStart}>
+              Activer la 2FA
+            </Button>
+          )
+        )}
+      </CardFooter>
+
+      <Dialog
+        open={isDisableOpen}
+        onClose={closeDisable}
+        title="Désactiver la 2FA"
+        description="Confirmez avec votre mot de passe et un code de votre application d'authentification."
+      >
+        <form
+          onSubmit={handleDisable}
+          className={css({ display: "grid", gap: "4" })}
+        >
+          <Field label="Mot de passe" htmlFor="totpDisablePassword">
+            <PasswordInput
+              id="totpDisablePassword"
+              autoComplete="current-password"
+              required
+              value={disablePassword}
+              onChange={(e) => setDisablePassword(e.target.value)}
+              show={showDisablePassword}
+              onToggleShow={() => setShowDisablePassword((v) => !v)}
+            />
+          </Field>
+          <Field label="Code à 6 chiffres" htmlFor="totpDisableCode">
+            <Input
+              id="totpDisableCode"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              required
+              placeholder="123456"
+              value={disableCode}
+              onChange={(e) =>
+                setDisableCode(e.target.value.replace(/\D/g, ""))
+              }
+            />
+          </Field>
+          <Feedback message={error ? { type: "error", text: error } : null} />
+          <div className={css({ display: "grid", gap: "2" })}>
+            <Button
+              type="submit"
+              variant="primary"
+              block
+              loading={isLoading}
+              disabled={!disablePassword || disableCode.length !== 6}
+            >
+              Désactiver la 2FA
+            </Button>
+            <Button type="button" variant="ghost" block onClick={closeDisable}>
+              Annuler
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </Card>
+  );
+};
 
 export const Settings: React.FC = () => {
   const { user, setAuth, accessToken } = useAuthStore();
@@ -543,6 +788,7 @@ export const Settings: React.FC = () => {
               </CardFooter>
             </form>
           </Card>
+          <TwoFactorCard />
           <Card className={css({ maxW: "720px" })}>
             <CardHeader
               title="Sessions actives"

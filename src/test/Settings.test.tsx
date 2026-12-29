@@ -202,6 +202,110 @@ describe("Settings Page", () => {
     );
   });
 
+  describe("two-factor authentication", () => {
+    const openSecurity = () => {
+      render(
+        <MemoryRouter>
+          <Settings />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByText("Sécurité"));
+    };
+
+    it("shows 'Activer la 2FA' when totp is disabled", () => {
+      openSecurity();
+      expect(
+        screen.getByRole("button", { name: "Activer la 2FA" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("2FA activée")).not.toBeInTheDocument();
+    });
+
+    it("clicking 'Activer la 2FA' displays the QR code and secret", async () => {
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: {
+          secret: "JBSWY3DPEHPK3PXP",
+          otpauth_uri:
+            "otpauth://totp/Aegis:enzo@aegis.ai?secret=JBSWY3DPEHPK3PXP",
+        },
+      });
+      openSecurity();
+      fireEvent.click(screen.getByRole("button", { name: "Activer la 2FA" }));
+      expect(await screen.findByText("JBSWY3DPEHPK3PXP")).toBeInTheDocument();
+      expect(api.post).toHaveBeenCalledWith("/auth/totp/enroll/start");
+      expect(screen.getByRole("img", { name: /QR code/i })).toBeInTheDocument();
+      expect(screen.getByLabelText("Code à 6 chiffres")).toBeInTheDocument();
+    });
+
+    it("confirming with the right code shows the enabled state", async () => {
+      vi.mocked(api.post)
+        .mockResolvedValueOnce({
+          data: { secret: "JBSWY3DPEHPK3PXP", otpauth_uri: "otpauth://totp/x" },
+        })
+        .mockResolvedValueOnce({ data: { success: true } });
+      openSecurity();
+      fireEvent.click(screen.getByRole("button", { name: "Activer la 2FA" }));
+      const codeInput = await screen.findByLabelText("Code à 6 chiffres");
+      fireEvent.change(codeInput, { target: { value: "123456" } });
+      fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
+      expect(await screen.findByText("2FA activée")).toBeInTheDocument();
+      expect(api.post).toHaveBeenCalledWith("/auth/totp/enroll/confirm", {
+        code: "123456",
+      });
+      expect(mockSetAuth).toHaveBeenCalledWith(
+        "fake-jwt",
+        expect.objectContaining({ totp_enabled: true }),
+      );
+    });
+
+    it("shows the API error when the confirmation code is wrong", async () => {
+      vi.mocked(api.post)
+        .mockResolvedValueOnce({
+          data: { secret: "JBSWY3DPEHPK3PXP", otpauth_uri: "otpauth://totp/x" },
+        })
+        .mockRejectedValueOnce({
+          response: { data: { error: "Code invalide" } },
+        });
+      openSecurity();
+      fireEvent.click(screen.getByRole("button", { name: "Activer la 2FA" }));
+      fireEvent.change(await screen.findByLabelText("Code à 6 chiffres"), {
+        target: { value: "000000" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
+      expect(await screen.findByText("Code invalide")).toBeInTheDocument();
+      expect(screen.queryByText("2FA activée")).not.toBeInTheDocument();
+    });
+
+    it("disabling asks for password and code, then shows the disabled state", async () => {
+      mockState.user = { ...mockState.user, totp_enabled: true } as any;
+      vi.mocked(api.post).mockResolvedValueOnce({ data: { success: true } });
+      openSecurity();
+      expect(screen.getByText("2FA activée")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Désactiver" }));
+      fireEvent.change(await screen.findByLabelText("Mot de passe"), {
+        target: { value: "my-password" },
+      });
+      fireEvent.change(screen.getByLabelText("Code à 6 chiffres"), {
+        target: { value: "654321" },
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: "Désactiver la 2FA" }),
+      );
+      await waitFor(() =>
+        expect(api.post).toHaveBeenCalledWith("/auth/totp/disable", {
+          password: "my-password",
+          code: "654321",
+        }),
+      );
+      expect(
+        await screen.findByRole("button", { name: "Activer la 2FA" }),
+      ).toBeInTheDocument();
+      expect(mockSetAuth).toHaveBeenCalledWith(
+        "fake-jwt",
+        expect.objectContaining({ totp_enabled: false }),
+      );
+    });
+  });
+
   it("renders the profile tab by default", () => {
     render(
       <MemoryRouter>

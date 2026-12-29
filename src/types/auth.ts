@@ -20,6 +20,7 @@ export interface User {
   role: UserRole;
   avatar_url?: string;
   workspace_visibility?: WorkspaceVisibility;
+  totp_enabled?: boolean;
 }
 
 export interface Workspace {

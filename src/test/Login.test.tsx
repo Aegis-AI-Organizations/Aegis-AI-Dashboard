@@ -185,4 +185,74 @@ describe("Login Page", () => {
     fireEvent.click(toggleButton);
     expect(passwordInput).toHaveAttribute("type", "password");
   });
+
+  describe("two-factor step", () => {
+    const loginToCodeStep = async () => {
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: { requires_totp: true, mfa_token: "mfa-jwt" },
+      });
+      render(
+        <MemoryRouter>
+          <Login />
+        </MemoryRouter>,
+      );
+      fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
+        target: { value: "test@aegis.ai" },
+      });
+      fireEvent.change(screen.getByLabelText("Mot de passe"), {
+        target: { value: "AegisSecur1ty!" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+      });
+    };
+
+    it("shows the code step when the login response requires_totp", async () => {
+      await loginToCodeStep();
+      expect(
+        await screen.findByLabelText("Code à 6 chiffres"),
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText("Mot de passe")).not.toBeInTheDocument();
+      expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    });
+
+    it("submitting the right code completes login and navigates", async () => {
+      await loginToCodeStep();
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: {
+          access_token: "jwt",
+          user: { id: "1", email: "test@aegis.ai", name: "Test User" },
+        },
+      });
+      fireEvent.change(await screen.findByLabelText("Code à 6 chiffres"), {
+        target: { value: "123456" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+      });
+      await waitFor(() =>
+        expect(useAuthStore.getState().isAuthenticated).toBe(true),
+      );
+      expect(api.post).toHaveBeenCalledWith("/auth/login/totp", {
+        mfa_token: "mfa-jwt",
+        code: "123456",
+      });
+    });
+
+    it("submitting the wrong code shows an error and stays on the code step", async () => {
+      await loginToCodeStep();
+      vi.mocked(api.post).mockRejectedValueOnce({ response: { status: 401 } });
+      fireEvent.change(await screen.findByLabelText("Code à 6 chiffres"), {
+        target: { value: "000000" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+      });
+      expect(
+        await screen.findByText("Code incorrect. Veuillez réessayer."),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("Code à 6 chiffres")).toBeInTheDocument();
+      expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    });
+  });
 });
