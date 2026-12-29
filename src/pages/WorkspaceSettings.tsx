@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Globe, Lock, UserMinus } from "lucide-react";
+import { Globe, Lock, ShieldOff, UserMinus } from "lucide-react";
 import { api } from "../api/Axios";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { CreateWorkspaceModal } from "../components/layout/CreateWorkspaceModal";
 import { css } from "styled-system/css";
+import {
+  ResetMemberSecurityDialog,
+  type ResetMemberTarget,
+} from "../components/workspace/ResetMemberSecurityDialog";
 import {
   Button,
   Card,
@@ -33,6 +37,7 @@ interface WorkspaceMemberRow {
   user_id: string;
   email: string;
   role: string;
+  security_resettable?: boolean;
 }
 
 const memberRoleOptions = [
@@ -60,6 +65,9 @@ export const WorkspaceSettings: React.FC = () => {
   const isShared = activeWorkspace?.visibility === "shared";
 
   const [members, setMembers] = useState<WorkspaceMemberRow[]>([]);
+  const [resetTarget, setResetTarget] = useState<ResetMemberTarget | null>(
+    null,
+  );
   const [isConvertingVisibility, setIsConvertingVisibility] = useState(false);
   const [visibilityError, setVisibilityError] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -387,6 +395,29 @@ export const WorkspaceSettings: React.FC = () => {
                           )}
                         </td>
                         <td>
+                          {member.role !== "owner" &&
+                            member.security_resettable === true && (
+                              <button
+                                type="button"
+                                aria-label={`Réinitialiser la sécurité de ${member.email}`}
+                                title="Réinitialiser la sécurité"
+                                onClick={() =>
+                                  setResetTarget({
+                                    user_id: member.user_id,
+                                    email: member.email,
+                                  })
+                                }
+                                className={css({
+                                  color: "fg2",
+                                  mr: "3",
+                                  _hover: { opacity: 0.8 },
+                                })}
+                              >
+                                <ShieldOff
+                                  className={css({ w: "4", h: "4" })}
+                                />
+                              </button>
+                            )}
                           {member.role !== "owner" && (
                             <button
                               type="button"
@@ -410,6 +441,17 @@ export const WorkspaceSettings: React.FC = () => {
           </CardBody>
         </Card>
       )}
+      <ResetMemberSecurityDialog
+        member={resetTarget}
+        onClose={() => setResetTarget(null)}
+        onDone={(target) => {
+          setResetTarget(null);
+          setMessage({
+            type: "success",
+            text: `Sécurité de ${target.email} réinitialisée. Le membre a été déconnecté et devra reconfigurer sa double authentification.`,
+          });
+        }}
+      />
     </Page>
   );
 };
