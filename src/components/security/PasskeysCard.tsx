@@ -246,7 +246,9 @@ export const PasskeysCard: React.FC = () => {
         onClose={() => setToDelete(null)}
         onSubmit={handleDelete}
         title="Supprimer la passkey"
-        message={`Confirmez avec votre mot de passe pour supprimer « ${toDelete?.name ?? ""} ».`}
+        message={`Confirmez avec votre mot de passe pour supprimer « ${
+          toDelete?.name ?? ""
+        } ».`}
         submitText="Supprimer"
       />
     </Card>
