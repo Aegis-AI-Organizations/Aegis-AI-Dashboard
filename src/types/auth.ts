@@ -55,3 +55,18 @@ export interface LoginMfaChallenge {
   mfa_methods?: MfaMethod[];
   mfa_token: string;
 }
+
+export interface ActivityEntry {
+  id: string;
+  action: string;
+  // Omitted by the gateway when empty/false: treat missing as ""/false.
+  ip_address: string;
+  // RFC3339.
+  timestamp: string;
+  actor_is_me: boolean;
+}
+
+export interface ActivityPage {
+  entries: ActivityEntry[];
+  total: number;
+}
