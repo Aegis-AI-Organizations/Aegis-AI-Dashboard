@@ -29,6 +29,7 @@ import { RoleBadge } from "../components/ui/RoleBadge";
 import { useSessions } from "../hooks/useSessions";
 import { useTotp, type TotpEnrollment } from "../hooks/useTotp";
 import { RecoveryCodesPanel } from "../components/security/RecoveryCodesPanel";
+import { AccountActivity } from "../components/AccountActivity";
 import { PasskeysCard } from "../components/security/PasskeysCard";
 import { PendingRecoveryBanner } from "../components/security/PendingRecoveryBanner";
 import { RecoveryCodesBanner } from "../components/security/RecoveryCodesBanner";
@@ -983,6 +984,7 @@ export const Settings: React.FC = () => {
               </Button>
             </CardFooter>
           </Card>
+          <AccountActivity />
         </>
       )}
 
