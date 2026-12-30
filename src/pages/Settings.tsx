@@ -30,6 +30,7 @@ import { useSessions } from "../hooks/useSessions";
 import { useTotp, type TotpEnrollment } from "../hooks/useTotp";
 import { RecoveryCodesPanel } from "../components/security/RecoveryCodesPanel";
 import { PasskeysCard } from "../components/security/PasskeysCard";
+import { PendingRecoveryBanner } from "../components/security/PendingRecoveryBanner";
 import { RecoveryCodesBanner } from "../components/security/RecoveryCodesBanner";
 
 const formatSessionDate = (iso: string) =>
@@ -823,6 +824,7 @@ export const Settings: React.FC = () => {
 
       {activeTab === "securite" && (
         <>
+          <PendingRecoveryBanner />
           <Card className={css({ maxW: "720px" })}>
             <form onSubmit={handleUpdatePassword} className={form}>
               <CardHeader
