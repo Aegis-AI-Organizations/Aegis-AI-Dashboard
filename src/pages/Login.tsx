@@ -264,6 +264,17 @@ export const Login: React.FC = () => {
           >
             Retour
           </Button>
+          <Link
+            to="/recover-2fa"
+            className={css({
+              fontSize: "sm",
+              color: "fg2",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            })}
+          >
+            Je n'ai plus mon second facteur
+          </Link>
         </form>
       ) : (
         <form

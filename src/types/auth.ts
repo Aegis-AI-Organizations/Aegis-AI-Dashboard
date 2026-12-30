@@ -26,6 +26,8 @@ export interface User {
   recovery_codes_generated?: boolean;
   // Omitted by the gateway when 0: treat missing as 0.
   passkey_count?: number;
+  // RFC3339, omitted by the gateway when no security recovery is pending.
+  pending_security_recovery_at?: string;
 }
 
 export interface Workspace {

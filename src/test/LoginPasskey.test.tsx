@@ -167,4 +167,39 @@ describe("Login with passkeys", () => {
     );
     expect(screen.getByLabelText("Code de récupération")).toBeInTheDocument();
   });
+  it("shows the lost-second-factor link in every second-factor view", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: {
+        requires_totp: true,
+        mfa_methods: ["totp", "passkey"],
+        mfa_token: "mfa",
+      },
+    });
+    renderLogin();
+    await submitPassword();
+    const name = "Je n'ai plus mon second facteur";
+    // TOTP + passkey view
+    expect(await screen.findByRole("link", { name })).toHaveAttribute(
+      "href",
+      "/recover-2fa",
+    );
+    // recovery-code view
+    fireEvent.click(
+      screen.getByRole("button", { name: "Utiliser un code de récupération" }),
+    );
+    expect(screen.getByRole("link", { name })).toBeInTheDocument();
+  });
+
+  it("shows the lost-second-factor link for passkey-only accounts", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { mfa_methods: ["passkey"], mfa_token: "mfa" },
+    });
+    renderLogin();
+    await submitPassword();
+    expect(
+      await screen.findByRole("link", {
+        name: "Je n'ai plus mon second facteur",
+      }),
+    ).toBeInTheDocument();
+  });
 });

@@ -47,6 +47,16 @@ const ForgotPassword = lazy(() =>
     default: module.ForgotPassword,
   })),
 );
+const RecoverSecondFactor = lazy(() =>
+  import("./pages/RecoverSecondFactor").then((module) => ({
+    default: module.RecoverSecondFactor,
+  })),
+);
+const RecoverSecondFactorFinish = lazy(() =>
+  import("./pages/RecoverSecondFactorFinish").then((module) => ({
+    default: module.RecoverSecondFactorFinish,
+  })),
+);
 const ResetPassword = lazy(() =>
   import("./pages/ResetPassword").then((module) => ({
     default: module.ResetPassword,
@@ -74,6 +84,11 @@ function App() {
           <Route path="/setup-password" element={<SetupPassword />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/recover-2fa" element={<RecoverSecondFactor />} />
+          <Route
+            path="/recover-2fa/finish"
+            element={<RecoverSecondFactorFinish />}
+          />
 
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
