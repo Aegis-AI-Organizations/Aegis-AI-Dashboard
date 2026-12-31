@@ -10,6 +10,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Login } from "../pages/Login";
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
+import { installMemoryStorage } from "./memoryStorage";
 
 // Mock api directly using spyOn instead of module mock to avoid hoisting issues
 vi.mock("../api/Axios", () => ({
@@ -280,5 +281,100 @@ describe("Login Page", () => {
       expect(screen.getByLabelText("Code à 6 chiffres")).toBeInTheDocument();
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
     });
+  });
+});
+
+describe("Login device token", () => {
+  const user = { id: "1", email: "test@aegis.ai", name: "Test User" };
+
+  const fillAndSubmit = async () => {
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText("Adresse e-mail"), {
+      target: { value: "test@aegis.ai" },
+    });
+    fireEvent.change(screen.getByLabelText("Mot de passe"), {
+      target: { value: "AegisSecur1ty!" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    installMemoryStorage();
+    useAuthStore.getState().clearAuth();
+  });
+
+  it("sends the stored token with the password login and saves the new one", async () => {
+    localStorage.setItem("aegis_device_token", "old");
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { access_token: "jwt", user, device_token: "fresh" },
+    });
+    await fillAndSubmit();
+    await waitFor(() =>
+      expect(useAuthStore.getState().isAuthenticated).toBe(true),
+    );
+    expect(api.post).toHaveBeenCalledWith("/auth/login", {
+      email: "test@aegis.ai",
+      password: "AegisSecur1ty!",
+      device_token: "old",
+    });
+    expect(localStorage.getItem("aegis_device_token")).toBe("fresh");
+  });
+
+  it("omits device_token when none is stored and keeps storage empty if none returned", async () => {
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { access_token: "jwt", user },
+    });
+    await fillAndSubmit();
+    await waitFor(() =>
+      expect(useAuthStore.getState().isAuthenticated).toBe(true),
+    );
+    const body = vi.mocked(api.post).mock.calls[0][1] as object;
+    expect("device_token" in body).toBe(false);
+    expect(localStorage.getItem("aegis_device_token")).toBeNull();
+  });
+
+  it("does not overwrite the token with an empty response value", async () => {
+    localStorage.setItem("aegis_device_token", "old");
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { access_token: "jwt", user, device_token: "" },
+    });
+    await fillAndSubmit();
+    await waitFor(() =>
+      expect(useAuthStore.getState().isAuthenticated).toBe(true),
+    );
+    expect(localStorage.getItem("aegis_device_token")).toBe("old");
+  });
+
+  it("sends and saves the token on the TOTP / recovery code step", async () => {
+    localStorage.setItem("aegis_device_token", "old");
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { requires_totp: true, mfa_token: "mfa-jwt" },
+    });
+    await fillAndSubmit();
+    vi.mocked(api.post).mockResolvedValueOnce({
+      data: { access_token: "jwt", user, device_token: "fresh" },
+    });
+    fireEvent.change(await screen.findByLabelText("Code à 6 chiffres"), {
+      target: { value: "123456" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+    });
+    await waitFor(() =>
+      expect(useAuthStore.getState().isAuthenticated).toBe(true),
+    );
+    expect(api.post).toHaveBeenCalledWith("/auth/login/totp", {
+      mfa_token: "mfa-jwt",
+      code: "123456",
+      device_token: "old",
+    });
+    expect(localStorage.getItem("aegis_device_token")).toBe("fresh");
   });
 });

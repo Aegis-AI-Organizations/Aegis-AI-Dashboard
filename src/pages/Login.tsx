@@ -13,6 +13,7 @@ import {
 import { useAuthStore } from "../store/AuthStore";
 import { api } from "../api/Axios";
 import { usePasskeys } from "../hooks/usePasskeys";
+import { saveDeviceTokenFrom, withDeviceToken } from "../utils/deviceToken";
 import type { MfaMethod } from "../types/auth";
 import { css } from "styled-system/css";
 
@@ -62,7 +63,11 @@ export const Login: React.FC = () => {
     setError(null);
 
     try {
-      const { data } = await api.post("/auth/login", { email, password });
+      const { data } = await api.post(
+        "/auth/login",
+        withDeviceToken({ email, password }),
+      );
+      saveDeviceTokenFrom(data);
       if (data.mfa_token || data.requires_totp) {
         const methods: MfaMethod[] = Array.isArray(data.mfa_methods)
           ? data.mfa_methods
@@ -115,10 +120,11 @@ export const Login: React.FC = () => {
     setError(null);
 
     try {
-      const { data } = await api.post("/auth/login/totp", {
-        mfa_token: mfaToken,
-        code: totpCode,
-      });
+      const { data } = await api.post(
+        "/auth/login/totp",
+        withDeviceToken({ mfa_token: mfaToken, code: totpCode }),
+      );
+      saveDeviceTokenFrom(data);
       await completeLogin(data);
     } catch (err: any) {
       const status = err.response?.status;

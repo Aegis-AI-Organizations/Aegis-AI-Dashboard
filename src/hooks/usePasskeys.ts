@@ -4,6 +4,7 @@ import {
   startRegistration,
 } from "@simplewebauthn/browser";
 import { api } from "../api/Axios";
+import { saveDeviceTokenFrom, withDeviceToken } from "../utils/deviceToken";
 
 export interface Passkey {
   id: string;
@@ -102,10 +103,14 @@ export const usePasskeys = () => {
           const credential = await startAuthentication({
             optionsJSON: start.options,
           });
-          const { data } = await api.post("/auth/passkey/login/finish", {
-            challenge_id: start.challenge_id,
-            credential,
-          });
+          const { data } = await api.post(
+            "/auth/passkey/login/finish",
+            withDeviceToken({
+              challenge_id: start.challenge_id,
+              credential,
+            }),
+          );
+          saveDeviceTokenFrom(data);
           return data as PasskeyLoginResult;
         }, "Connexion par passkey impossible");
       } catch (err) {
