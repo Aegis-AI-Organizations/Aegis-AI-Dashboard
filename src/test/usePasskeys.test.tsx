@@ -2,6 +2,7 @@ import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { usePasskeys } from "../hooks/usePasskeys";
 import { api } from "../api/Axios";
+import { installMemoryStorage } from "./memoryStorage";
 import {
   startAuthentication,
   startRegistration,
@@ -20,7 +21,10 @@ const cancelled = () =>
   Object.assign(new Error("x"), { name: "NotAllowedError" });
 
 describe("usePasskeys", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    installMemoryStorage();
+  });
 
   it("list returns the passkeys", async () => {
     (api.get as any).mockResolvedValue({
@@ -110,6 +114,45 @@ describe("usePasskeys", () => {
       challenge_id: "ch",
       credential: { id: "cred" },
     });
+  });
+
+  it("passkey login finish sends the stored device token and saves the returned one", async () => {
+    localStorage.setItem("aegis_device_token", "old");
+    (api.post as any).mockResolvedValue({
+      data: {
+        options: {},
+        challenge_id: "ch",
+        access_token: "tok",
+        device_token: "fresh",
+      },
+    });
+    (startAuthentication as any).mockResolvedValue({ id: "cred" });
+    const { result } = renderHook(() => usePasskeys());
+    await act(async () => {
+      await result.current.loginWithPasskey();
+    });
+    expect(api.post).toHaveBeenCalledWith("/auth/passkey/login/finish", {
+      challenge_id: "ch",
+      credential: { id: "cred" },
+      device_token: "old",
+    });
+    expect(localStorage.getItem("aegis_device_token")).toBe("fresh");
+  });
+
+  it("passkey login finish omits device_token when none is stored", async () => {
+    (api.post as any).mockResolvedValue({
+      data: { options: {}, challenge_id: "ch", access_token: "tok" },
+    });
+    (startAuthentication as any).mockResolvedValue({ id: "cred" });
+    const { result } = renderHook(() => usePasskeys());
+    await act(async () => {
+      await result.current.loginWithPasskey();
+    });
+    const call = (api.post as any).mock.calls.find(
+      (c: unknown[]) => c[0] === "/auth/passkey/login/finish",
+    );
+    expect("device_token" in call[1]).toBe(false);
+    expect(localStorage.getItem("aegis_device_token")).toBeNull();
   });
 
   it("login resolves to null without error when cancelled", async () => {
