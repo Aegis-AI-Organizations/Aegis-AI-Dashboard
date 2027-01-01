@@ -45,12 +45,31 @@ const ACTION_LABELS: Record<string, string> = {
   DELETE_USER: "Membre supprimé",
   START_SCAN: "Scan lancé",
   STOP_SCAN: "Scan arrêté",
+  "login.success": "Connexion réussie",
+  "login.failed": "Échec de connexion",
+  "login.passkey_success": "Connexion par passkey réussie",
+  "login.passkey_failed": "Échec de connexion par passkey",
+  "login.totp_failed": "Échec du code de double authentification",
+  "login.recovery_code_used": "Code de secours utilisé",
+  "password.changed": "Mot de passe modifié",
+  "password.reset_by_email": "Mot de passe réinitialisé par e-mail",
+  "totp.enabled": "Double authentification activée",
+  "totp.disabled": "Double authentification désactivée",
+  "totp.recovery_regenerated": "Codes de secours régénérés",
+  "passkey.registered": "Passkey ajoutée",
+  "passkey.deleted": "Passkey supprimée",
+  "security.reset_by_owner": "Sécurité réinitialisée par le propriétaire",
+  "security.recovery_requested": "Récupération de compte demandée",
+  "security.recovery_cancelled": "Récupération de compte annulée",
+  "security.recovery_completed": "Récupération de compte terminée",
+  "session.revoked": "Session révoquée",
+  "session.reuse_detected": "Réutilisation de session détectée",
 };
 
 /** Human-readable French label for an audit action code. */
 export const auditActionLabel = (action: string) => {
   if (ACTION_LABELS[action]) return ACTION_LABELS[action];
-  const words = action.toLowerCase().replace(/_/g, " ").trim();
+  const words = action.toLowerCase().replace(/[._]/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
@@ -62,4 +81,17 @@ export const formatAuditIp = (address: string) => {
   if (bracketed) return bracketed[1];
   const v4 = withoutPrefix.match(/^(\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?$/);
   return v4 ? v4[1] : withoutPrefix;
+};
+
+interface AuditActor {
+  user_id?: string | null;
+  user_name?: string | null;
+  user_email?: string | null;
+}
+
+/** Display name for the author of an audit entry. */
+export const auditActorLabel = (log: AuditActor, currentUserId?: string) => {
+  if (!log.user_id) return "Système";
+  if (log.user_id === currentUserId) return "Vous";
+  return log.user_name || log.user_email || "Autre membre";
 };

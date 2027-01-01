@@ -5,6 +5,7 @@ import { api } from "../api/Axios";
 import { useAuthStore } from "../store/AuthStore";
 import {
   auditActionLabel,
+  auditActorLabel,
   formatAuditDate,
   formatAuditIp,
   type AuditTimestamp,
@@ -26,6 +27,8 @@ import {
 interface AuditLog {
   id: string;
   user_id: string;
+  user_name?: string;
+  user_email?: string;
   workspace_id: string;
   action: string;
   target_type: string;
@@ -139,9 +142,7 @@ export const AuditTrail: React.FC = () => {
                     {when.date} <span className={sub}>{when.time}</span>
                   </td>
                   <td className={text.mono}>
-                    {log.user_id === currentUserId
-                      ? "Vous"
-                      : `${log.user_id.substring(0, 8)}…`}
+                    {auditActorLabel(log, currentUserId)}
                   </td>
                   <td>
                     <Badge tone={getActionTone(log.action)} dot>
