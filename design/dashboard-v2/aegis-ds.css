@@ -1,0 +1,1422 @@
+/* Aegis Dashboard v2 — design system figé (issue #85).
+   Un seul jeu de composants, partagé par la page du design system et par toutes les maquettes.
+   Jetons repris tels quels de la Landing (src/components/landing/landing.css, charte v1.0).
+   Sombre d'abord : le Dashboard n'a qu'un thème pour l'instant (voir questions ouvertes). */
+
+:root {
+  /* Couleurs — identiques à la Landing */
+  --bg: oklch(7% 0.025 255);
+  --bg-2: oklch(10% 0.027 256);
+  --surface: oklch(13% 0.03 258);
+  --surface-2: oklch(16.5% 0.03 258);
+  --fg: oklch(94% 0.008 250);
+  --fg-2: oklch(80% 0.014 252);
+  --muted: oklch(64% 0.02 255);
+  --faint: oklch(48% 0.02 255);
+  --accent: oklch(50% 0.27 270);
+  --accent-hi: oklch(56% 0.27 270);
+  --accent-ink: oklch(72% 0.16 270);
+  --success: oklch(58% 0.15 142);
+  --success-ink: oklch(76% 0.13 142);
+  --warn: oklch(72% 0.17 65);
+  --danger: oklch(58% 0.18 25);
+  --danger-ink: oklch(72% 0.14 25);
+  --line: oklch(94% 0.008 250 / 0.07);
+  --line-2: oklch(94% 0.008 250 / 0.12);
+  --line-3: oklch(94% 0.008 250 / 0.2);
+  /* Ajouts Dashboard : les deux niveaux de sévérité absents de la Landing */
+  --medium: oklch(84% 0.14 95);
+  --low: oklch(74% 0.09 230);
+  --tint: oklch(94% 0.008 250 / 0.04);
+  --tint-2: oklch(94% 0.008 250 / 0.07);
+  /* Typographie */
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --ui: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* Rayons : 4 valeurs, pas une de plus */
+  --r-xs: 6px; /* badges */
+  --r-sm: 9px; /* boutons, champs, éléments de navigation (= .btn.sm de la Landing) */
+  --r-md: 12px; /* cartes */
+  --r-lg: 16px; /* panneau latéral, dialogue, fenêtre de la console */
+  /* Espacements : échelle de 4 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  /* Mouvement — identique à la Landing */
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --snap: cubic-bezier(0.2, 0, 0, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  color-scheme: dark;
+}
+
+.ds,
+.ds * {
+  box-sizing: border-box;
+}
+.ds {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 14px/1.55 var(--ui);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+.ds :focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.ds ::selection {
+  background: var(--accent);
+  color: #fff;
+}
+.ds h1,
+.ds h2,
+.ds h3,
+.ds h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.ds p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.ds .mono {
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+.ds .num {
+  font-variant-numeric: tabular-nums;
+}
+.ds .muted {
+  color: var(--muted);
+}
+.ds .faint {
+  color: var(--faint);
+}
+.ds .label {
+  font: 500 11px/1.4 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ds .t-page {
+  font: 500 22px/1.2 var(--display);
+  letter-spacing: -0.022em;
+}
+.ds .t-card {
+  font: 500 15px/1.3 var(--display);
+  letter-spacing: -0.012em;
+}
+.ds .t-kpi {
+  font: 500 30px/1 var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ds .lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+}
+
+/* ---------- 1. Bouton : 3 variantes, 2 tailles (source : coss.com/coss-button) ---------- */
+.ds .btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font: 500 13.5px/1 var(--ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  background: none;
+  color: inherit;
+  transition:
+    background 0.2s var(--snap),
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--snap);
+}
+.ds .btn:active {
+  transform: scale(0.97);
+}
+.ds .btn .lucide {
+  width: 15px;
+  height: 15px;
+}
+.ds .btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  border-radius: 7px;
+  gap: 6px;
+}
+.ds .btn.icon {
+  width: 34px;
+  padding: 0;
+}
+.ds .btn.sm.icon {
+  width: 28px;
+}
+.ds .btn.primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.18),
+    0 1px 2px oklch(0% 0 0 / 0.4);
+}
+.ds .btn.primary:hover {
+  background: var(--accent-hi);
+}
+.ds .btn.secondary {
+  color: var(--fg-2);
+  background: var(--tint);
+  border-color: var(--line-2);
+}
+.ds .btn.secondary:hover {
+  color: var(--fg);
+  background: var(--tint-2);
+}
+.ds .btn.ghost {
+  color: var(--muted);
+  padding-inline: 8px;
+}
+.ds .btn.ghost.icon {
+  padding: 0;
+}
+.ds .btn.ghost:hover {
+  color: var(--fg);
+  background: var(--tint);
+}
+.ds .btn[disabled],
+.ds .btn.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.ds .spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.75px solid currentColor;
+  border-right-color: transparent;
+  animation: ds-spin 0.8s linear infinite;
+  flex: none;
+}
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 2. Badge (source : coss.com/coss-badge, forme .sev de la Landing) ---------- */
+.ds .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-xs);
+  font: 500 11.5px/1 var(--ui);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  width: max-content;
+  color: var(--fg-2);
+  background: var(--tint-2);
+}
+.ds .badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+  flex: none;
+}
+.ds .badge.plain::before {
+  display: none;
+}
+.ds .badge.crit {
+  color: var(--danger-ink);
+  background: oklch(58% 0.18 25 / 0.14);
+}
+.ds .badge.high {
+  color: var(--warn);
+  background: oklch(72% 0.17 65 / 0.12);
+}
+.ds .badge.med {
+  color: var(--medium);
+  background: oklch(84% 0.14 95 / 0.1);
+}
+.ds .badge.low {
+  color: var(--low);
+  background: oklch(74% 0.09 230 / 0.12);
+}
+.ds .badge.info {
+  color: var(--muted);
+  background: var(--tint-2);
+}
+.ds .badge.ok {
+  color: var(--success-ink);
+  background: oklch(58% 0.15 142 / 0.14);
+}
+.ds .badge.ok::before,
+.ds .badge.run::before {
+  border-radius: 50%;
+}
+.ds .badge.run {
+  color: var(--fg-2);
+  background: var(--tint-2);
+}
+.ds .badge.run::before {
+  background: var(--success);
+  animation: ds-live 2s var(--out) infinite;
+}
+.ds .badge.fail {
+  color: var(--danger-ink);
+  background: oklch(58% 0.18 25 / 0.14);
+}
+.ds .badge.fail::before {
+  border-radius: 50%;
+}
+.ds .badge.proof {
+  color: var(--fg);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.ds .badge.proof::before {
+  display: none;
+}
+.ds .count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font: 500 11px/1 var(--mono);
+  color: var(--muted);
+  background: var(--tint-2);
+}
+.ds .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  flex: none;
+  display: inline-block;
+}
+.ds .dot.live {
+  animation: ds-live 2s var(--out) infinite;
+}
+.ds .dot.off {
+  background: var(--faint);
+}
+.ds .dot.bad {
+  background: var(--danger);
+}
+.ds .dot.warn {
+  background: var(--warn);
+}
+@keyframes ds-live {
+  0% {
+    box-shadow: 0 0 0 0 oklch(58% 0.15 142 / 0.5);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 6px oklch(58% 0.15 142 / 0);
+  }
+}
+.ds kbd,
+.ds .kbd {
+  font: 500 10.5px/1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  padding: 2px 5px;
+  background: var(--tint);
+}
+
+/* ---------- 3. Carte : un seul style (bordure, rayon, fond) ---------- */
+.ds .card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.035);
+  min-width: 0;
+  overflow: hidden;
+}
+.ds .card-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ds .card-h .t-card {
+  margin-right: auto;
+}
+.ds .card-h .sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ds .card-b {
+  padding: 16px;
+}
+.ds .card-f {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ds .card-f .btn {
+  margin-left: auto;
+}
+.ds .card.flush .card-b {
+  padding: 0;
+}
+
+/* Indicateur chiffré (dans une carte) */
+.ds .kpi {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.ds .kpi .row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.ds .delta {
+  font: 500 12px/1 var(--mono);
+  color: var(--muted);
+}
+.ds .delta.up-bad {
+  color: var(--danger-ink);
+}
+.ds .delta.down-good {
+  color: var(--success-ink);
+}
+
+/* ---------- 4. Tableau : un seul (source : cnippet-dev/cnippet-table variante card + coss.com/p-table-4) ---------- */
+.ds .table-wrap {
+  overflow-x: auto;
+}
+.ds table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ds .tbl th {
+  height: 36px;
+  padding: 0 16px;
+  text-align: left;
+  font: 500 11px/1 var(--ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  background: var(--tint);
+  border-bottom: 1px solid var(--line);
+}
+.ds .tbl th.sort {
+  color: var(--fg-2);
+}
+.ds .tbl th .lucide {
+  width: 12px;
+  height: 12px;
+  vertical-align: -2px;
+  margin-left: 3px;
+}
+.ds .tbl td {
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.ds .tbl tr:last-child td {
+  border-bottom: 0;
+}
+.ds .tbl tbody tr {
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.ds .tbl tbody tr:hover,
+.ds .tbl tbody tr.on {
+  background: var(--tint);
+}
+.ds .tbl tbody tr.on td:first-child {
+  box-shadow: inset 2px 0 0 var(--fg-2);
+}
+.ds .tbl td.primary {
+  color: var(--fg);
+  font-weight: 500;
+  white-space: normal;
+  min-width: 240px;
+}
+.ds .tbl td .sub {
+  display: block;
+  font: 400 12px/1.4 var(--mono);
+  color: var(--faint);
+  margin-top: 2px;
+}
+.ds .tbl td.r,
+.ds .tbl th.r {
+  text-align: right;
+}
+.ds .tbl .chk {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1px solid var(--line-3);
+  display: inline-block;
+  vertical-align: middle;
+}
+.ds .pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ds .pager .sp {
+  flex: 1;
+}
+
+/* ---------- 5. Champ : un seul (source : originui/input + cnippet-dev/v-label-9) ---------- */
+.ds .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ds .field > label,
+.ds .field > .lbl {
+  font: 500 13px/1.3 var(--ui);
+  color: var(--fg-2);
+}
+.ds .field .help {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ds .field .err {
+  font-size: 12px;
+  color: var(--danger-ink);
+}
+.ds .input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  border: 1px solid var(--line-2);
+  color: var(--fg);
+  font: 400 13.5px/1 var(--ui);
+  min-width: 0;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.ds .input input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  color: var(--fg);
+}
+.ds .input input::placeholder,
+.ds .input .ph {
+  color: var(--faint);
+}
+.ds .input .lucide {
+  color: var(--faint);
+  width: 15px;
+  height: 15px;
+}
+.ds .input.focus,
+.ds .input:focus-within {
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px oklch(72% 0.16 270 / 0.18);
+}
+.ds .input.invalid {
+  border-color: var(--danger);
+}
+.ds .input.mono,
+.ds .input.mono input {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.ds .input.select {
+  cursor: pointer;
+}
+.ds .input.select .chev {
+  margin-left: auto;
+}
+.ds .input .kbd {
+  margin-left: auto;
+}
+
+/* Bloc de code / commande (champ en lecture seule) */
+.ds .code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  font: 400 12.5px/1.6 var(--mono);
+  color: var(--fg-2);
+  overflow-x: auto;
+}
+.ds .code .p {
+  color: var(--faint);
+  user-select: none;
+}
+.ds .code .t {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* Interrupteur et segments (filtres) */
+.ds .switch {
+  width: 30px;
+  height: 18px;
+  border-radius: 99px;
+  background: var(--line-3);
+  position: relative;
+  flex: none;
+}
+.ds .switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--fg);
+  transition: transform 0.2s var(--spring);
+}
+.ds .switch.on {
+  background: var(--success);
+}
+.ds .switch.on::after {
+  transform: translateX(12px);
+}
+.ds .seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  border: 1px solid var(--line);
+}
+.ds .seg button {
+  all: unset;
+  cursor: pointer;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font: 500 12.5px/26px var(--ui);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ds .seg button.on {
+  background: var(--surface-2);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.05);
+}
+.ds .filter-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px dashed var(--line-3);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- 6. Onglets (source : coss.com/tabs-count-badge) ---------- */
+.ds .tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ds .tabs a,
+.ds .tabs button {
+  all: unset;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  font: 500 13.5px/1 var(--ui);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ds .tabs a:hover,
+.ds .tabs button:hover {
+  color: var(--fg-2);
+}
+.ds .tabs .on {
+  color: var(--fg);
+}
+.ds .tabs .on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--fg);
+}
+
+/* ---------- 7. Coque : navigation et en-tête (source : sarmaasis/animated-sidebar + coss.com/p-breadcrumb-7) ---------- */
+.ds.app {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 760px;
+}
+.ds .side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.ds .org {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.ds .org:hover {
+  background: var(--tint);
+}
+.ds .org .mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ds .org .mark svg {
+  width: 14px;
+  height: 14px;
+}
+.ds .org b {
+  font: 600 13px/1.2 var(--display);
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  display: block;
+}
+.ds .org small {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: block;
+}
+.ds .org .chev {
+  margin-left: auto;
+  color: var(--faint);
+}
+.ds .nav-sep {
+  margin: 14px 10px 6px;
+  font: 500 10.5px/1 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.ds .nav {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.ds .nav a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font: 500 13px/1 var(--ui);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.ds .nav a:hover {
+  color: var(--fg-2);
+}
+.ds .nav a.on {
+  color: var(--fg);
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.05);
+}
+.ds .nav a .count {
+  margin-left: auto;
+}
+.ds .nav a .count.hot {
+  color: var(--danger-ink);
+  background: oklch(58% 0.18 25 / 0.14);
+}
+.ds .side-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+}
+.ds .agent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  font: 400 11.5px/1.3 var(--mono);
+  color: var(--muted);
+  background: var(--tint);
+  border: 1px solid var(--line);
+}
+.ds .me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+}
+.ds .av {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  font: 600 10.5px var(--ui);
+  color: var(--fg-2);
+  flex: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ds .me b {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg);
+  display: block;
+}
+.ds .me small {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: block;
+}
+.ds .main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ds .top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: oklch(7% 0.025 255 / 0.85);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.ds .crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 0;
+}
+.ds .crumb b {
+  color: var(--fg);
+  font-weight: 500;
+}
+.ds .crumb .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--faint);
+}
+.ds .top .search {
+  margin-left: auto;
+  width: 260px;
+  height: 30px;
+  font-size: 12.5px;
+}
+.ds .top .icon-btn {
+  position: relative;
+}
+.ds .top .icon-btn .pip {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.ds .page {
+  padding: 28px 24px 48px;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  max-width: 1320px;
+  width: 100%;
+}
+.ds .page-h {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ds .page-h .ttl {
+  display: grid;
+  gap: 6px;
+  margin-right: auto;
+  min-width: 0;
+}
+.ds .page-h .ttl p {
+  color: var(--muted);
+  font-size: 13.5px;
+  max-width: 70ch;
+}
+.ds .page-h .acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ds .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ds .toolbar .sp {
+  flex: 1;
+}
+.ds .grid {
+  display: grid;
+  gap: 16px;
+}
+.ds .g4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ds .g3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ds .g2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ds .g-main {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+.ds .stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+/* ---------- 8. État vide (source : cnippet-dev/cnippet-empty) ---------- */
+.ds .empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 48px 24px;
+}
+.ds .empty .media {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+}
+.ds .empty .media i,
+.ds .empty .media span {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ds .empty .media i:nth-child(1) {
+  transform: translateX(-7px) rotate(-10deg) scale(0.84);
+  transform-origin: bottom left;
+}
+.ds .empty .media i:nth-child(2) {
+  transform: translateX(7px) rotate(10deg) scale(0.84);
+  transform-origin: bottom right;
+}
+.ds .empty .media span {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--fg-2);
+}
+.ds .empty h3 {
+  font-size: 16px;
+  letter-spacing: -0.014em;
+}
+.ds .empty p {
+  color: var(--muted);
+  font-size: 13.5px;
+  max-width: 42ch;
+}
+.ds .empty .acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---------- 9. Chargement (source : cnippet-dev/v-skeleton-7 et v-skeleton-8) ---------- */
+.ds .sk {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--surface-2) 40%,
+    var(--surface) 80%
+  );
+  background-size: 300% 100%;
+  animation: ds-sk 1.6s linear infinite;
+}
+@keyframes ds-sk {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- 10. Panneau latéral de détail (source : coss.com/drawer, variante inset) ---------- */
+.ds .drawer {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: min(580px, calc(100% - 16px));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: 0 40px 100px -20px oklch(0% 0 0 / 0.85);
+  overflow: hidden;
+}
+.ds .scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: oklch(5% 0.02 255 / 0.55);
+}
+.ds .drawer-h {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px 0;
+}
+.ds .drawer-b {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 20px 24px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.ds .drawer-f {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+}
+.ds .meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  font-size: 13px;
+}
+.ds .meta dt {
+  color: var(--muted);
+}
+.ds .meta dd {
+  margin: 0;
+  color: var(--fg-2);
+  min-width: 0;
+}
+
+/* Dialogue (même surface que le panneau) */
+.ds .dialog {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(460px, calc(100% - 32px));
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: 0 40px 100px -20px oklch(0% 0 0 / 0.85);
+  overflow: hidden;
+}
+
+/* ---------- 11. Étapes d'un scan (source : sean0205/c-stepper-15) ---------- */
+.ds .steps {
+  display: grid;
+  gap: 0;
+}
+.ds .step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 2px 14px;
+  padding-bottom: 20px;
+}
+.ds .step:last-child {
+  padding-bottom: 0;
+}
+.ds .step::before {
+  content: "";
+  position: absolute;
+  left: 11.5px;
+  top: 26px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line-2);
+}
+.ds .step:last-child::before {
+  display: none;
+}
+.ds .step.done::before {
+  background: oklch(58% 0.15 142 / 0.5);
+}
+.ds .step .ind {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px var(--line-3);
+  color: var(--faint);
+  font: 500 11px/1 var(--mono);
+  grid-row: span 2;
+  background: var(--bg-2);
+}
+.ds .step.done .ind {
+  background: oklch(58% 0.15 142 / 0.16);
+  box-shadow: none;
+  color: var(--success-ink);
+}
+.ds .step.now .ind {
+  box-shadow: inset 0 0 0 1px var(--fg-2);
+  color: var(--fg);
+}
+.ds .step .ind .lucide {
+  width: 13px;
+  height: 13px;
+}
+.ds .step b {
+  font: 500 14px/24px var(--display);
+  color: var(--fg);
+}
+.ds .step.next b {
+  color: var(--muted);
+}
+.ds .step p {
+  font-size: 12.5px;
+  color: var(--muted);
+  grid-column: 2 / 4;
+}
+.ds .step time {
+  font: 400 12px/24px var(--mono);
+  color: var(--faint);
+}
+
+/* Barre de progression : le seul autre usage autorisé de l'accent */
+.ds .bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--tint-2);
+  overflow: hidden;
+}
+.ds .bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fg-2);
+}
+.ds .bar.accent > span {
+  background: var(--accent-ink);
+}
+.ds .stackbar {
+  display: flex;
+  height: 8px;
+  gap: 2px;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.ds .stackbar span {
+  display: block;
+}
+
+/* ---------- 12. Notification (source : cnippet-dev/toast, Base UI) ---------- */
+.ds .toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 340px;
+  max-width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 18px 50px -12px oklch(0% 0 0 / 0.7);
+  font-size: 13px;
+}
+.ds .toast b {
+  display: block;
+  color: var(--fg);
+  font-weight: 500;
+}
+.ds .toast span {
+  color: var(--muted);
+}
+.ds .toast .lucide {
+  margin-top: 2px;
+  color: var(--success-ink);
+}
+
+/* ---------- 13. Palette de commandes (source : uvain/command-menu-palette) ---------- */
+.ds .cmdk {
+  width: min(560px, 100%);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 40px 100px -20px oklch(0% 0 0 / 0.85);
+  overflow: hidden;
+}
+.ds .cmdk .q {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  font-size: 14px;
+}
+.ds .cmdk .q .lucide {
+  color: var(--faint);
+}
+.ds .cmdk .grp {
+  padding: 8px;
+}
+.ds .cmdk .grp .label {
+  padding: 6px 8px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+.ds .cmdk .it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--fg-2);
+  font-size: 13.5px;
+}
+.ds .cmdk .it.on {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.ds .cmdk .it kbd {
+  margin-left: auto;
+}
+
+/* Liste simple (lignes dans une carte) */
+.ds .list {
+  display: grid;
+}
+.ds .list > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.ds .list > *:last-child {
+  border-bottom: 0;
+}
+.ds .list .grow {
+  flex: 1;
+  min-width: 0;
+}
+.ds .list .grow b {
+  display: block;
+  font-weight: 500;
+  color: var(--fg);
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds .list .grow small {
+  display: block;
+  font: 400 12px/1.4 var(--mono);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Alerte en ligne (bandeau dans une carte, jamais en couleur pleine) */
+.ds .note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  border: 1px solid var(--line-2);
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.ds .note .lucide {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.ds .note.warn .lucide {
+  color: var(--warn);
+}
+.ds .note.bad .lucide {
+  color: var(--danger-ink);
+}
+
+/* ---------- Responsive : la navigation passe en barre du haut sous 900px ---------- */
+@media (max-width: 900px) {
+  .ds.app {
+    grid-template-columns: 1fr;
+  }
+  .ds .side {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ds .side .org {
+    margin: 0;
+    flex: none;
+  }
+  .ds .side .org small,
+  .ds .side .org .chev,
+  .ds .nav-sep,
+  .ds .side-foot {
+    display: none;
+  }
+  .ds .nav {
+    display: flex;
+    gap: 2px;
+  }
+  .ds .nav a {
+    flex: none;
+  }
+  .ds .nav a .count {
+    display: none;
+  }
+  .ds .top {
+    padding: 0 16px;
+  }
+  .ds .top .search {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .ds .top .search .ph,
+  .ds .top .search .kbd {
+    display: none;
+  }
+  .ds .page {
+    padding: 20px 16px 40px;
+  }
+  .ds .g4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds .g3,
+  .ds .g2,
+  .ds .g-main {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .ds .g4 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ds .t-kpi {
+    font-size: 24px;
+  }
+  .ds .page-h .acts {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds *,
+  .ds *::before,
+  .ds *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

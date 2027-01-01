@@ -1,0 +1,120 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inspiration Dashboard Aegis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="aegis-ds.css">
+<style>
+/* Planche : synthèse en tête, puis une grille de références (capture, ce qu'on reprend, où dans Aegis), filtrable par famille. */
+html, body { background: var(--bg); }
+body { margin: 0; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.hero { display: grid; gap: 12px; max-width: 80ch; }
+.hero h1 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.08; letter-spacing: -.03em; }
+.hero p { color: var(--muted); font-size: 15px; }
+.take { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.take .card-b { display: grid; gap: 8px; font-size: 13px; color: var(--fg-2); }
+.take ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; }
+.ref { display: grid; grid-template-rows: auto 1fr; }
+.ref .shot { display: block; aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--surface); }
+.ref .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform .5s var(--out); }
+.ref .shot:hover img { transform: scale(1.02); }
+.ref .body { padding: 16px; display: grid; gap: 10px; align-content: start; }
+.ref .hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ref .hd .t-card { margin-right: auto; }
+.ref ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 13px; color: var(--fg-2); }
+.ref .where { font-size: 12.5px; color: var(--muted); }
+.ref .where b { color: var(--fg-2); font-weight: 500; }
+.ref a.lnk { font: 400 12px/1.4 var(--mono); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
+.ref a.lnk:hover { color: var(--fg); }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .ref .shot img { transition: none; } }
+</style>
+
+<div class="ds">
+<div class="wrap">
+  <header class="hero">
+    <span class="label">Issue #85 · Planche d’inspiration</span>
+    <h1>12 dashboards proches d’Aegis</h1>
+    <p>Sept produits réels de sécurité offensive, de sécurité cloud et d’observabilité, et cinq composants ou templates 21st.dev. Pour chacun : ce qu’on lui reprend, et l’écran d’Aegis où on le reprend. On ne copie aucun style : tout est redessiné avec le design system unique, raccord avec la Landing.</p>
+  </header>
+
+  <section class="take" aria-label="Synthèse">
+    <div class="card"><div class="card-h"><span class="t-card">Ce qu’on retient</span></div><div class="card-b"><ul>
+      <li>Le détail d’une faille dans un panneau à droite, au-dessus de la liste (Datadog, Linear).</li>
+      <li>Les phases d’une analyse en étapes, avec l’activité visible en direct (Aikido, Snyk).</li>
+      <li>Le chemin d’attaque raconté A → B → C et tracé sur la topologie (Snyk, Datadog).</li>
+      <li>Onglets avec compteurs et filtres segmentés avec compteurs (Snyk, Aikido, Vercel).</li>
+      <li>Identifiants, chemins et hashs en police mono ; chrome très sobre à filets fins (Vercel, Linear).</li></ul></div></div>
+    <div class="card"><div class="card-h"><span class="t-card">Ce qu’on écarte</span></div><div class="card-b"><ul>
+      <li>Les thèmes clairs de Wiz et Sentry : Aegis est sombre d’abord.</li>
+      <li>Les écrans très denses de Datadog : nos utilisateurs sont aussi des RSSI non techniciens.</li>
+      <li>Les dégradés violets en fond (Aikido) : le violet reste limité à deux usages par écran.</li>
+      <li>Les cartes d’agents en vignettes (Aikido) : un journal en mono dit la même chose, plus lisiblement.</li></ul></div></div>
+  </section>
+
+  <div class="filters"><span class="label">Afficher</span><div class="seg" role="group" aria-label="Famille" id="filt"><button class="on" type="button" data-f="all">Tout <span class="count">12</span></button><button type="button" data-f="prod">Produits réels <span class="count">7</span></button><button type="button" data-f="21st">21st.dev <span class="count">5</span></button></div></div>
+
+  <section class="refs" id="refs" aria-label="Références"></section>
+
+  <p class="muted" style="font-size:12.5px">Captures issues des pages publiques de chaque éditeur et des aperçus 21st.dev, consultées le 02/12/2026, pour un usage interne de travail. Le template « Dashboard 10 » est payant (49 $) et n’a pas été acheté : seul son aperçu public sert de référence.</p>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(() => {
+  const R = [
+    { f: "prod", name: "Snyk Evo", kind: "Pentest continu", img: "img/snyk.jpg", url: "https://snyk.io/platform/",
+      take: ["Liste des pentests avec filtres segmentés et compteurs (Tous 47 · En cours · Terminés · Échoués).", "Cible en mono, mode d’analyse en dessous.", "Encart « chaîne critique » qui raconte l’attaque A → B → C."],
+      where: "Analyses, Suivi d’une analyse, Infrastructure" },
+    { f: "prod", name: "Aikido Security", kind: "Pentest IA", img: "img/aikido.jpg", url: "https://www.aikido.dev/",
+      take: ["En-tête d’un pentest : fil d’Ariane, grand titre, onglets avec compteurs.", "Carte « En cours · 3 h 3 min » et phases Préparation → Découverte → Pentest → Rapport.", "Montrer que l’analyse travaille vraiment, en direct."],
+      where: "Suivi d’une analyse, Vue d’ensemble" },
+    { f: "prod", name: "Datadog Cloud Security", kind: "Sécurité cloud", img: "img/datadog.jpg", url: "https://www.datadoghq.com/product/cloud-security-management/",
+      take: ["Panneau de détail qui glisse au-dessus de la carte, badge CRITIQUE, âge, échéance, actions.", "Contexte en trois colonnes : chemin d’accès → ressource → rayon d’impact.", "Onglets du panneau : contexte, correctif, détail de sévérité, chronologie."],
+      where: "Détail d’une vulnérabilité, Infrastructure" },
+    { f: "prod", name: "Wiz", kind: "Sécurité cloud", img: "img/wiz.jpg", url: "https://www.wiz.io/platform",
+      take: ["Fiche de constat : titre, type, grille de métadonnées (sévérité, origine, CWE, conformité).", "Bloc « confiance 9/10 » avec une phrase de preuve : notre niveau de preuve.", "Extraits de code en mono dans le texte explicatif."],
+      where: "Détail d’une vulnérabilité, Rapports (conformité)" },
+    { f: "prod", name: "Sentry", kind: "Observabilité", img: "img/sentry.jpg", url: "https://docs.sentry.io/product/issues/issue-details/",
+      take: ["En-tête d’incident avec gros compteurs et barre d’actions (résoudre, archiver, priorité, assigné).", "Histogramme des occurrences dans le temps.", "Colonne droite : première et dernière apparition, tickets liés, activité."],
+      where: "Détail d’une vulnérabilité (historique), Fiche client (journal)" },
+    { f: "prod", name: "Vercel", kind: "Plateforme développeur", img: "img/vercel.jpg", url: "https://vercel.com/docs/deployments",
+      take: ["Fil d’Ariane qui sert de sélecteur (équipe / projet / statut + hash mono).", "Listes par section avec filtres segmentés et chemins en mono.", "Interface quasi noire à filets fins, très proche de notre Landing."],
+      where: "Coque, Agents, Rapports" },
+    { f: "prod", name: "Linear", kind: "Gestion de tickets", img: "img/linear.jpg", url: "https://linear.app/docs/triage",
+      take: ["Boîte de tri : titre, source, identifiant mono à droite, date relative.", "Chrome à faible contraste, un seul accent, bouton « ajouter un filtre » en pointillés.", "Tout au clavier, palette ⌘K."],
+      where: "Vulnérabilités, Constats à relire (Opérations), palette ⌘K" },
+    { f: "21st", name: "Dashboard Shell", kind: "21st.dev · composant", img: "img/t21-shell.jpg", url: "https://21st.dev/@isaiahbjork/components/app-dashboard-shell",
+      take: ["Coque complète : barre latérale repliable qui devient un tiroir, en-tête avec recherche.", "Indicateurs avec tendance au-dessus d’un tableau triable et filtrable."],
+      where: "Coque, Vue d’ensemble" },
+    { f: "21st", name: "Dashboard 10", kind: "21st.dev · template 49 $", img: "img/t21-obs.jpg", url: "https://21st.dev/community/templates/21st-4",
+      take: ["Dashboard d’observabilité sombre : sélecteur de période, indicateurs à mini-courbes.", "Liste « déploiements actifs » avec pastille d’état, branche et date : notre liste d’analyses.", "Grille à filets fins sans ombres."],
+      where: "Vue d’ensemble, Analyses" },
+    { f: "21st", name: "ReUI trace · Dependency audit", kind: "21st.dev · composant", img: "img/t21-audit.jpg", url: "https://21st.dev/@sean0205/components/reui-trace-16",
+      take: ["Chaque paquet vulnérable s’ouvre sur la chaîne qui l’a amené.", "La mise à jour ou le correctif qui règle le problème, juste dessous."],
+      where: "Détail d’une vulnérabilité (correctif), Infrastructure" },
+    { f: "21st", name: "Interactive Logs Table", kind: "21st.dev · composant", img: "img/t21-logs.jpg", url: "https://21st.dev/@moumensoliman/components/interactive-logs-table-shadcnui",
+      take: ["Journal filtrable par niveau, recherche, lignes dépliables.", "Horodatage mono en première colonne."],
+      where: "Suivi d’une analyse (journal en direct), Journal d’audit" },
+    { f: "21st", name: "Animated Sidebar", kind: "21st.dev · retenu", img: "img/t21-sidebar.jpg", url: "https://21st.dev/@sarmaasis/components/animated-sidebar",
+      take: ["Surlignage qui glisse d’un élément à l’autre, comme la console de notre Landing.", "Réduction en rail d’icônes avec libellés accessibles."],
+      where: "Navigation (composant retenu dans le design system)" },
+  ];
+  const el = document.getElementById("refs");
+  const render = (f) => {
+    el.innerHTML = R.filter((r) => f === "all" || r.f === f).map((r) => `<article class="card ref">
+      <a class="shot" href="${r.url}" aria-label="Ouvrir ${r.name}"><img src="${r.img}" alt="Capture de ${r.name}" loading="lazy"></a>
+      <div class="body"><div class="hd"><h2 class="t-card">${r.name}</h2><span class="badge info plain">${r.kind}</span></div>
+        <span class="label">Ce qu’on reprend</span><ul>${r.take.map((t) => `<li>${t}</li>`).join("")}</ul>
+        <p class="where"><b>Dans Aegis :</b> ${r.where}</p><a class="lnk" href="${r.url}">${r.url.replace("https://", "")}</a></div></article>`).join("");
+  };
+  render("all");
+  document.getElementById("filt").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (!b) return; document.querySelectorAll("#filt button").forEach((x) => x.classList.toggle("on", x === b)); render(b.dataset.f); });
+  if (window.lucide) lucide.createIcons();
+})();
+</script>
