@@ -83,6 +83,21 @@ describe("Billing Page", () => {
     expect(screen.getByText("Consommation de jetons")).toBeInTheDocument();
   });
 
+  it("shows no plan, renewal or payment method for client roles", () => {
+    (useAuthStore as any).mockReturnValue({
+      user: { role: "operator", workspace_id: "test-co" },
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <Billing />
+      </MemoryRouter>,
+    );
+
+    expect(container.textContent).not.toMatch(
+      /plan|premium|renouvel|visa|4242|mai 2026/i,
+    );
+  });
+
   it("renders the company selection view for internal roles", () => {
     (useAuthStore as any).mockReturnValue({
       user: { role: "admin" },

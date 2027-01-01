@@ -84,7 +84,7 @@ export const Billing: React.FC = () => {
         description={
           isInternal
             ? "Gérez la facturation et les jetons de vos clients."
-            : "Suivez votre consommation de jetons et gérez votre plan."
+            : "Suivez votre solde et votre consommation de jetons."
         }
         actions={
           <>
