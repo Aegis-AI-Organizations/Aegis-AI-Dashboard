@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import App from "../App";
 import { useAuthStore } from "../store/AuthStore";
@@ -15,7 +15,15 @@ vi.mock("../pages/Dashboard", () => ({
   Dashboard: () => <div>dashboard-page</div>,
 }));
 vi.mock("../pages/Vulnerabilities", () => ({
-  Vulnerabilities: () => <div>vulnerabilities-page</div>,
+  Vulnerabilities: () => {
+    const { state } = useLocation();
+    return (
+      <div>
+        vulnerabilities-page
+        {state?.openScanId && <span>open-scan:{state.openScanId}</span>}
+      </div>
+    );
+  },
 }));
 vi.mock("../pages/Agents", () => ({
   Agents: () => <div>agents-page</div>,
@@ -76,7 +84,6 @@ describe("App routes", () => {
     ["/agents", "agents-page"],
     ["/billing", "billing-page"],
     ["/settings", "settings-page"],
-    ["/monitoring/scan-1", "dashboard-page"],
     ["/workspace-invitation", "accept-invitation-page"],
   ])("renders %s when authenticated", async (entry, expectedText) => {
     // Set authenticated state
@@ -94,6 +101,24 @@ describe("App routes", () => {
     );
 
     expect(await screen.findByText(expectedText)).toBeInTheDocument();
+  });
+
+  it("opens the requested scan from /monitoring/:scanId", async () => {
+    useAuthStore.getState().setAuth("fake-token", {
+      id: "1",
+      name: "Test User",
+      email: "test@aegis.ai",
+      role: "admin",
+    } as any);
+
+    render(
+      <MemoryRouter initialEntries={["/monitoring/scan-1"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("vulnerabilities-page")).toBeInTheDocument();
+    expect(screen.getByText("open-scan:scan-1")).toBeInTheDocument();
   });
 
   it("allows billing_aegis users to open billing", async () => {

@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AdminLayout } from "./components/layout/AdminLayout";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { RoleRoute } from "./components/auth/RoleRoute";
@@ -73,6 +73,13 @@ const AcceptWorkspaceInvitation = lazy(() =>
   })),
 );
 
+function MonitoringRedirect() {
+  const { scanId } = useParams();
+  return (
+    <Navigate to="/vulnerabilities" replace state={{ openScanId: scanId }} />
+  );
+}
+
 function App() {
   return (
     <AuthHydrator>
@@ -95,7 +102,10 @@ function App() {
             <Route element={<AdminLayout />}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/vulnerabilities" element={<Vulnerabilities />} />
-              <Route path="/monitoring/:scanId" element={<Dashboard />} />
+              <Route
+                path="/monitoring/:scanId"
+                element={<MonitoringRedirect />}
+              />
               <Route
                 path="/workspace-invitation"
                 element={<AcceptWorkspaceInvitation />}
