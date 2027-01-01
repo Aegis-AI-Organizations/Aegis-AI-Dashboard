@@ -36,8 +36,8 @@ export const useTeamsSSE = (onUpdate: () => void) => {
       }
     };
 
-    eventSource.onerror = (err) => {
-      console.error("SSE Error in useTeamsSSE (reconnecting):", err);
+    eventSource.onerror = () => {
+      console.error("SSE Error in useTeamsSSE (reconnecting)");
     };
 
     return () => {

@@ -89,7 +89,6 @@ describe("useTeamsSSE Hook", () => {
 
     expect(consoleSpy).toHaveBeenCalledWith(
       expect.stringContaining("SSE Error"),
-      { error: "failed" },
     );
   });
 

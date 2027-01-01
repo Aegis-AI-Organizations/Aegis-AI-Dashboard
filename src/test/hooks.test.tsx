@@ -372,8 +372,7 @@ describe("dashboard hooks", () => {
       });
 
       expect(consoleSpy).toHaveBeenCalledWith(
-        "SSE Error (letting browser auto-reconnect):",
-        expect.any(Error),
+        "SSE Error (letting browser auto-reconnect)",
       );
       consoleSpy.mockRestore();
     });
