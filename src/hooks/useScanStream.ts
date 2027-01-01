@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/Axios";
+import { openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 
 export interface ScanStatusUpdate {
@@ -12,23 +12,6 @@ export const useScanStream = (scanId?: string) => {
   const token = useAuthStore((s) => s.accessToken);
 
   useEffect(() => {
-    // Pass token as query param since native EventSource doesn't support headers
-    // Construct the URL safely, handling both absolute and relative baseURLs
-    const baseUrl = api.defaults.baseURL || "";
-    const fullBase = baseUrl.startsWith("http")
-      ? baseUrl
-      : window.location.origin + baseUrl;
-
-    const sseUrl = new URL(
-      scanId
-        ? `${fullBase}/scans/${scanId}/stream`
-        : `${fullBase}/scans/stream`,
-    );
-
-    if (token) {
-      sseUrl.searchParams.append("token", token);
-    }
-
     // Guard against environments (e.g., jsdom in tests) where EventSource is not available.
     if (typeof EventSource === "undefined") {
       console.warn(
@@ -38,24 +21,26 @@ export const useScanStream = (scanId?: string) => {
     }
 
     console.log("🔌 Connecting to status stream");
-    const eventSource = new EventSource(sseUrl.toString());
-
-    eventSource.onmessage = (event) => {
-      try {
-        const data: ScanStatusUpdate = JSON.parse(event.data);
-        setLastUpdate(data);
-      } catch (err) {
-        console.error("Failed to parse SSE data:", err);
-      }
-    };
-
-    eventSource.onerror = () => {
-      console.error("SSE Error (letting browser auto-reconnect)");
-    };
+    const close = openTicketStream(
+      scanId ? `/scans/${scanId}/stream` : "/scans/stream",
+      {
+        onMessage: (event) => {
+          try {
+            const data: ScanStatusUpdate = JSON.parse(event.data);
+            setLastUpdate(data);
+          } catch (err) {
+            console.error("Failed to parse SSE data:", err);
+          }
+        },
+        onError: () => {
+          console.error("SSE Error (reconnecting with a new ticket)");
+        },
+      },
+    );
 
     return () => {
       console.log("🔌 Closing status stream");
-      eventSource.close();
+      close();
     };
   }, [scanId, token]);
 

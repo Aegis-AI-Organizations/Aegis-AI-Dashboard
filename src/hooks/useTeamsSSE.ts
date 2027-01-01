@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { api } from "../api/Axios";
+import { openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 
 export const useTeamsSSE = (onUpdate: () => void) => {
@@ -10,39 +10,28 @@ export const useTeamsSSE = (onUpdate: () => void) => {
       return;
     }
 
-    const baseUrl = api.defaults.baseURL || "";
-    const fullBase = baseUrl.startsWith("http")
-      ? baseUrl
-      : window.location.origin + baseUrl;
-
-    const sseUrl = new URL(`${fullBase}/admin/teams/stream`);
-    if (token) {
-      sseUrl.searchParams.append("token", token);
-    }
-
     console.log("🔌 Listening to team updates stream");
-    const eventSource = new EventSource(sseUrl.toString());
+    const close = openTicketStream("/admin/teams/stream", {
+      onMessage: (event) => {
+        try {
+          const update = JSON.parse(event.data);
+          console.log("Team update received:", update);
 
-    eventSource.onmessage = (event) => {
-      try {
-        const update = JSON.parse(event.data);
-        console.log("Team update received:", update);
-
-        if (update.event_type !== "HEARTBEAT") {
-          onUpdate();
+          if (update.event_type !== "HEARTBEAT") {
+            onUpdate();
+          }
+        } catch (err) {
+          console.error("Failed to parse SSE data in useTeamsSSE:", err);
         }
-      } catch (err) {
-        console.error("Failed to parse SSE data in useTeamsSSE:", err);
-      }
-    };
-
-    eventSource.onerror = () => {
-      console.error("SSE Error in useTeamsSSE (reconnecting)");
-    };
+      },
+      onError: () => {
+        console.error("SSE Error in useTeamsSSE (reconnecting)");
+      },
+    });
 
     return () => {
       console.log("🔌 Closing team updates stream");
-      eventSource.close();
+      close();
     };
   }, [onUpdate, token]);
 };

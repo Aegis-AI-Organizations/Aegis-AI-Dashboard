@@ -9,6 +9,7 @@ import { api } from "../api/Axios";
 vi.mock("../api/Axios", () => ({
   api: {
     get: vi.fn(),
+    post: vi.fn(),
     defaults: {
       baseURL: "http://api.aegis.pre-alpha.local:32564",
     },
@@ -35,6 +36,9 @@ describe("topology hooks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockEventSourceInstance = null;
+    vi.mocked(api.post).mockResolvedValue({
+      data: { ticket: "ticket-123", expires_in: 30 },
+    });
     useAuthStore.getState().setAuth("token-123", {} as any);
   });
 
@@ -279,8 +283,10 @@ describe("topology hooks", () => {
   it("exposes an SSE vulnerability event with target data", async () => {
     const { result } = renderHook(() => useTopologySSE());
 
+    await waitFor(() => expect(mockEventSourceInstance).not.toBeNull());
     expect(mockEventSourceInstance.url).toContain("/scans/stream");
-    expect(mockEventSourceInstance.url).toContain("token=token-123");
+    expect(mockEventSourceInstance.url).toContain("ticket=ticket-123");
+    expect(mockEventSourceInstance.url).not.toContain("token");
 
     await act(async () => {
       mockEventSourceInstance.onmessage?.({
