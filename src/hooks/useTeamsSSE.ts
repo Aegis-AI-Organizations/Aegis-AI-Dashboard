@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { openTicketStream } from "../lib/streamTicket";
+import { devLog, openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 
 export const useTeamsSSE = (onUpdate: () => void) => {
@@ -10,12 +10,12 @@ export const useTeamsSSE = (onUpdate: () => void) => {
       return;
     }
 
-    console.log("🔌 Listening to team updates stream");
+    devLog("🔌 Listening to team updates stream");
     const close = openTicketStream("/admin/teams/stream", {
       onMessage: (event) => {
         try {
           const update = JSON.parse(event.data);
-          console.log("Team update received:", update);
+          devLog("Team update received:", update);
 
           if (update.event_type !== "HEARTBEAT") {
             onUpdate();
@@ -30,7 +30,7 @@ export const useTeamsSSE = (onUpdate: () => void) => {
     });
 
     return () => {
-      console.log("🔌 Closing team updates stream");
+      devLog("🔌 Closing team updates stream");
       close();
     };
   }, [onUpdate, token]);

@@ -10,7 +10,8 @@ import { useScans } from "../hooks/useScans";
 import { useScanStream } from "../hooks/useScanStream";
 import { useVulnerabilities } from "../hooks/useVulnerabilities";
 import { api } from "../api/Axios";
-import { STREAM_RECONNECT_DELAY_MS } from "../lib/streamTicket";
+import { useAuthStore } from "../store/AuthStore";
+import { STREAM_MIN_DELAY_MS } from "../lib/streamTicket";
 
 vi.mock("../api/Axios", () => ({
   api: {
@@ -25,6 +26,7 @@ vi.mock("../api/Axios", () => ({
 describe("dashboard hooks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuthStore.getState().setAuth("test-access-token", {} as any);
     (api.post as any).mockResolvedValue({
       data: { ticket: "aegis_sse_test", expires_in: 30 },
     });
@@ -348,7 +350,7 @@ describe("dashboard hooks", () => {
 
       await act(async () => {
         first.onerror(new Error("network error"));
-        await vi.advanceTimersByTimeAsync(STREAM_RECONNECT_DELAY_MS + 10);
+        await vi.advanceTimersByTimeAsync(STREAM_MIN_DELAY_MS * 1.25 + 10);
       });
 
       expect(first.close).toHaveBeenCalled();
@@ -371,11 +373,11 @@ describe("dashboard hooks", () => {
       renderHook(() => useScanStream("scan-123"));
 
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(STREAM_RECONNECT_DELAY_MS + 10);
+        await vi.advanceTimersByTimeAsync(STREAM_MIN_DELAY_MS * 1.25 + 10);
       });
 
       expect(consoleSpy).toHaveBeenCalledWith(
-        "Failed to obtain a stream ticket (will retry)",
+        "Failed to obtain a stream ticket",
       );
       expect(window.EventSource).toHaveBeenCalledTimes(1);
       expect((window.EventSource as any).mock.calls[0][0]).toContain(

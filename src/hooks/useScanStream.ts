@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { openTicketStream } from "../lib/streamTicket";
+import { devLog, openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 
 export interface ScanStatusUpdate {
@@ -20,7 +20,7 @@ export const useScanStream = (scanId?: string) => {
       return;
     }
 
-    console.log("🔌 Connecting to status stream");
+    devLog("🔌 Connecting to status stream");
     const close = openTicketStream(
       scanId ? `/scans/${scanId}/stream` : "/scans/stream",
       {
@@ -39,7 +39,7 @@ export const useScanStream = (scanId?: string) => {
     );
 
     return () => {
-      console.log("🔌 Closing status stream");
+      devLog("🔌 Closing status stream");
       close();
     };
   }, [scanId, token]);

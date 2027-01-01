@@ -75,6 +75,44 @@ describe("Axios Interceptors", () => {
       await expect(responseErrorInterceptor(error)).rejects.toBe(error);
     });
 
+    it.each(["/auth/refresh", "/auth/logout", "/auth/stream-ticket/x"])(
+      "still rejects without refresh for %s",
+      async (url) => {
+        const error = { config: { url }, response: { status: 401 } } as any;
+        await expect(responseErrorInterceptor(error)).rejects.toBe(error);
+        expect(axios.post).not.toHaveBeenCalled();
+      },
+    );
+
+    it("refreshes and retries a 401 on /auth/stream-ticket", async () => {
+      const error = {
+        config: { url: "/auth/stream-ticket", headers: {} },
+        response: { status: 401 },
+      } as any;
+      (axios.post as any).mockResolvedValueOnce({
+        data: { access_token: "fresh-token" },
+      });
+      (api.request as any).mockResolvedValueOnce({ data: "ticket" });
+
+      const result = await responseErrorInterceptor(error);
+
+      expect(axios.post).toHaveBeenCalledWith(
+        expect.stringContaining("/auth/refresh"),
+        {},
+        expect.any(Object),
+      );
+      expect(result.data).toBe("ticket");
+    });
+
+    it("does not refresh twice for /auth/stream-ticket", async () => {
+      const error = {
+        config: { url: "/auth/stream-ticket", _retry: true },
+        response: { status: 401 },
+      } as any;
+      await expect(responseErrorInterceptor(error)).rejects.toBe(error);
+      expect(axios.post).not.toHaveBeenCalled();
+    });
+
     it("attempts refresh and retries on 401", async () => {
       const originalRequest = { url: "/data", headers: {} };
       const error = {

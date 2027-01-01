@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { api } from "../api/Axios";
-import { openTicketStream } from "../lib/streamTicket";
+import { devLog, openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 import type { ScanStatusResponse } from "../types/scan";
 
@@ -42,7 +42,7 @@ export const useScans = () => {
       return;
     }
 
-    console.log("🔌 Listening to global scan status stream");
+    devLog("🔌 Listening to global scan status stream");
     const close = openTicketStream("/scans/stream", {
       onMessage: (event) => {
         try {
@@ -74,7 +74,7 @@ export const useScans = () => {
     });
 
     return () => {
-      console.log("🔌 Closing global scan status stream");
+      devLog("🔌 Closing global scan status stream");
       close();
     };
   }, [fetchScans, token]);
