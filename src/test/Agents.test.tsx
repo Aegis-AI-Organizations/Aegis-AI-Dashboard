@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Agents } from "../pages/Agents";
 import { api } from "../api/Axios";
+import { config } from "../config";
 
 vi.mock("../api/Axios", () => ({
   api: {
@@ -199,6 +200,52 @@ describe("Agents Page", () => {
       .getByText("Commande de déploiement automatique")
       .closest("section");
     expect(deployCard?.contains(message)).toBe(true);
+  });
+
+  it("builds the Linux install command from the configured base URL", async () => {
+    const original = config.installBaseUrl;
+    config.installBaseUrl = "https://api.staging.example.test";
+    try {
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: { agent_token: "ag_owner-token" },
+      });
+      render(
+        <MemoryRouter>
+          <Agents />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Générer un token" }));
+      await screen.findByText("ag_owner-token");
+      fireEvent.click(
+        screen.getByRole("button", { name: /Copier la commande/i }),
+      );
+      await waitFor(() => {
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+          'curl -fsSL "https://api.staging.example.test/install.sh?token=ag_owner-token" | sudo bash',
+        );
+      });
+    } finally {
+      config.installBaseUrl = original;
+    }
+  });
+
+  it("defaults the install base URL to the production API", () => {
+    expect(config.installBaseUrl).toBe("https://api.aegis-ai.fr");
+  });
+
+  it("states that the Linux script requires systemd and only shows it on the Linux tab", () => {
+    render(
+      <MemoryRouter>
+        <Agents />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByText(/Linux avec systemd uniquement/i),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Docker" }));
+    expect(
+      screen.queryByText(/Linux avec systemd uniquement/i),
+    ).not.toBeInTheDocument();
   });
 
   it("switches the deploy command between Linux, Docker and Kubernetes", async () => {
