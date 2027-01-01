@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { css } from "styled-system/css";
 import { api } from "../api/Axios";
+import { config } from "../config";
 import { useExpiringToken } from "../hooks/useExpiringToken";
 import { markOnboardingProgress } from "../lib/onboardingProgress";
 import { useAuthStore } from "../store/AuthStore";
@@ -84,9 +85,9 @@ const DEPLOY_METHODS: Array<{
     name: "Linux",
     sub: "Linux Systemd",
     description:
-      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent.",
+      "Lancez la commande suivante sur votre hôte Linux pour installer et démarrer automatiquement le service de l'agent. Ce script est pris en charge sur Linux avec systemd uniquement ; pour les autres environnements, utilisez l'onglet Docker ou Kubernetes (macOS n'est pas encore pris en charge).",
     cmd: (token) =>
-      `curl -fsSL "https://api.aegis-ai.fr/install.sh?token=${token}" | sudo bash`,
+      `curl -fsSL "${config.installBaseUrl}/install.sh?token=${token}" | sudo bash`,
   },
   {
     id: "docker",
