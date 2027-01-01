@@ -81,8 +81,8 @@ export const useScans = () => {
       }
     };
 
-    eventSource.onerror = (err) => {
-      console.error("SSE Error in useScans hook (reconnecting):", err);
+    eventSource.onerror = () => {
+      console.error("SSE Error in useScans hook (reconnecting)");
     };
 
     return () => {

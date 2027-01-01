@@ -108,8 +108,8 @@ export const useTopologySSE = () => {
       }
     };
 
-    eventSource.onerror = (err) => {
-      console.error("SSE Error in topology stream (reconnecting):", err);
+    eventSource.onerror = () => {
+      console.error("SSE Error in topology stream (reconnecting)");
     };
 
     return () => {

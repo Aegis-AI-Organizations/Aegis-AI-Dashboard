@@ -49,8 +49,8 @@ export const useScanStream = (scanId?: string) => {
       }
     };
 
-    eventSource.onerror = (err) => {
-      console.error("SSE Error (letting browser auto-reconnect):", err);
+    eventSource.onerror = () => {
+      console.error("SSE Error (letting browser auto-reconnect)");
     };
 
     return () => {
