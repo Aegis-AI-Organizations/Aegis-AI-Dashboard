@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/Axios";
+import { openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 
 export interface TopologyVulnerabilityEvent {
@@ -81,40 +81,25 @@ export const useTopologySSE = () => {
       return;
     }
 
-    const baseUrl = api.defaults.baseURL || "";
-    const fullBase = baseUrl.startsWith("http")
-      ? baseUrl
-      : window.location.origin + baseUrl;
-    const sseUrl = new URL(`${fullBase}/scans/stream`);
-
-    if (token) {
-      sseUrl.searchParams.append("token", token);
-    }
-
-    const eventSource = new EventSource(sseUrl.toString());
-
-    eventSource.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        setLastEvent({
-          scanId: payload.scan_id || payload.scanId,
-          status: payload.status,
-          ...findEventTarget(payload),
-          isVulnerabilityEvent: isVulnerabilityEvent(payload),
-          raw: payload,
-        });
-      } catch (err) {
-        console.error("Failed to parse topology SSE data:", err);
-      }
-    };
-
-    eventSource.onerror = () => {
-      console.error("SSE Error in topology stream (reconnecting)");
-    };
-
-    return () => {
-      eventSource.close();
-    };
+    return openTicketStream("/scans/stream", {
+      onMessage: (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          setLastEvent({
+            scanId: payload.scan_id || payload.scanId,
+            status: payload.status,
+            ...findEventTarget(payload),
+            isVulnerabilityEvent: isVulnerabilityEvent(payload),
+            raw: payload,
+          });
+        } catch (err) {
+          console.error("Failed to parse topology SSE data:", err);
+        }
+      },
+      onError: () => {
+        console.error("SSE Error in topology stream (reconnecting)");
+      },
+    });
   }, [token]);
 
   return lastEvent;

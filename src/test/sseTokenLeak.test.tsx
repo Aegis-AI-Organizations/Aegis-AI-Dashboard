@@ -1,4 +1,4 @@
-import { render, act } from "@testing-library/react";
+import { render, act, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
 import { useTeamsSSE } from "../hooks/useTeamsSSE";
@@ -6,6 +6,17 @@ import { useScanStream } from "../hooks/useScanStream";
 import { useScans } from "../hooks/useScans";
 import { useTopologySSE } from "../hooks/useTopologySSE";
 import { useAuthStore } from "../store/AuthStore";
+import { api } from "../api/Axios";
+
+vi.mock("../api/Axios", () => ({
+  api: {
+    get: vi.fn().mockResolvedValue({ data: [] }),
+    post: vi.fn(),
+    defaults: { baseURL: "http://api.aegis.pre-alpha.local:32564" },
+  },
+}));
+
+const TICKET = "aegis_sse_secret-ticket";
 
 const TOKEN = "super-secret-access-token";
 let es: any = null;
@@ -37,11 +48,14 @@ const Harness: React.FC<{ hook: () => void }> = ({ hook }) => {
   return <div />;
 };
 
-describe("SSE hooks never log the access token", () => {
+describe("SSE hooks keep the access token out of URLs and logs", () => {
   let spies: ReturnType<typeof vi.spyOn>[];
 
   beforeEach(() => {
     es = null;
+    vi.mocked(api.post).mockResolvedValue({
+      data: { ticket: TICKET, expires_in: 30 },
+    });
     vi.stubGlobal("EventSource", MockEventSource);
     useAuthStore.getState().setAuth(TOKEN, {} as any);
     spies = (["log", "info", "warn", "error", "debug"] as const).map((m) =>
@@ -54,10 +68,13 @@ describe("SSE hooks never log the access token", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(Object.keys(hooks))("%s", (name) => {
+  it.each(Object.keys(hooks))("%s", async (name) => {
     const { unmount } = render(<Harness hook={hooks[name]} />);
-    expect(es).not.toBeNull();
-    expect(es.url).toContain(TOKEN); // token really is in the URL
+    await waitFor(() => expect(es).not.toBeNull());
+    // Only the short-lived ticket is in the URL, never the access token
+    expect(es.url).toContain(`ticket=${TICKET}`);
+    expect(es.url).not.toContain(TOKEN);
+    expect(es.url).not.toContain("token=");
 
     act(() => {
       // Real browsers pass an Event whose target is the EventSource (with .url)
@@ -78,6 +95,7 @@ describe("SSE hooks never log the access token", () => {
           })
           .join(" ");
         expect(text).not.toContain(TOKEN);
+        expect(text).not.toContain(TICKET);
         expect(text).not.toContain("/stream");
       }
     }

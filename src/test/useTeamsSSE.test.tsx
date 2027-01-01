@@ -1,8 +1,16 @@
-import { render, act } from "@testing-library/react";
+import { render, act, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useTeamsSSE } from "../hooks/useTeamsSSE";
 import { useAuthStore } from "../store/AuthStore";
 import React from "react";
+import { api } from "../api/Axios";
+
+vi.mock("../api/Axios", () => ({
+  api: {
+    post: vi.fn(),
+    defaults: { baseURL: "http://api.aegis.pre-alpha.local:32564" },
+  },
+}));
 
 // Robust EventSource Mock
 let mockEventSourceInstance: any = null;
@@ -29,19 +37,28 @@ describe("useTeamsSSE Hook", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockEventSourceInstance = null;
+    vi.mocked(api.post).mockResolvedValue({
+      data: { ticket: "aegis_sse_test", expires_in: 30 },
+    });
     useAuthStore.getState().setAuth("test-token", {} as any);
   });
 
-  it("initializes EventSource with correct URL and token", () => {
+  const started = () =>
+    waitFor(() => expect(mockEventSourceInstance).not.toBeNull());
+
+  it("initializes EventSource with a stream ticket, not the token", async () => {
     render(<TestComponent onUpdate={vi.fn()} />);
-    expect(mockEventSourceInstance).not.toBeNull();
-    expect(mockEventSourceInstance.url).toContain("token=test-token");
+    await started();
+    expect(mockEventSourceInstance.url).toContain("ticket=aegis_sse_test");
+    expect(mockEventSourceInstance.url).not.toContain("token=");
+    expect(mockEventSourceInstance.url).not.toContain("test-token");
     expect(mockEventSourceInstance.url).toContain("/admin/teams/stream");
   });
 
-  it("calls onUpdate for valid non-heartbeat messages", () => {
+  it("calls onUpdate for valid non-heartbeat messages", async () => {
     const onUpdate = vi.fn();
     render(<TestComponent onUpdate={onUpdate} />);
+    await started();
 
     act(() => {
       mockEventSourceInstance.onmessage({
@@ -52,9 +69,10 @@ describe("useTeamsSSE Hook", () => {
     expect(onUpdate).toHaveBeenCalled();
   });
 
-  it("ignores heartbeat messages", () => {
+  it("ignores heartbeat messages", async () => {
     const onUpdate = vi.fn();
     render(<TestComponent onUpdate={onUpdate} />);
+    await started();
 
     act(() => {
       mockEventSourceInstance.onmessage({
@@ -65,9 +83,10 @@ describe("useTeamsSSE Hook", () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it("handles parse errors gracefully", () => {
+  it("handles parse errors gracefully", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<TestComponent onUpdate={vi.fn()} />);
+    await started();
 
     act(() => {
       mockEventSourceInstance.onmessage({ data: "invalid-json" });
@@ -79,9 +98,10 @@ describe("useTeamsSSE Hook", () => {
     );
   });
 
-  it("handles SSE errors", () => {
+  it("handles SSE errors", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<TestComponent onUpdate={vi.fn()} />);
+    await started();
 
     act(() => {
       mockEventSourceInstance.onerror({ error: "failed" });
@@ -92,8 +112,9 @@ describe("useTeamsSSE Hook", () => {
     );
   });
 
-  it("closes EventSource on unmount", () => {
+  it("closes EventSource on unmount", async () => {
     const { unmount } = render(<TestComponent onUpdate={vi.fn()} />);
+    await started();
     const closeSpy = mockEventSourceInstance.close;
     unmount();
     expect(closeSpy).toHaveBeenCalled();

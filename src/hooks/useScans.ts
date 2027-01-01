@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { api } from "../api/Axios";
+import { devLog, openTicketStream } from "../lib/streamTicket";
 import { useAuthStore } from "../store/AuthStore";
 import type { ScanStatusResponse } from "../types/scan";
 
@@ -41,53 +42,40 @@ export const useScans = () => {
       return;
     }
 
-    // Pass token as query param since native EventSource doesn't support headers
-    // Construct the URL safely, handling both absolute and relative baseURLs
-    const baseUrl = api.defaults.baseURL || "";
-    const fullBase = baseUrl.startsWith("http")
-      ? baseUrl
-      : window.location.origin + baseUrl;
+    devLog("🔌 Listening to global scan status stream");
+    const close = openTicketStream("/scans/stream", {
+      onMessage: (event) => {
+        try {
+          const update = JSON.parse(event.data);
+          const { scan_id, status } = update;
 
-    const sseUrl = new URL(`${fullBase}/scans/stream`);
-    if (token) {
-      sseUrl.searchParams.append("token", token);
-    }
+          setScans((prevScans) => {
+            const index = prevScans.findIndex((s) => s.id === scan_id);
+            if (index === -1) {
+              fetchScans();
+              return prevScans;
+            }
 
-    console.log("🔌 Listening to global scan status stream");
-    const eventSource = new EventSource(sseUrl.toString());
+            if (prevScans[index].status === status) {
+              return prevScans;
+            }
 
-    eventSource.onmessage = (event) => {
-      try {
-        const update = JSON.parse(event.data);
-        const { scan_id, status } = update;
-
-        setScans((prevScans) => {
-          const index = prevScans.findIndex((s) => s.id === scan_id);
-          if (index === -1) {
-            fetchScans();
-            return prevScans;
-          }
-
-          if (prevScans[index].status === status) {
-            return prevScans;
-          }
-
-          const updatedScans = [...prevScans];
-          updatedScans[index] = { ...updatedScans[index], status };
-          return updatedScans;
-        });
-      } catch (err) {
-        console.error("Failed to parse SSE data in useScans hook:", err);
-      }
-    };
-
-    eventSource.onerror = () => {
-      console.error("SSE Error in useScans hook (reconnecting)");
-    };
+            const updatedScans = [...prevScans];
+            updatedScans[index] = { ...updatedScans[index], status };
+            return updatedScans;
+          });
+        } catch (err) {
+          console.error("Failed to parse SSE data in useScans hook:", err);
+        }
+      },
+      onError: () => {
+        console.error("SSE Error in useScans hook (reconnecting)");
+      },
+    });
 
     return () => {
-      console.log("🔌 Closing global scan status stream");
-      eventSource.close();
+      devLog("🔌 Closing global scan status stream");
+      close();
     };
   }, [fetchScans, token]);
 

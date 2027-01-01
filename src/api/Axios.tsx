@@ -18,6 +18,10 @@ export const api = axios.create({
   },
 });
 
+// Unlike the other /auth/ routes, ticket issuance needs a valid access token
+// and must go through the silent refresh.
+const STREAM_TICKET_URL = "/auth/stream-ticket";
+
 /**
  * Request Buffer for Silent Refresh
  */
@@ -78,7 +82,8 @@ export const responseErrorInterceptor = async (error: AxiosError) => {
   if (
     error.response?.status !== 401 ||
     originalRequest._retry ||
-    originalRequest.url?.includes("/auth/")
+    (originalRequest.url?.includes("/auth/") &&
+      originalRequest.url !== STREAM_TICKET_URL)
   ) {
     return Promise.reject(error);
   }

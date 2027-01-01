@@ -10,6 +10,8 @@ import { useScans } from "../hooks/useScans";
 import { useScanStream } from "../hooks/useScanStream";
 import { useVulnerabilities } from "../hooks/useVulnerabilities";
 import { api } from "../api/Axios";
+import { useAuthStore } from "../store/AuthStore";
+import { STREAM_MIN_DELAY_MS } from "../lib/streamTicket";
 
 vi.mock("../api/Axios", () => ({
   api: {
@@ -24,6 +26,10 @@ vi.mock("../api/Axios", () => ({
 describe("dashboard hooks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuthStore.getState().setAuth("test-access-token", {} as any);
+    (api.post as any).mockResolvedValue({
+      data: { ticket: "aegis_sse_test", expires_in: 30 },
+    });
   });
 
   afterEach(() => {
@@ -70,6 +76,7 @@ describe("dashboard hooks", () => {
 
     const { result } = renderHook(() => useScans());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
+    await waitFor(() => expect(window.EventSource).toHaveBeenCalled());
 
     // Simulate an SSE update
     const eventSourceInstance = (window.EventSource as any).mock.results.at(
@@ -308,23 +315,80 @@ describe("dashboard hooks", () => {
   });
 
   describe("useScanStream", () => {
-    it("connects to a specific scan stream when scanId is provided", () => {
+    const waitForStream = () =>
+      waitFor(() => expect(window.EventSource).toHaveBeenCalled());
+
+    it("connects to a specific scan stream when scanId is provided", async () => {
       const { result } = renderHook(() => useScanStream("scan-123"));
+      await waitForStream();
+      expect(api.post).toHaveBeenCalledWith("/auth/stream-ticket");
       expect(window.EventSource).toHaveBeenCalledWith(
-        expect.stringContaining("/scans/scan-123/stream"),
+        expect.stringContaining("/scans/scan-123/stream?ticket=aegis_sse_test"),
       );
       expect(result.current).toBeNull();
     });
 
-    it("connects to the global stream when scanId is omitted", () => {
+    it("connects to the global stream when scanId is omitted", async () => {
       renderHook(() => useScanStream());
+      await waitForStream();
       expect(window.EventSource).toHaveBeenCalledWith(
-        expect.stringContaining("/scans/stream"),
+        expect.stringContaining("/scans/stream?ticket=aegis_sse_test"),
       );
+    });
+
+    it("gets a fresh ticket when reconnecting after an error", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      (api.post as any)
+        .mockResolvedValueOnce({ data: { ticket: "first", expires_in: 30 } })
+        .mockResolvedValueOnce({ data: { ticket: "second", expires_in: 30 } });
+      const consoleSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      renderHook(() => useScanStream("scan-123"));
+      await waitForStream();
+      const first = (window.EventSource as any).mock.results[0].value;
+
+      await act(async () => {
+        first.onerror(new Error("network error"));
+        await vi.advanceTimersByTimeAsync(STREAM_MIN_DELAY_MS * 1.25 + 10);
+      });
+
+      expect(first.close).toHaveBeenCalled();
+      expect(api.post).toHaveBeenCalledTimes(2);
+      expect(window.EventSource).toHaveBeenCalledTimes(2);
+      expect((window.EventSource as any).mock.calls[1][0]).toContain(
+        "ticket=second",
+      );
+      consoleSpy.mockRestore();
+    });
+
+    it("retries without leaking secrets when the ticket request fails", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      (api.post as any)
+        .mockRejectedValueOnce(new Error("boom"))
+        .mockResolvedValueOnce({ data: { ticket: "later", expires_in: 30 } });
+      const consoleSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      renderHook(() => useScanStream("scan-123"));
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(STREAM_MIN_DELAY_MS * 1.25 + 10);
+      });
+
+      expect(consoleSpy).toHaveBeenCalledWith(
+        "Failed to obtain a stream ticket",
+      );
+      expect(window.EventSource).toHaveBeenCalledTimes(1);
+      expect((window.EventSource as any).mock.calls[0][0]).toContain(
+        "ticket=later",
+      );
+      consoleSpy.mockRestore();
     });
 
     it("updates state when receiving a message", async () => {
       const { result } = renderHook(() => useScanStream("scan-123"));
+      await waitForStream();
       const eventSourceInstance = (window.EventSource as any).mock.results[0]
         .value;
 
@@ -345,6 +409,7 @@ describe("dashboard hooks", () => {
         .spyOn(console, "error")
         .mockImplementation(() => {});
       renderHook(() => useScanStream("scan-123"));
+      await waitForStream();
       const eventSourceInstance = (window.EventSource as any).mock.results[0]
         .value;
 
@@ -364,6 +429,7 @@ describe("dashboard hooks", () => {
         .spyOn(console, "error")
         .mockImplementation(() => {});
       renderHook(() => useScanStream("scan-123"));
+      await waitForStream();
       const eventSourceInstance = (window.EventSource as any).mock.results[0]
         .value;
 
@@ -372,13 +438,14 @@ describe("dashboard hooks", () => {
       });
 
       expect(consoleSpy).toHaveBeenCalledWith(
-        "SSE Error (letting browser auto-reconnect)",
+        "SSE Error (reconnecting with a new ticket)",
       );
       consoleSpy.mockRestore();
     });
 
-    it("closes the connection on unmount", () => {
+    it("closes the connection on unmount", async () => {
       const { unmount } = renderHook(() => useScanStream("scan-123"));
+      await waitForStream();
       const eventSourceInstance = (window.EventSource as any).mock.results[0]
         .value;
 
